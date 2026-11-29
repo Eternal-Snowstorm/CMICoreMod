@@ -38,12 +38,12 @@ public class GuiLanguage extends LanguageGenerate {
 		addCustomLang(
 				"text.cmi.space_elevator_base.need_earth_launch",
 				"Launch from Earth again before building the ground base.",
-				"需要先从地球重新发射，才能建立地面基站"
+				"需要先从地球重新发射, 才能建立地面基站"
 		);
 		addCustomLang(
 				"text.cmi.space_elevator_base.not_enough_materials",
 				"Not enough materials to build the ground base.",
-				"材料不足，无法建立地面基站"
+				"材料不足, 无法建立地面基站"
 		);
 		addCustomLang(
 				"text.cmi.space_elevator_base.invalid_launch_position",
@@ -94,27 +94,27 @@ public class GuiLanguage extends LanguageGenerate {
 		addCustomLang(
 				"gui.cmi.space_elevator.footer.deployed",
 				"Anchor link online. Elevator entity is already deployed.",
-				"锚点链路在线，太空电梯实体已经部署完成。"
+				"锚点链路在线, 太空电梯实体已经部署完成. "
 		);
 		addCustomLang(
 				"gui.cmi.space_elevator.footer.ready",
 				"Materials stored. Hold right click to build.",
-				"材料已存入，长按右键即可建造。"
+				"材料已存入, 长按右键即可建造. "
 		);
 		addCustomLang(
 				"gui.cmi.space_elevator.footer.holding",
 				"Material reassembly in progress. Keep holding right click until the build finishes.",
-				"材料重组中，保持按住右键直到加载完成。"
+				"材料重组中, 保持按住右键直到加载完成. "
 		);
 		addCustomLang(
 				"gui.cmi.space_elevator.footer.missing",
 				"Right click to store materials. Fill the list, then hold right click to build.",
-				"右键存材料，补齐后长按右键建造。"
+				"右键存材料, 补齐后长按右键建造. "
 		);
 		addCustomLang(
 				"gui.cmi.space_elevator.footer.no_recipe",
 				"No space elevator construction recipe is loaded for this dimension.",
-				"当前维度没有加载太空电梯建造配方。"
+				"当前维度没有加载太空电梯建造配方. "
 		);
 		addCustomLang(
 				"gui.cmi.space_elevator.material.unknown",
@@ -125,62 +125,62 @@ public class GuiLanguage extends LanguageGenerate {
 		addCustomLang(
 				"text.cmi.space_elevator.success",
 				"Space elevator deployed successfully.",
-				"太空电梯部署成功。"
+				"太空电梯部署成功. "
 		);
 		addCustomLang(
 				"text.cmi.space_elevator.already_present",
 				"This ground anchor already has a space elevator entity.",
-				"这个地面锚点已经存在太空电梯实体。"
+				"这个地面锚点已经存在太空电梯实体. "
 		);
 		addCustomLang(
 				"text.cmi.space_elevator.already_in_orbit",
 				"The linked space elevator is still docked at the orbital station.",
-				"关联的太空电梯还停在轨道空间站。"
+				"关联的太空电梯还停在轨道空间站. "
 		);
 		addCustomLang(
 				"text.cmi.space_elevator.not_enough_materials",
 				"Not enough stored materials to deploy the space elevator.",
-				"已存入材料不足，无法部署太空电梯。"
+				"已存入材料不足, 无法部署太空电梯. "
 		);
 		addCustomLang(
 				"text.cmi.space_elevator.invalid_anchor",
 				"This glowing iron pillar is not a valid space elevator anchor.",
-				"这个发光铁柱不是有效的太空电梯锚点。"
+				"这个发光铁柱不是有效的太空电梯锚点. "
 		);
 		addCustomLang(
 				"text.cmi.space_elevator.no_link",
 				"This elevator is not linked to a space station terminal yet.",
-				"这个太空电梯尚未连接到空间站终端。"
+				"这个太空电梯尚未连接到空间站终端. "
 		);
 		addCustomLang(
 				"text.cmi.space_elevator.no_recipe",
 				"No space elevator construction recipe is loaded for this dimension.",
-				"当前维度没有加载太空电梯建造配方。"
+				"当前维度没有加载太空电梯建造配方. "
 		);
 		addCustomLang(
 				"text.cmi.space_elevator.spawn_failed",
 				"The space elevator entity could not be created on the server.",
-				"服务器未能成功创建太空电梯实体。"
+				"服务器未能成功创建太空电梯实体. "
 		);
 		addCustomLang(
 				"text.cmi.space_elevator.too_far",
 				"You are too far away from the anchor to deploy the space elevator.",
-				"你距离锚点太远，无法部署太空电梯。"
+				"你距离锚点太远, 无法部署太空电梯. "
 		);
 		addCustomLang(
 				"text.cmi.space_elevator.store_success",
 				"Stored available construction materials in the anchor.",
-				"已将可用建造材料存入锚点。"
+				"已将可用建造材料存入锚点. "
 		);
 		addCustomLang(
 				"text.cmi.space_elevator.store_complete",
 				"Materials stored. Hold right click to build.",
-				"材料已存入，长按右键即可建造。"
+				"材料已存入, 长按右键即可建造. "
 		);
 		addCustomLang(
 				"text.cmi.space_elevator.store_nothing",
 				"No matching construction materials were found in your inventory.",
-				"背包中没有可存入的匹配建造材料。"
+				"背包中没有可存入的匹配建造材料. "
 		);
 		addCustomLang(
 				"gui.cmi.space_elevator.progress.holding",
@@ -190,97 +190,97 @@ public class GuiLanguage extends LanguageGenerate {
 		addCustomLang(
 				"text.cmi.space_elevator.no_console",
 				"No space elevator base console was found near the anchor.",
-				"附近未找到太空电梯基座控制台。"
+				"附近未找到太空电梯基座控制台. "
 		);
 		addCustomLang(
 				"text.cmi.space_elevator.not_enough_energy",
 				"The base console does not have enough energy to launch.",
-				"基座控制台能量不足，无法发射。"
+				"基座控制台能量不足, 无法发射. "
 		);
 		addCustomLang(
 				"text.cmi.prospecting_rocket.not_launch_pad",
 				"The rocket can only be placed on a general astronautic platform.",
-				"火箭只能放置在通用航天平台上。"
+				"火箭只能放置在通用航天平台上. "
 		);
 		addCustomLang(
 				"text.cmi.prospecting_rocket.base_has_elevator",
 				"A space elevator is occupying this platform.",
-				"该平台已被太空电梯占用。"
+				"该平台已被太空电梯占用. "
 		);
 		addCustomLang(
 				"text.cmi.prospecting_rocket.base_has_rocket",
 				"This platform already has a rocket on it.",
-				"该平台上已经停放了一枚火箭。"
+				"该平台上已经停放了一枚火箭. "
 		);
 		addCustomLang(
 				"text.cmi.general_astronautic_platform.rocket_exists",
 				"This platform already has a rocket on it.",
-				"该平台上已经停放了一枚火箭。"
+				"该平台上已经停放了一枚火箭. "
 		);
 		addCustomLang(
 				"text.cmi.digital_locator.recorded",
 				"Platform recorded.",
-				"已录入航天平台坐标。"
+				"已录入航天平台坐标. "
 		);
 		addCustomLang(
 				"text.cmi.digital_locator.same_platform",
 				"This platform is already recorded.",
-				"该平台已经录入过了。"
+				"该平台已经录入过了. "
 		);
 		addCustomLang(
 				"text.cmi.digital_locator.bound",
 				"Platforms bound.",
-				"已绑定航天平台。"
+				"已绑定航天平台. "
 		);
 		addCustomLang(
 				"text.cmi.digital_locator.source_missing",
 				"The recorded platform no longer exists.",
-				"录入的航天平台已不存在。"
+				"录入的航天平台已不存在. "
 		);
 		addCustomLang(
 				"text.cmi.digital_locator.cleared",
 				"Recorded platform cleared.",
-				"已清除录入的航天平台坐标。"
+				"已清除录入的航天平台坐标. "
 		);
 		addCustomLang(
 				"text.cmi.prospecting_rocket.no_binding",
 				"This platform is not bound to another platform.",
-				"该航天平台尚未绑定其他航天平台。"
+				"该航天平台尚未绑定其他航天平台. "
 		);
 		addCustomLang(
 				"text.cmi.prospecting_rocket.no_dimension",
 				"The bound dimension is no longer available.",
-				"绑定的目标维度已不存在。"
+				"绑定的目标维度已不存在. "
 		);
 		addCustomLang(
 				"text.cmi.prospecting_rocket.no_platform",
 				"The bound platform no longer exists.",
-				"绑定的航天平台已不存在。"
+				"绑定的航天平台已不存在. "
 		);
 		addCustomLang(
 				"text.cmi.prospecting_rocket.occupied",
 				"The bound platform already has a rocket on it.",
-				"绑定的航天平台上已停有火箭。"
+				"绑定的航天平台上已停有火箭. "
 		);
 		addCustomLang(
 				"text.cmi.prospecting_rocket.no_fuel",
 				"Not enough fuel to launch.",
-				"燃料不足, 无法发射。"
+				"燃料不足, 无法发射. "
 		);
 		addCustomLang(
 				"text.cmi.prospecting_rocket.too_low_tier",
 				"This rocket tier cannot reach the bound platform.",
-				"该火箭等级无法到达绑定的航天平台。"
+				"该火箭等级无法到达绑定的航天平台. "
 		);
 		addCustomLang(
 				"text.cmi.prospecting_rocket.wrong_fuel",
 				"The fuel in the tank does not match this rocket tier.",
-				"燃料罐中的燃料与本火箭等级不匹配。"
+				"燃料罐中的燃料与本火箭等级不匹配. "
 		);
 		addCustomLang(
 				"text.cmi.prospecting_rocket.spawn_failed",
 				"Failed to deliver the rocket to the bound platform.",
-				"无法将火箭投送至绑定的航天平台。"
+				"无法将火箭投送至绑定的航天平台. "
 		);
 		addCustomLang(
 				"entity.cmi.space_elevator.cargo",
@@ -305,7 +305,7 @@ public class GuiLanguage extends LanguageGenerate {
 		addCustomLang(
 				"gui.cmi.space_elevator.auto_unload.tooltip",
 				"Automatically unload cargo whenever the elevator returns from orbit and docks on the ground",
-				"开启后，电梯每次从太空返回并在地面停稳时自动卸货"
+				"开启后, 电梯每次从太空返回并在地面停稳时自动卸货"
 		);
 		addCustomLang(
 				"gui.cmi.prospecting_rocket.cargo",

@@ -82,7 +82,7 @@ public class AcceleratorRecipe implements Recipe<SimpleContainer> {
 	}
 
 	/**
-	 * 被催生的方块。block 与 tag 互斥，同一时刻只有一个非空。
+	 * 被催生的方块. block 与 tag 互斥, 同一时刻只有一个非空. 
 	 */
 	public record Target(@Nullable Block block, @Nullable TagKey<Block> tag) {
 		public static Target ofBlock(Block block) {

@@ -34,14 +34,14 @@ public class MBDHelpers {
 	}
 
 	/**
-	 * 给 definition 注入 uiCreator。
+	 * 给 definition 注入 uiCreator. 
 	 * <p>
 	 * 纯代码机器 (不是可视化编辑器/NBT 产物) 的 uiCreator 是 null, 而 hasUI 默认为 true,
-	 * MBDMachine.createUI 会先调用 uiCreator 再 post MachineUIEvent -> 必须先注入, 否则 NPE。
+	 * MBDMachine.createUI 会先调用 uiCreator 再 post MachineUIEvent -> 必须先注入, 否则 NPE. 
 	 * <p>
 	 * 走 Java 方法参数 (Function) 而不是让 JS 直接 setPrivateField:
 	 * Field.set(Object, Object) 没有目标类型, Rhino 不会把 JS 箭头函数适配成 Function,
-	 * 调用时才炸 ClassCastException。
+	 * 调用时才炸 ClassCastException. 
 	 *
 	 * @param creator 可以为 null, 此时只注入一个占位 WidgetGroup
 	 */
@@ -54,21 +54,21 @@ public class MBDHelpers {
 	}
 
 	/**
-	 * 只注入占位界面 (真实界面交给 MachineUIEvent / WidgetGroup.setRoot 接管)。
+	 * 只注入占位界面 (真实界面交给 MachineUIEvent / WidgetGroup.setRoot 接管). 
 	 */
 	public <D extends MBDMachineDefinition> D attachUIPlaceholder(D definition) {
 		return attachUI(definition, null);
 	}
 
 	/**
-	 * 按 MBD2 的 id 约定接线整棵界面树 (等价 {@code MBDMachineDefinition#bindMachineUI})。
+	 * 按 MBD2 的 id 约定接线整棵界面树 (等价 {@code MBDMachineDefinition#bindMachineUI}). 
 	 * <p>
 	 * 为什么需要它: {@code bindMachineUI} 只在"从工程文件反序列化 UI"那条路上被调用, 而纯代码机器
 	 * (KubeJS / Java 注入 uiCreator 的) 走不到那段 -> ui:machine_name / ui:progress_bar /
-	 * ui:&lt;trait&gt;_&lt;下标&gt; 这些 id 就没人认领, 槽位会是空的。
+	 * ui:&lt;trait&gt;_&lt;下标&gt; 这些 id 就没人认领, 槽位会是空的. 
 	 * <p>
 	 * 优先反射调 MBD2 本体 (这样 part:xxx@ui:xxx、xei_lookup 这些特殊约定跟版本一起走),
-	 * 失败则退回自己接线 (机器名 + 所有 trait)。
+	 * 失败则退回自己接线 (机器名 + 所有 trait). 
 	 */
 	public void bindUI(MBDMachine machine, WidgetGroup group) {
 		MBDMachineDefinition definition = machine.getDefinition();
@@ -87,7 +87,7 @@ public class MBDHelpers {
 	}
 
 	/**
-	 * 手动接线 (MBD2 的 bindMachineUI 够不着时的兜底): 机器名 + 每个 trait 的 initTraitUI。
+	 * 手动接线 (MBD2 的 bindMachineUI 够不着时的兜底): 机器名 + 每个 trait 的 initTraitUI. 
 	 */
 	private void bindFallback(MBDMachine machine, WidgetGroup group) {
 		WidgetUtils.widgetByIdForEach(group, "^ui:machine_name$", TextTextureWidget.class, widget -> widget.setText(() -> {
@@ -108,7 +108,7 @@ public class MBDHelpers {
 	}
 
 	/**
-	 * 沿父类链找方法 (bindMachineUI 是 protected, Class#getMethod 找不到)。
+	 * 沿父类链找方法 (bindMachineUI 是 protected, Class#getMethod 找不到). 
 	 */
 	private Method findMethod(Class<?> type, String name, Class<?>... parameters) throws NoSuchMethodException {
 		Class<?> current = type;
@@ -125,9 +125,9 @@ public class MBDHelpers {
 	}
 
 	/**
-	 * 读 private 字段 (沿父类链查找), 读不到返回 null。
+	 * 读 private 字段 (沿父类链查找), 读不到返回 null. 
 	 * <p>
-	 * 用途: 自检某台机器的 uiCreator 到底挂上没有 —— 它是 null 的话点开界面会 NPE。
+	 * 用途: 自检某台机器的 uiCreator 到底挂上没有 —— 它是 null 的话点开界面会 NPE. 
 	 */
 	@Nullable
 	public Object getPrivateField(Object target, String fieldName) {
@@ -150,10 +150,10 @@ public class MBDHelpers {
 	}
 
 	/**
-	 * 设置 private 字段, 沿父类链查找。
+	 * 设置 private 字段, 沿父类链查找. 
 	 * <p>
 	 * 例: uiCreator 声明在 {@link MBDMachineDefinition} 上, 而 MultiblockMachineDefinition
-	 * 实例拿到的类是子类, 只用 getDeclaredField 会 NoSuchFieldException。
+	 * 实例拿到的类是子类, 只用 getDeclaredField 会 NoSuchFieldException. 
 	 */
 	public void setPrivateField(Object target, String fieldName, Object value) {
 		Class<?> type = target.getClass();

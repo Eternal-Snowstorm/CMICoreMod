@@ -149,7 +149,7 @@ public class SpaceElevatorTopBlockEntity extends BlockEntity implements GeoBlock
 		rebuildCaps();
 	}
 
-	// 能力缓存为空时重建，供端口方块在任意时机查询
+	// 能力缓存为空时重建, 供端口方块在任意时机查询
 	public void ensureCaps() {
 		if (energyCap.isPresent()) {
 			return;

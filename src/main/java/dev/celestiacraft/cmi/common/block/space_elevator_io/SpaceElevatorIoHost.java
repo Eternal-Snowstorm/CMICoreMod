@@ -5,7 +5,7 @@ import net.minecraftforge.common.util.LazyOptional;
 import org.jetbrains.annotations.NotNull;
 
 public interface SpaceElevatorIoHost {
-	// 按端口类型返回对外暴露的能力，没有对应能力时返回空
+	// 按端口类型返回对外暴露的能力, 没有对应能力时返回空
 	@NotNull
 	LazyOptional<?> getIoCapability(@NotNull IoPortType type);
 }

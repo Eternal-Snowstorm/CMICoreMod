@@ -156,7 +156,7 @@ public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implement
 		return findRocket() != null || findAdAstraRocket() != null;
 	}
 
-	// 取平台上火箭的货舱物品能力，探矿火箭优先
+	// 取平台上火箭的货舱物品能力, 探矿火箭优先
 	@Nullable
 	public IItemHandler getRocketItems() {
 		ProspectingRocketEntity prospecting = findRocket();
@@ -170,7 +170,7 @@ public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implement
 		return new AdAstraRocketItemHandler(adAstra);
 	}
 
-	// 取平台上火箭的燃料罐流体能力，探矿火箭优先
+	// 取平台上火箭的燃料罐流体能力, 探矿火箭优先
 	@Nullable
 	public IFluidHandler getRocketFluid() {
 		ProspectingRocketEntity prospecting = findRocket();
@@ -184,7 +184,7 @@ public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implement
 		return new AdAstraRocketFluidHandler(adAstra);
 	}
 
-	// 按端口类型返回对外暴露的能力，没有对应能力时返回空
+	// 按端口类型返回对外暴露的能力, 没有对应能力时返回空
 	@Override
 	public @NotNull LazyOptional<?> getIoCapability(@NotNull IoPortType type) {
 		ensureCaps();

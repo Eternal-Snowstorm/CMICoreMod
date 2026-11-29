@@ -117,7 +117,7 @@ public class GeneralAstronauticPlatformBlock extends BasicBlock implements IBE<G
 		AstronauticDestructionParticles.spawnDirect(level, pos, state);
 	}
 
-	// 右键平台顶面放置 Ad Astra 火箭，平台上已有任意火箭时拒绝
+	// 右键平台顶面放置 Ad Astra 火箭, 平台上已有任意火箭时拒绝
 	@Override
 	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
 		ItemStack held = player.getItemInHand(hand);

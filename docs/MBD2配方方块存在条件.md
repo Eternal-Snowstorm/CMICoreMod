@@ -71,7 +71,7 @@ builder
 | `MBDRegistryEvent.RecipeCondition` 事件 | **注册入口**. MBD2 的注册表在初始化后会默认 `frozen = true`, 必须在此事件中注册, 否则会在 `FMLCommonSetupEvent` 触发 `has been frozen` 异常 |
 | `@Configurable(...)` | 让 `blocks` 出现在编辑器参数面板中 |
 | 无参构造器 | `RecipeCondition.create()` 通过 `newInstance()` 创建实例, **必须保留**; 字段默认值写 `new Block[0]` 以避免反序列化时 NPE |
-| `getType()` | 返回 `"cmi:block_exist"`，**必须与注册 key 一字不差**, MBD2 按 `getType()` 字符串回查 `RECIPE_CONDITIONS` |
+| `getType()` | 返回 `"cmi:block_exist"`, **必须与注册 key 一字不差**, MBD2 按 `getType()` 字符串回查 `RECIPE_CONDITIONS` |
 | `test()` | 遍历结构缓存方块, 命中任意一个目标立即返回 `true` |
 | `isOr() -> false` | **核心**, 将同类型条件之间的 OR 改为 AND |
 | **重写 `serialize`/`deserialize` 等** | **核心**, MBD2 底层 Gson 无法直接序列化 `Block[]`, 不重写会导致配方保存为 `[]` 空数组, JEI 显示异常 |

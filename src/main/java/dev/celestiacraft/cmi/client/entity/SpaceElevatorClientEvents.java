@@ -70,7 +70,7 @@ public class SpaceElevatorClientEvents {
 	}
 
 	/**
-	 * 由 {@link SpaceElevatorEntity#tick()} 通过 DistExecutor 调用, 服务端不会执行到这里。
+	 * 由 {@link SpaceElevatorEntity#tick()} 通过 DistExecutor 调用, 服务端不会执行到这里. 
 	 */
 	public static void tickTravelSound(SpaceElevatorEntity elevator) {
 		if (!elevator.isFlightSoundActive()) {

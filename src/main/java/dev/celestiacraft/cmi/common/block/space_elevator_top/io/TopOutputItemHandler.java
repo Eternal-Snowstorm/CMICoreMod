@@ -14,7 +14,7 @@ public class TopOutputItemHandler implements IItemHandler {
 		this.owner = owner;
 	}
 
-	// 取锚定电梯货舱的物品能力，没有电梯时返回空
+	// 取锚定电梯货舱的物品能力, 没有电梯时返回空
 	private IItemHandler target() {
 		SpaceElevatorEntity elevator = owner.findElevator();
 		if (elevator == null) {

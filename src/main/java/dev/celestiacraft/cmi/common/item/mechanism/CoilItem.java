@@ -22,7 +22,7 @@ import org.jetbrains.annotations.NotNull;
  * 线圈构件 —— 硬币发射器
  *
  * <p>
- * 右键立即消耗背包中一枚带 {@code forge:coins} 标签的物品, 并把它作为弹射物实体发射出去。
+ * 右键立即消耗背包中一枚带 {@code forge:coins} 标签的物品, 并把它作为弹射物实体发射出去. 
  * 发射参数(射击类型、速度、伤害、渲染姿态等)由数据包
  * {@code data/<namespace>/cmi/coin_projectile/<name>.json} 按 coin 物品逐个定义,
  * 见 {@link CoinProjectileType}

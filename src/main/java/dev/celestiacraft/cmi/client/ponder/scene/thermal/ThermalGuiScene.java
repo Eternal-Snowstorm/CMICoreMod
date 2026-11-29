@@ -13,10 +13,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 迁移自 KubeJS 的 {@code client_scripts/ponder/thermal/GUI.js}。
+ * 迁移自 KubeJS 的 {@code client_scripts/ponder/thermal/GUI.js}. 
  * <p>
- * 场景里的界面贴图方块来自 {@link dev.celestiacraft.cmi.common.register.block.IoDebugBlocks}，
- * 机器与容器来自 {@code thermal} / {@code create} / 原版。
+ * 场景里的界面贴图方块来自 {@link dev.celestiacraft.cmi.common.register.block.IoDebugBlocks}, 
+ * 机器与容器来自 {@code thermal} / {@code create} / 原版. 
  */
 public class ThermalGuiScene {
 	private static BlockState block(String namespace, String name) {

@@ -20,12 +20,12 @@ public class AcceleratorMotorItem extends BasicCreateBlockItem {
 	}
 
 	/**
-	 * 渲染物品的 Tooltip。
+	 * 渲染物品的 Tooltip. 
 	 * <p>
 	 * Create Tooltip 实现：
 	 * <ol>
 	 *   <li>始终显示 "按住 Shift 查看详情" 提示</li>
-	 *   <li>按住 Shift 时显示详细信息，包括摘要、条件和行为描述</li>
+	 *   <li>按住 Shift 时显示详细信息, 包括摘要、条件和行为描述</li>
 	 *   <li>使用 {@code _下划线_} 语法高亮关键信息</li>
 	 *   <li>支持动态参数（如蒸汽消耗量）</li>
 	 * </ol>
@@ -39,7 +39,7 @@ public class AcceleratorMotorItem extends BasicCreateBlockItem {
 		int maxSpeedValue = AcceleratorMotorConfig.MAX_SPEED.get();
 		/*
 		 * "按住 [Shift] 查看详情" 提示 - 始终显示
-		 * Shift 按下时文字变白，否则为灰色
+		 * Shift 按下时文字变白, 否则为灰色
 		 */
 		CreateLang.translate("tooltip.holdForDescription", Component.literal("Shift").withStyle(Screen.hasShiftDown() ? ChatFormatting.WHITE : ChatFormatting.GRAY))
 				.style(ChatFormatting.DARK_GRAY)
@@ -47,8 +47,8 @@ public class AcceleratorMotorItem extends BasicCreateBlockItem {
 
 		if (Screen.hasShiftDown()) {
 			/*
-			 * 行为行 - 使用 Palette 着色，带缩进（indent = 1）
-			 * 支持动态参数 %s，会被 steamCost 替换
+			 * 行为行 - 使用 Palette 着色, 带缩进（indent = 1）
+			 * 支持动态参数 %s, 会被 steamCost 替换
 			 */
 			tooltip.addAll(TooltipHelper.cutStringTextComponent(
 					CmiLang.translateDirect("tooltip.accelerator_motor.behaviour1").getString(),

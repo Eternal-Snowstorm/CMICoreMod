@@ -13,10 +13,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 迁移自 KubeJS 的 {@code client_scripts/ponder/ae2/GUI.js}。
+ * 迁移自 KubeJS 的 {@code client_scripts/ponder/ae2/GUI.js}. 
  * <p>
- * 场景使用的贴图方块来自 {@link dev.celestiacraft.cmi.common.register.block.IoDebugBlocks}，
- * 其余为原版 / Create / Mekanism 方块。
+ * 场景使用的贴图方块来自 {@link dev.celestiacraft.cmi.common.register.block.IoDebugBlocks}, 
+ * 其余为原版 / Create / Mekanism 方块. 
  */
 public class Ae2GuiScene {
 	private static final BlockState PONDER_AE2_EMPTY_PATTERN_SLOT_DARK = state("ponder_ae2_empty_pattern_slot_dark");

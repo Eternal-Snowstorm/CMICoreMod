@@ -9,10 +9,10 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 为所有 KubeJS 相关修补提供守卫。
+ * 为所有 KubeJS 相关修补提供守卫. 
  * <p>
- * kubejs 包下的混入目标全部来自 dev.latvian.mods.kubejs.*，只有安装了 KubeJS 才能加载；
- * 未安装时混入这些目标类会直接 NoClassDefFoundError。其余 mixin 一律照常应用。
+ * kubejs 包下的混入目标全部来自 dev.latvian.mods.kubejs.*, 只有安装了 KubeJS 才能加载；
+ * 未安装时混入这些目标类会直接 NoClassDefFoundError. 其余 mixin 一律照常应用. 
  */
 public class CmiMixinConfigPlugin implements IMixinConfigPlugin {
 	private static final String KUBEJS_MIXIN_PREFIX = "dev.celestiacraft.cmi.mixin.kubejs.";

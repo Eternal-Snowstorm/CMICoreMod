@@ -172,7 +172,7 @@ public class CmiPonderScene {
 	 * 注册 AE2 与热力的外部场景
 	 * <p>
 	 * 这些场景挂在第三方模组的方块上, 本模组不编译期依赖它们, 因此直接用方块 ID 注册. 
-	 * 对应模组缺失时不会产生索引项。
+	 * 对应模组缺失时不会产生索引项. 
 	 */
 	public static void registerByResourceLocation(@NotNull PonderSceneRegistrationHelper<ResourceLocation> helper) {
 		ae2(helper);

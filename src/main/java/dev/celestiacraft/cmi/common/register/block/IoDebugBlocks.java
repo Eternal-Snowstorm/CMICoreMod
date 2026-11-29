@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * 从 KubeJS 的 MachineIOBlock.js 迁移而来的调试用 IO 方块。
+ * 从 KubeJS 的 MachineIOBlock.js 迁移而来的调试用 IO 方块. 
  * <p>
  * 原脚本逻辑:
  * <pre>
@@ -24,13 +24,13 @@ import java.util.stream.Stream;
  *     .soundType(SoundType.METAL)
  *     .tag("cmi:io_debug_block")
  * </pre>
- * 每个方块都是六面同贴图的 cube_all 模型，贴图位于
- * assets/cmi/textures/block/io_debug/&lt;name&gt;.png，
- * 统一归入 cmi:io_debug_block 方块标签，并收录到
- * {@link CmiCreativeTabs#PONDER_IO_BLOCK} 标签页。
+ * 每个方块都是六面同贴图的 cube_all 模型, 贴图位于
+ * assets/cmi/textures/block/io_debug/&lt;name&gt;.png, 
+ * 统一归入 cmi:io_debug_block 方块标签, 并收录到
+ * {@link CmiCreativeTabs#PONDER_IO_BLOCK} 标签页. 
  */
 public class IoDebugBlocks {
-	/** 迁移自 MachineIOBlock.js 的方块名列表，顺序与原脚本一致。 */
+	/** 迁移自 MachineIOBlock.js 的方块名列表, 顺序与原脚本一致.  */
 	public static final List<String> NAMES = List.of(
 		"gui_block",
 		"ponder_thermal_auto_input_button_off",
@@ -187,7 +187,7 @@ public class IoDebugBlocks {
 	public static final BlockEntry<Block> PONDER_AE2_IRON_INGOT_SLOT_DARK;
 	public static final BlockEntry<Block> PONDER_AE2_IRON_PLATE_SLOT_DARK;
 
-	/** 名称 -> 方块，顺序与 NAMES 一致。 */
+	/** 名称 -> 方块, 顺序与 NAMES 一致.  */
 	private static final Map<String, BlockEntry<Block>> BY_NAME = new LinkedHashMap<>();
 
 	static {
@@ -275,13 +275,13 @@ public class IoDebugBlocks {
 				.properties((properties) -> properties.sound(SoundType.METAL))
 				.tag(BlockTags.MINEABLE_WITH_PICKAXE)
 				/*
-				 * 贴图在 src/main/resources/assets/cmi/textures/block/io_debug/<name>.png，
+				 * 贴图在 src/main/resources/assets/cmi/textures/block/io_debug/<name>.png, 
 				 * blockstate / 方块模型 / 物品模型全部由 datagen 生成（与原来 KubeJS 的
-				 * textureAll 行为一致：六面同贴图的 cube_all）。
+				 * textureAll 行为一致：六面同贴图的 cube_all）. 
 				 *
 				 * 不能沿用 Registrate 的默认 simpleBlock/cubeAll：默认实现会去找
-				 * cmi:block/<name> 这张不存在的贴图，导致 runData 抛
-				 * "Texture cmi:block/<name> does not exist in any known resource pack"。
+				 * cmi:block/<name> 这张不存在的贴图, 导致 runData 抛
+				 * "Texture cmi:block/<name> does not exist in any known resource pack". 
 				 */
 				.blockstate((context, provider) -> {
 					String blockName = context.getName();
@@ -296,12 +296,12 @@ public class IoDebugBlocks {
 		return entry;
 	}
 
-	/** 按原脚本顺序返回全部方块。 */
+	/** 按原脚本顺序返回全部方块.  */
 	public static Stream<BlockEntry<Block>> all() {
 		return NAMES.stream().map(BY_NAME::get);
 	}
 
-	/** PONDER_IO_BLOCK 物品栏图标。 */
+	/** PONDER_IO_BLOCK 物品栏图标.  */
 	public static ItemStack icon() {
 		return PONDER_THERMAL_BACKGROUND.asStack();
 	}

@@ -84,7 +84,7 @@ public class SpsScene {
 		scene.idle(30);
 
 		scene.addKeyframe();
-		scene.text(40, "但是，我们稍微移开一下它");
+		scene.text(40, "但是, 我们稍微移开一下它");
 		scene.idle(55);
 		scene.world().hideIndependentSection(rem1, Direction.UP);
 		scene.world().hideIndependentSection(rem2, Direction.UP);
@@ -124,7 +124,7 @@ public class SpsScene {
 		scene.addKeyframe();
 		scene.text(60, "潜行右键将端口调整为输出模式");
 		scene.idle(70);
-		scene.text(60, "现在向输入端口使用加压管道通入钋，制造反物质吧！=D", util.vector().centerOf(7, 3, 5));
+		scene.text(60, "现在向输入端口使用加压管道通入钋, 制造反物质吧！=D", util.vector().centerOf(7, 3, 5));
 		scene.idle(70);
 	}
 }

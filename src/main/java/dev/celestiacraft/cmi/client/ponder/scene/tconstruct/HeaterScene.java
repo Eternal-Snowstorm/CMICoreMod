@@ -31,7 +31,7 @@ public class HeaterScene {
 		scene.idle(15);
 		scene.overlay().showText(35)
 				.colored(PonderPalette.GREEN)
-				.text("加热器可以燃烧固体燃料，最高可提供937°C的温度")
+				.text("加热器可以燃烧固体燃料, 最高可提供937°C的温度")
 				.pointAt(util.vector().topOf(center))
 				.attachKeyFrame();
 		scene.idle(45);

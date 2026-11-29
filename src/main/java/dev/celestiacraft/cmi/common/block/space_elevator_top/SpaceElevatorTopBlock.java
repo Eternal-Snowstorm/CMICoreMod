@@ -119,7 +119,7 @@ public class SpaceElevatorTopBlock extends BasicBlock implements IBE<SpaceElevat
 		super.onRemove(state, level, pos, newState, isMoving);
 	}
 
-	// 在四角放置隐形端口方块，位置不可替换时跳过
+	// 在四角放置隐形端口方块, 位置不可替换时跳过
 	public static void deployPorts(Level level, BlockPos controllerPos) {
 		if (level.isClientSide()) {
 			return;

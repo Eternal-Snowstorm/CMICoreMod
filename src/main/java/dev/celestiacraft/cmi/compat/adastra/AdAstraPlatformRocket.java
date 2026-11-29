@@ -28,7 +28,7 @@ public final class AdAstraPlatformRocket {
 		return stack.getItem() instanceof RocketItem;
 	}
 
-	// 取平台顶面停放着的 Ad Astra 火箭，没有则返回空
+	// 取平台顶面停放着的 Ad Astra 火箭, 没有则返回空
 	@Nullable
 	public static Rocket findRocket(@NotNull Level level, @NotNull BlockPos platformPos) {
 		AABB bounds = areaOf(platformPos);
@@ -39,7 +39,7 @@ public final class AdAstraPlatformRocket {
 		return rockets.get(0);
 	}
 
-	// 按平台顶面中心生成 Ad Astra 火箭实体，失败时返回空
+	// 按平台顶面中心生成 Ad Astra 火箭实体, 失败时返回空
 	@Nullable
 	public static Rocket createRocket(@NotNull Level level, @NotNull ItemStack stack, @NotNull BlockPos platformPos, @NotNull Direction facing) {
 		if (!(stack.getItem() instanceof RocketItem rocketItem)) {

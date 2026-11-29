@@ -49,7 +49,7 @@ public class ConsoleInputFluidHandler implements IFluidHandler {
 		return resource.getAmount() - remaining.getAmount();
 	}
 
-	// 按同种液体罐优先、空罐其次的顺序，跨罐累计注入流体
+	// 按同种液体罐优先、空罐其次的顺序, 跨罐累计注入流体
 	private FluidStack fillIntoTanks(FluidStack resource, FluidAction action, boolean emptyTanks) {
 		FluidStack remaining = resource.copy();
 		for (FluidTank tank : tanks) {

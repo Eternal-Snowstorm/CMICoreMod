@@ -148,7 +148,7 @@ public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements 
 		this.outputFluidCap = LazyOptional.of(() -> new ConsoleOutputFluidHandler(outputFluids));
 	}
 
-	// 能力缓存为空时重建，供端口方块在任意时机查询
+	// 能力缓存为空时重建, 供端口方块在任意时机查询
 	public void ensureCaps() {
 		if (this.energyCap.isPresent()) {
 			return;

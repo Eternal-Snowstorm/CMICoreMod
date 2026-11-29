@@ -16,7 +16,7 @@ public class TopInputFluidHandler implements IFluidHandler {
 		this.owner = owner;
 	}
 
-	// 取锚定电梯货舱的流体能力，没有电梯时返回空
+	// 取锚定电梯货舱的流体能力, 没有电梯时返回空
 	private IFluidHandler target() {
 		SpaceElevatorEntity elevator = owner.findElevator();
 		if (elevator == null) {
