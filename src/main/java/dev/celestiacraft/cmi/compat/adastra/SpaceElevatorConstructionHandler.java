@@ -1,5 +1,6 @@
 package dev.celestiacraft.cmi.compat.adastra;
 
+import com.simibubi.create.AllTags;
 import dev.celestiacraft.cmi.common.block.general_astronautic_platform.GeneralAstronauticPlatformBlock;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.SpaceElevatorBaseConsoleBlockEntity;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.io.IoPortShape;
@@ -14,14 +15,12 @@ import dev.celestiacraft.cmi.common.register.block.SpaceElevatorBlocks;
 import earth.terrarium.adastra.api.planets.Planet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -33,13 +32,11 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
 import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public final class SpaceElevatorConstructionHandler {
-	private static final ResourceLocation WRENCH_ID = ResourceLocation.fromNamespaceAndPath("ad_astra", "wrench");
+public class SpaceElevatorConstructionHandler {
 	private static final double MAX_USE_DISTANCE_SQR = 64.0D;
 	private static final double EXISTING_ELEVATOR_RADIUS = 4.0D;
 	private static final double GROUND_BASE_LINK_RADIUS = 16.0D;
@@ -47,20 +44,8 @@ public final class SpaceElevatorConstructionHandler {
 	private static final double ROCKET_DETECTION_HALF_WIDTH = 2.5D;
 	private static final double ROCKET_DETECTION_HEIGHT = 8.0D;
 
-	@Nullable
-	private static Item cachedWrench;
-
-	private SpaceElevatorConstructionHandler() {
-	}
-
 	public static boolean isWrench(ItemStack stack) {
-		if (stack.isEmpty()) {
-			return false;
-		}
-		if (cachedWrench == null) {
-			cachedWrench = ForgeRegistries.ITEMS.getValue(WRENCH_ID);
-		}
-		return cachedWrench != null ? stack.is(cachedWrench) : WRENCH_ID.equals(ForgeRegistries.ITEMS.getKey(stack.getItem()));
+		return stack.is(AllTags.AllItemTags.WRENCH.tag);
 	}
 
 	public static boolean isAnchorBlock(Level level, BlockPos pos) {
