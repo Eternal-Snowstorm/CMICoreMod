@@ -6,7 +6,7 @@ import dev.celestiacraft.cmi.common.block.general_astronautic_platform.io.Platfo
 import dev.celestiacraft.cmi.common.block.general_astronautic_platform.io.PlatformOutputItemHandler;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.io.IoPortType;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.structure.SpaceElevatorBaseStructure;
-import dev.celestiacraft.cmi.common.block.space_elevator_io.SpaceElevatorIoHost;
+import dev.celestiacraft.cmi.common.block.space_elevator_io.ISpaceElevatorIoHost;
 import dev.celestiacraft.cmi.common.entity.prospecting_rocket.ProspectingRocketEntity;
 import dev.celestiacraft.cmi.common.entity.prospecting_rocket.RocketLaunchResult;
 import dev.celestiacraft.cmi.compat.adastra.AdAstraPlatformRocket;
@@ -44,7 +44,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.Comparator;
 
-public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implements GeoBlockEntity, SpaceElevatorIoHost {
+public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implements GeoBlockEntity, ISpaceElevatorIoHost {
 	private static final String TAG_BOUND_PLATFORM = "BoundPlatform";
 	private static final String TAG_DISPLAY_STATE = "DisplayState";
 	private static final double NOTIFY_RADIUS = 32.0D;

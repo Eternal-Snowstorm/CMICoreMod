@@ -1,6 +1,6 @@
 package dev.celestiacraft.cmi.common.block.space_elevator_base_console.io;
 
-import dev.celestiacraft.cmi.common.block.space_elevator_io.SpaceElevatorIoHost;
+import dev.celestiacraft.cmi.common.block.space_elevator_io.ISpaceElevatorIoHost;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -36,11 +36,11 @@ public class SpaceElevatorIoPortBlockEntity extends BlockEntity {
 	}
 
 	@Nullable
-	private SpaceElevatorIoHost resolveHost() {
+	private ISpaceElevatorIoHost resolveHost() {
 		if (controllerPos == null || level == null) {
 			return null;
 		}
-		if (level.getBlockEntity(controllerPos) instanceof SpaceElevatorIoHost host) {
+		if (level.getBlockEntity(controllerPos) instanceof ISpaceElevatorIoHost host) {
 			return host;
 		}
 		return null;
@@ -52,7 +52,7 @@ public class SpaceElevatorIoPortBlockEntity extends BlockEntity {
 
 	@Override
 	public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> capability, @Nullable Direction side) {
-		SpaceElevatorIoHost host = resolveHost();
+		ISpaceElevatorIoHost host = resolveHost();
 		if (host == null) {
 			return super.getCapability(capability, side);
 		}

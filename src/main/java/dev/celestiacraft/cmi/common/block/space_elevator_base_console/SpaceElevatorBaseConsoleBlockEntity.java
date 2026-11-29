@@ -3,7 +3,7 @@ package dev.celestiacraft.cmi.common.block.space_elevator_base_console;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.capability.*;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.io.IoPortType;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.transfer.SpaceElevatorConsoleTransferEvent;
-import dev.celestiacraft.cmi.common.block.space_elevator_io.SpaceElevatorIoHost;
+import dev.celestiacraft.cmi.common.block.space_elevator_io.ISpaceElevatorIoHost;
 import dev.celestiacraft.cmi.common.entity.space_elevator.ElevatorEnergyAnchor;
 import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorConsoleDisplayState;
 import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorEntity;
@@ -50,7 +50,7 @@ import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements GeoBlockEntity, ElevatorEnergyAnchor, SpaceElevatorIoHost {
+public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements GeoBlockEntity, ElevatorEnergyAnchor, ISpaceElevatorIoHost {
 	public static final int ENERGY_CAPACITY = 10_000_000;
 	public static final int ENERGY_MAX_RECEIVE = 50_000;
 	public static final int LAUNCH_ENERGY_COST = 1_000_000;
@@ -92,16 +92,10 @@ public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements 
 			setChanged();
 		}
 	};
+	@Getter
 	private final FluidTank[] inputFluids = createTankArray();
+	@Getter
 	private final FluidTank[] outputFluids = createTankArray();
-
-	public FluidTank[] getInputFluids() {
-		return inputFluids;
-	}
-
-	public FluidTank[] getOutputFluids() {
-		return outputFluids;
-	}
 
 	private FluidTank[] createTankArray() {
 		FluidTank[] array = new FluidTank[FLUID_TANK_COUNT];
@@ -141,16 +135,16 @@ public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements 
 	}
 
 	private void rebuildCaps() {
-		this.energyCap = LazyOptional.of(() -> new ConsoleEnergyStorage(this));
-		this.inputItemCap = LazyOptional.of(() -> new ConsoleInputItemHandler(inputItems));
-		this.outputItemCap = LazyOptional.of(() -> new ConsoleOutputItemHandler(outputItems));
-		this.inputFluidCap = LazyOptional.of(() -> new ConsoleInputFluidHandler(inputFluids));
-		this.outputFluidCap = LazyOptional.of(() -> new ConsoleOutputFluidHandler(outputFluids));
+		energyCap = LazyOptional.of(() -> new ConsoleEnergyStorage(this));
+		inputItemCap = LazyOptional.of(() -> new ConsoleInputItemHandler(inputItems));
+		outputItemCap = LazyOptional.of(() -> new ConsoleOutputItemHandler(outputItems));
+		inputFluidCap = LazyOptional.of(() -> new ConsoleInputFluidHandler(inputFluids));
+		outputFluidCap = LazyOptional.of(() -> new ConsoleOutputFluidHandler(outputFluids));
 	}
 
 	// 能力缓存为空时重建, 供端口方块在任意时机查询
 	public void ensureCaps() {
-		if (this.energyCap.isPresent()) {
+		if (energyCap.isPresent()) {
 			return;
 		}
 		rebuildCaps();
@@ -161,19 +155,19 @@ public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements 
 	public @NotNull LazyOptional<?> getIoCapability(@NotNull IoPortType type) {
 		ensureCaps();
 		if (type == IoPortType.ENERGY_IN) {
-			return this.energyCap;
+			return energyCap;
 		}
 		if (type == IoPortType.INPUT_ITEM) {
-			return this.inputItemCap;
+			return inputItemCap;
 		}
 		if (type == IoPortType.OUTPUT_ITEM) {
-			return this.outputItemCap;
+			return outputItemCap;
 		}
 		if (type == IoPortType.INPUT_FLUID) {
-			return this.inputFluidCap;
+			return inputFluidCap;
 		}
 		if (type == IoPortType.OUTPUT_FLUID) {
-			return this.outputFluidCap;
+			return outputFluidCap;
 		}
 		return LazyOptional.empty();
 	}
@@ -181,16 +175,16 @@ public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements 
 	@Override
 	public void invalidateCaps() {
 		super.invalidateCaps();
-		this.energyCap.invalidate();
-		this.inputItemCap.invalidate();
-		this.outputItemCap.invalidate();
-		this.inputFluidCap.invalidate();
-		this.outputFluidCap.invalidate();
-		this.energyCap = LazyOptional.empty();
-		this.inputItemCap = LazyOptional.empty();
-		this.outputItemCap = LazyOptional.empty();
-		this.inputFluidCap = LazyOptional.empty();
-		this.outputFluidCap = LazyOptional.empty();
+		energyCap.invalidate();
+		inputItemCap.invalidate();
+		outputItemCap.invalidate();
+		inputFluidCap.invalidate();
+		outputFluidCap.invalidate();
+		energyCap = LazyOptional.empty();
+		inputItemCap = LazyOptional.empty();
+		outputItemCap = LazyOptional.empty();
+		inputFluidCap = LazyOptional.empty();
+		outputFluidCap = LazyOptional.empty();
 	}
 
 	@Override
@@ -237,7 +231,7 @@ public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements 
 	}
 
 	public void addEnergy(int amount) {
-		this.energyStored = Math.min(ENERGY_CAPACITY, this.energyStored + amount);
+		energyStored = Math.min(ENERGY_CAPACITY, energyStored + amount);
 		setChanged();
 		if (level != null && !level.isClientSide()) {
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
@@ -245,10 +239,10 @@ public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements 
 	}
 
 	public boolean consumeEnergy(int amount) {
-		if (this.energyStored < amount) {
+		if (energyStored < amount) {
 			return false;
 		}
-		this.energyStored -= amount;
+		energyStored -= amount;
 		setChanged();
 		if (level != null && !level.isClientSide()) {
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
@@ -483,6 +477,6 @@ public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements 
 
 	@Override
 	public AnimatableInstanceCache getAnimatableInstanceCache() {
-		return this.cache;
+		return cache;
 	}
 }

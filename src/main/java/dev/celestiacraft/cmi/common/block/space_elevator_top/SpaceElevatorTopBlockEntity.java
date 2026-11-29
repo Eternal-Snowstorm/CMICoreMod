@@ -1,7 +1,7 @@
 package dev.celestiacraft.cmi.common.block.space_elevator_top;
 
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.io.IoPortType;
-import dev.celestiacraft.cmi.common.block.space_elevator_io.SpaceElevatorIoHost;
+import dev.celestiacraft.cmi.common.block.space_elevator_io.ISpaceElevatorIoHost;
 import dev.celestiacraft.cmi.common.block.space_elevator_top.io.TopInputFluidHandler;
 import dev.celestiacraft.cmi.common.block.space_elevator_top.io.TopInputItemHandler;
 import dev.celestiacraft.cmi.common.block.space_elevator_top.io.TopOutputFluidHandler;
@@ -35,7 +35,7 @@ import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class SpaceElevatorTopBlockEntity extends BlockEntity implements GeoBlockEntity, ElevatorEnergyAnchor, SpaceElevatorIoHost {
+public class SpaceElevatorTopBlockEntity extends BlockEntity implements GeoBlockEntity, ElevatorEnergyAnchor, ISpaceElevatorIoHost {
 	public static final int ENERGY_CAPACITY = 10_000_000;
 	public static final int ENERGY_MAX_RECEIVE = 50_000;
 	public static final int LAUNCH_ENERGY_COST = 1_000_000;
