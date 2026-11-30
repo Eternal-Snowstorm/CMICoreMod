@@ -20,9 +20,6 @@ public class SpaceElevatorClientEvents {
 	private static @Nullable CameraType previousCameraType;
 	private static boolean jumpWasDown;
 
-	private SpaceElevatorClientEvents() {
-	}
-
 	@SubscribeEvent
 	public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
 		if (event.getEntity().getVehicle() instanceof SpaceElevatorEntity) {

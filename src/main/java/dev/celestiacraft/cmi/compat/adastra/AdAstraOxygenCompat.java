@@ -11,9 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public class AdAstraOxygenCompat {
-	private AdAstraOxygenCompat() {
-	}
-
 	public static void register() {
 		AdAstraEvents.EntityOxygenEvent.register(AdAstraOxygenCompat::onEntityOxygen);
 		AdAstraEvents.OxygenTickEvent.register(AdAstraOxygenCompat::onOxygenTick);

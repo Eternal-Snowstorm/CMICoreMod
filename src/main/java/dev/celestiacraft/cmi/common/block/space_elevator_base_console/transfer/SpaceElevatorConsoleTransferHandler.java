@@ -9,10 +9,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
 
 @Mod.EventBusSubscriber(modid = Cmi.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-public final class SpaceElevatorConsoleTransferHandler {
-	private SpaceElevatorConsoleTransferHandler() {
-	}
-
+public class SpaceElevatorConsoleTransferHandler {
 	@SubscribeEvent
 	public static void onTransfer(SpaceElevatorConsoleTransferEvent event) {
 		LevelChunk chunk = event.level().getChunkAt(event.consolePos());

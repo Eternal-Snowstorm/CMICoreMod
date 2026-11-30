@@ -70,8 +70,6 @@ public class SpaceElevatorCargoUI {
 	private static final int LABEL_COLOR = 0x404040;
 	private static final ColorBorderTexture TANK_BORDER = new ColorBorderTexture(1, 0xFF373737);
 
-	private SpaceElevatorCargoUI() {}
-
 	public static ModularUI create(SpaceElevatorEntity elevator, Player player) {
 		WidgetGroup root = new WidgetGroup(0, 0, GUI_WIDTH, GUI_HEIGHT);
 		root.setBackground(ResourceBorderTexture.BORDERED_BACKGROUND);

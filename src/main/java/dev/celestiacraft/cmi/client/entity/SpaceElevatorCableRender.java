@@ -15,14 +15,11 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
-public final class SpaceElevatorCableRender {
+public class SpaceElevatorCableRender {
 	private static final int CABLE_STEPS = 80;
 	private static final float CABLE_HALF_WIDTH = 0.045F;
 	private static final double MIN_CABLE_RENDER_EXTENT = 2048.0D;
 	private static final double CABLE_RENDER_DISTANCE_SCALE = 256.0D;
-
-	private SpaceElevatorCableRender() {
-	}
 
 	// 绘制锚定在站点上的四角缆绳
 	public static void renderCables(Level level, BlockPos anchorPos, boolean orbitSide, PoseStack poseStack, MultiBufferSource buffer, Vec3 cameraPos) {

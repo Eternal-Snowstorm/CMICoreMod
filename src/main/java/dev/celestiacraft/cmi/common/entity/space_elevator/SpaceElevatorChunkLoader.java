@@ -7,14 +7,11 @@ import net.minecraft.world.level.ChunkPos;
 
 import java.util.Comparator;
 
-public final class SpaceElevatorChunkLoader {
+public class SpaceElevatorChunkLoader {
 	// 票据等级为 33 减 distance, 2 得实体 ticking, 0 得仅加载
 	private static final int CENTER_TICKET_DISTANCE = 2;
 	private static final int NEIGHBOR_TICKET_DISTANCE = 0;
 	private static final TicketType<ChunkPos> ANCHOR_TICKET = TicketType.create("cmi_space_elevator_anchor", Comparator.comparingLong(ChunkPos::toLong), 400);
-
-	private SpaceElevatorChunkLoader() {
-	}
 
 	// 强加载停泊点区块并弱加载周边八区块
 	public static void hold(ServerLevel level, BlockPos anchorPos) {

@@ -18,9 +18,6 @@ public class SpaceElevatorCableGeometry {
 			new Vec3(CABLE_X_OFFSET, CABLE_CONNECTION_Y_OFFSET, -CABLE_Z_OFFSET)
 	};
 
-	private SpaceElevatorCableGeometry() {
-	}
-
 	public static int cableCount() {
 		return CABLE_OFFSETS.length;
 	}

@@ -28,14 +28,11 @@ import java.util.List;
 import java.util.Map;
 
 @Mod.EventBusSubscriber(modid = Cmi.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
-public final class SpaceElevatorCableRenderHandler {
+public class SpaceElevatorCableRenderHandler {
 	private static final int SCAN_INTERVAL_TICKS = 20;
 	private static final int MAX_SCAN_RADIUS_CHUNKS = 12;
 	private static final Map<ResourceKey<Level>, List<Site>> SITES = new HashMap<>();
 	private static int scanTicks;
-
-	private SpaceElevatorCableRenderHandler() {
-	}
 
 	// 定期刷新玩家周围已加载区块中的站点缓存
 	@SubscribeEvent

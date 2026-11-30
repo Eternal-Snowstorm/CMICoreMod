@@ -7,11 +7,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
-public final class AdAstraSpaceElevatorTravelCompat {
+public class AdAstraSpaceElevatorTravelCompat {
 	private static final int GROUND_BASE_LINK_RADIUS = 16;
-
-	private AdAstraSpaceElevatorTravelCompat() {
-	}
 
 	public static void bindConstructedGroundAnchor(ServerLevel groundLevel, BlockPos groundAnchor) {
 		if (!Level.OVERWORLD.equals(groundLevel.dimension())) {

@@ -9,9 +9,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 public class SpaceElevatorAnchors {
-	private SpaceElevatorAnchors() {
-	}
-
 	public static boolean isValidAnchor(Level level, BlockPos pos) {
 		return level.getBlockState(pos).is(SpaceElevatorBlocks.SPACE_ELEVATOR_BASE_CONSOLE.get())
 				|| level.getBlockState(pos).is(SpaceElevatorBlocks.SPACE_ELEVATOR_TOP.get());

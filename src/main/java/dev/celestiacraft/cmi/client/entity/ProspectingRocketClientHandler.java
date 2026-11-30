@@ -12,16 +12,13 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
-public final class ProspectingRocketClientHandler {
+public class ProspectingRocketClientHandler {
 	private static final int FLAME_COUNT = 20;
 	private static final int SMOKE_COUNT = 5;
 	private static final int COUNTDOWN_SMOKE_COUNT = 6;
 	private static final double PARTICLE_SPREAD = 0.25D;
 	private static final double PARTICLE_SPEED = 0.05D;
 	private static final double FLAME_OFFSET = 0.75D;
-
-	private ProspectingRocketClientHandler() {
-	}
 
 	// 倒计时阶段冒烟, 飞行阶段播放循环音与尾焰
 	public static void tickRocket(ProspectingRocketEntity rocket) {

@@ -28,8 +28,6 @@ public class ProspectingRocketCargoUI {
 	private static final int LABEL_COLOR = 0x404040;
 	private static final ColorBorderTexture TANK_BORDER = new ColorBorderTexture(1, 0xFF373737);
 
-	private ProspectingRocketCargoUI() {}
-
 	public static ModularUI create(ProspectingRocketEntity rocket, Player player) {
 		ProspectingRocketTier tier = rocket.getTier();
 		int cols = tier.cargoColumns();

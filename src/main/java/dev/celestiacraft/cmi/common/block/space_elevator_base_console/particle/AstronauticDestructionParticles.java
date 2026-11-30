@@ -7,12 +7,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-public final class AstronauticDestructionParticles {
+public class AstronauticDestructionParticles {
 	public static final int DIRECT_BREAK_COUNT = 20;
 	public static final int LINKED_BREAK_COUNT = 4;
-
-	private AstronauticDestructionParticles() {
-	}
 
 	// 玩家直接破坏方块时按全量数量生成粒子
 	public static void spawnDirect(Level level, BlockPos pos, BlockState state) {

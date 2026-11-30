@@ -8,7 +8,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
-public final class SpaceElevatorBaseStructure {
+public class SpaceElevatorBaseStructure {
 	public static final Vec3i CENTER_SCREEN_OFFSET = new Vec3i(0, 1, 2);
 	public static final Map<Vec3i, IoPortShape> STRUCTURE_OFFSETS;
 	public static final Map<IoPortType, Vec3i> IO_PORT_OFFSETS;
@@ -55,8 +55,5 @@ public final class SpaceElevatorBaseStructure {
 		ports.put(IoPortType.OUTPUT_ITEM, new Vec3i(2, 0, 0));
 		ports.put(IoPortType.ENERGY_IN, new Vec3i(0, 0, -2));
 		IO_PORT_OFFSETS = Map.copyOf(ports);
-	}
-
-	private SpaceElevatorBaseStructure() {
 	}
 }

@@ -13,12 +13,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public final class AdAstraPlatformRocket {
+public class AdAstraPlatformRocket {
 	private static final double DETECTION_HALF_WIDTH = 2.5D;
 	private static final double DETECTION_HEIGHT = 8.0D;
-
-	private AdAstraPlatformRocket() {
-	}
 
 	// 判定手持物品是否为 Ad Astra 火箭物品
 	public static boolean isRocketItem(@NotNull ItemStack stack) {
