@@ -1,10 +1,7 @@
 package dev.celestiacraft.cmi.client.entity;
 
-import org.joml.Matrix4f;
-
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-
 import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorCableGeometry;
 import earth.terrarium.adastra.common.config.AdAstraConfig;
 import net.minecraft.client.Minecraft;
@@ -16,6 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 
 public final class SpaceElevatorCableRender {
 	private static final int CABLE_STEPS = 80;

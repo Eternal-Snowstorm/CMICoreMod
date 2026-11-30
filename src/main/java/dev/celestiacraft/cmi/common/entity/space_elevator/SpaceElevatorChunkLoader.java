@@ -1,11 +1,11 @@
 package dev.celestiacraft.cmi.common.entity.space_elevator;
 
-import java.util.Comparator;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
+
+import java.util.Comparator;
 
 public final class SpaceElevatorChunkLoader {
 	// 票据等级为 33 减 distance, 2 得实体 ticking, 0 得仅加载
