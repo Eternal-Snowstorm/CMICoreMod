@@ -6,6 +6,7 @@ import net.minecraft.world.phys.Vec3;
 public class SpaceElevatorCableGeometry {
 	public static final double GROUND_DOCK_Y_OFFSET = 2.01D;
 	public static final double ORBIT_DOCK_Y_OFFSET = -3.75D;
+	public static final double CABLE_BOTTOM_Y = -64.0D;
 
 	private static final double CABLE_X_OFFSET = 33.24264D / 16.0D;
 	private static final double CABLE_CONNECTION_Y_OFFSET = 4.0D / 16.0D;

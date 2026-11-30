@@ -1,7 +1,11 @@
 package dev.celestiacraft.cmi.common.block.space_elevator_base_console;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.capability.*;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.io.IoPortType;
+import dev.celestiacraft.cmi.common.block.space_elevator_base_console.structure.SpaceElevatorBaseStructure;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.transfer.SpaceElevatorConsoleTransferEvent;
 import dev.celestiacraft.cmi.common.block.space_elevator_io.ISpaceElevatorIoHost;
 import dev.celestiacraft.cmi.common.entity.space_elevator.ElevatorEnergyAnchor;
@@ -15,6 +19,7 @@ import dev.celestiacraft.cmi.network.s2c.SyncSpaceElevatorMaterialsPacket;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -22,26 +27,24 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.energy.IEnergyStorage;
-import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.network.PacketDistributor;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -77,6 +80,8 @@ public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements 
 	private boolean elevatorPresent = false;
 	@Getter
 	private SpaceElevatorConsoleDisplayState elevatorDisplayState = SpaceElevatorConsoleDisplayState.READY;
+
+	private boolean lastRedstonePowered;
 
 	@Getter
 	private final ItemStackHandler inputItems = new ItemStackHandler(ITEM_SLOT_COUNT) {
@@ -260,10 +265,36 @@ public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements 
 		return consumeEnergy(LAUNCH_ENERGY_COST);
 	}
 
+	// 基座或任一绑定端口出现红石上升沿时发射电梯
+	private void tickRedstone(ServerLevel serverLevel) {
+		boolean powered = hasRedstoneSignal();
+		if (powered && !lastRedstonePowered) {
+			SpaceElevatorEntity elevator = SpaceElevatorConstructionHandler.getNearbyElevator(serverLevel, worldPosition);
+			if (elevator != null) {
+				elevator.requestLaunchByRedstone();
+			}
+		}
+		lastRedstonePowered = powered;
+	}
+
+	// 检查基座与全部绑定端口周围的红石信号
+	private boolean hasRedstoneSignal() {
+		if (level == null) {
+			return false;
+		}
+		for (Vec3i offset : SpaceElevatorBaseStructure.STRUCTURE_OFFSETS.keySet()) {
+			if (level.getBestNeighborSignal(worldPosition.offset(offset)) > 0) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public static void serverTick(Level level, BlockPos pos, BlockState state, SpaceElevatorBaseConsoleBlockEntity entity) {
 		if (!(level instanceof ServerLevel serverLevel)) {
 			return;
 		}
+		entity.tickRedstone(serverLevel);
 		SpaceElevatorEntity elevator = null;
 		if (Math.floorMod(serverLevel.getGameTime() + pos.asLong(), ELEVATOR_CHECK_INTERVAL_TICKS) == 0) {
 			elevator = SpaceElevatorConstructionHandler.getNearbyElevator(serverLevel, pos);

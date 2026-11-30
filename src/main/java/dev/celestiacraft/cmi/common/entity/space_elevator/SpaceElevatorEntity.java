@@ -1,7 +1,14 @@
 package dev.celestiacraft.cmi.common.entity.space_elevator;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 import com.lowdragmc.lowdraglib.gui.modular.IUIHolder;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+
 import dev.celestiacraft.cmi.client.entity.SpaceElevatorClientEvents;
 import dev.celestiacraft.cmi.client.gui.SpaceElevatorCargoUI;
 import dev.celestiacraft.cmi.client.gui.SpaceElevatorUIFactory;
@@ -17,6 +24,7 @@ import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -25,49 +33,44 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.TicketType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.SimpleContainer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.templates.FluidTank;
 import net.minecraftforge.fluids.FluidActionResult;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidUtil;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.templates.FluidTank;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.wrapper.InvWrapper;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animatable.instance.SingletonAnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.*;
 import software.bernie.geckolib.core.object.PlayState;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder {
 	private static final EntityDataAccessor<BlockPos> ANCHOR_POS = SynchedEntityData.defineId(SpaceElevatorEntity.class, EntityDataSerializers.BLOCK_POS);
@@ -97,9 +100,13 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	private static final double SEARCH_HEIGHT = 12.0D;
 	private static final double CONFLICT_SEARCH_RADIUS = 3.5D;
 	private static final double CONFLICT_SEARCH_HEIGHT = 256.0D;
-	private static final double CABLE_BOTTOM_Y = -64.0D;
 	public static final int CARGO_ITEM_SLOTS = 60;
 	public static final int CARGO_FLUID_CAPACITY = 64_000;
+	public static final int MAX_PASSENGERS = 4;
+	private static final double LAUNCH_FEEDBACK_RADIUS = 16.0D;
+	private static final double SEAT_HALF_WIDTH = 0.25D;
+	private static final double SEAT_HALF_LENGTH = 0.45D;
+	private static final double SEAT_Y_OFFSET = -0.5D;
 
 	private final AnimatableInstanceCache cache = new SingletonAnimatableInstanceCache(this);
 	private boolean startedTravelSound;
@@ -115,6 +122,11 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	@Nullable
 	private BlockPos pendingDestinationAnchor;
 	private boolean transferringToCounterpart;
+	@Nullable
+	private ServerLevel anchorChunkLevel;
+	@Nullable
+	private BlockPos anchorChunkPos;
+	private boolean anchorChunksHeld;
 
 	private final SimpleContainer cargoItems = new SimpleContainer(CARGO_ITEM_SLOTS);
 	@Getter
@@ -159,7 +171,20 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	}
 
 	public boolean requestLaunch(ServerPlayer player) {
-		if (!hasAnchor() || isTransporting() || getFirstPassenger() != player || !(level() instanceof ServerLevel serverLevel)) {
+		return beginLaunch(player, true);
+	}
+
+	// 红石信号触发的无人发射
+	public boolean requestLaunchByRedstone() {
+		return beginLaunch(null, false);
+	}
+
+	// 玩家触发时校验驾驶员, 红石触发时允许无人
+	private boolean beginLaunch(@Nullable ServerPlayer initiator, boolean requireDriver) {
+		if (!hasAnchor() || isTransporting() || !(level() instanceof ServerLevel serverLevel)) {
+			return false;
+		}
+		if (requireDriver && getFirstPassenger() != initiator) {
 			return false;
 		}
 
@@ -167,7 +192,7 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 				? AdAstraSpaceElevatorTravelCompat.resolveGroundTarget(serverLevel, getAnchor())
 				: AdAstraSpaceElevatorTravelCompat.resolveEarthOrbitTarget(serverLevel, getAnchor());
 		if (target == null) {
-			player.displayClientMessage(Component.translatable("text.cmi.space_elevator.no_link"), false);
+			notifyLaunchFailure(initiator, "text.cmi.space_elevator.no_link");
 			return false;
 		}
 
@@ -177,25 +202,25 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		if (!isOrbitSide()) {
 			energySource = SpaceElevatorAnchors.findEnergySource(serverLevel, getAnchor());
 			if (energySource == null) {
-				player.displayClientMessage(Component.translatable("text.cmi.space_elevator.no_console"), false);
+				notifyLaunchFailure(initiator, "text.cmi.space_elevator.no_console");
 				return false;
 			}
 			int launchCost = SpaceElevatorAnchors.getLaunchEnergyCost(energySource);
 			if (SpaceElevatorAnchors.getEnergyStored(energySource) < launchCost) {
-				player.displayClientMessage(Component.translatable("text.cmi.space_elevator.not_enough_energy"), false);
+				notifyLaunchFailure(initiator, "text.cmi.space_elevator.not_enough_energy");
 				return false;
 			}
 		}
 
 		loadAnchorChunk(target.level(), target.targetAnchor());
 		SpaceElevatorEntity counterpart = findElevator(target.level(), target.targetAnchor());
-		if (counterpart != null && (counterpart.isTransporting() || counterpart.getFirstPassenger() != null)) {
-			player.displayClientMessage(Component.translatable("text.cmi.space_elevator.spawn_failed"), false);
+		if (counterpart != null && (counterpart.isTransporting() || !counterpart.getPassengers().isEmpty())) {
+			notifyLaunchFailure(initiator, "text.cmi.space_elevator.spawn_failed");
 			return false;
 		}
 
 		if (energySource != null && !SpaceElevatorAnchors.consumeLaunchEnergy(energySource)) {
-			player.displayClientMessage(Component.translatable("text.cmi.space_elevator.not_enough_energy"), false);
+			notifyLaunchFailure(initiator, "text.cmi.space_elevator.not_enough_energy");
 			return false;
 		}
 
@@ -206,6 +231,21 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		}
 		beginState(isOrbitSide() ? STATE_DEPART_DOWN : STATE_DEPART_UP);
 		return true;
+	}
+
+	// 失败提示优先发给触发者, 红石触发时发给附近玩家
+	private void notifyLaunchFailure(@Nullable ServerPlayer initiator, String translationKey) {
+		if (initiator != null) {
+			initiator.displayClientMessage(Component.translatable(translationKey), false);
+			return;
+		}
+		if (!(level() instanceof ServerLevel serverLevel)) {
+			return;
+		}
+		AABB bounds = AABB.ofSize(Vec3.atCenterOf(getAnchor()), LAUNCH_FEEDBACK_RADIUS * 2.0D, LAUNCH_FEEDBACK_RADIUS * 2.0D, LAUNCH_FEEDBACK_RADIUS * 2.0D);
+		for (ServerPlayer player : serverLevel.getEntitiesOfClass(ServerPlayer.class, bounds)) {
+			player.displayClientMessage(Component.translatable(translationKey), false);
+		}
 	}
 
 	private boolean isAnchorStillValid() {
@@ -231,6 +271,7 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 			return;
 		}
 
+		holdAnchorChunks();
 		if (hasAnchor() && !isTransporting() && !isAnchorStillValid()) {
 			discard();
 			return;
@@ -282,11 +323,6 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	}
 
 	private void tickDeparture(boolean clientSide, double startY, double targetY, int duration) {
-		if (!clientSide && getFirstPassenger() == null) {
-			resetToAnchor();
-			return;
-		}
-
 		moveAlongPath(startY, targetY, duration);
 		if (clientSide) {
 			return;
@@ -304,11 +340,6 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	}
 
 	private void tickArrival(boolean clientSide, double startY, double targetY, int duration) {
-		if (!clientSide && getFirstPassenger() == null) {
-			resetToAnchor();
-			return;
-		}
-
 		moveAlongPath(startY, targetY, duration);
 		if (clientSide) {
 			return;
@@ -346,13 +377,13 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 				keep = elevator;
 			}
 		}
+		keep.holdAnchorChunks();
 
 		for (SpaceElevatorEntity elevator : elevators) {
 			if (elevator == keep) {
 				continue;
 			}
-			ServerPlayer passenger = elevator.getPassengerPlayer();
-			if (passenger != null) {
+			for (Entity passenger : new ArrayList<>(elevator.getPassengers())) {
 				passenger.stopRiding();
 			}
 			elevator.discard();
@@ -376,64 +407,63 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	}
 
 	private void transferPassengerToOrbit() {
-		ServerPlayer player = getPassengerPlayer();
-		if (player == null || pendingDestinationDimension == null || pendingDestinationAnchor == null) {
-			resetToAnchor();
-			return;
-		}
-
-		ServerLevel targetLevel = player.server.getLevel(pendingDestinationDimension);
-		if (targetLevel == null) {
-			player.displayClientMessage(Component.translatable("text.cmi.space_elevator.no_link"), false);
-			resetToAnchor();
-			return;
-		}
-
-		SpaceElevatorEntity counterpart = findOrCreateElevator(targetLevel, pendingDestinationAnchor, STATE_ARRIVE_ORBIT);
-		if (counterpart == null) {
-			player.displayClientMessage(Component.translatable("text.cmi.space_elevator.spawn_failed"), false);
-			resetToAnchor();
-			return;
-		}
-
-		transferCargoTo(counterpart);
-		transferringToCounterpart = true;
-		movePassengerToCounterpart(player, targetLevel, counterpart);
-		discard();
+		transferToDestination(STATE_ARRIVE_ORBIT, true);
 	}
 
 	private void transferPassengerToGround() {
-		ServerPlayer player = getPassengerPlayer();
-		if (player == null || pendingDestinationDimension == null || pendingDestinationAnchor == null) {
+		transferToDestination(STATE_ARRIVE_GROUND, false);
+	}
+
+	// 按原计划把电梯本体与乘客送到目标维度
+	private void transferToDestination(int arrivalState, boolean toOrbit) {
+		if (!(level() instanceof ServerLevel serverLevel)) {
+			return;
+		}
+		if (pendingDestinationDimension == null || pendingDestinationAnchor == null) {
+			notifyPassengers("text.cmi.space_elevator.no_link");
 			resetToAnchor();
 			return;
 		}
-
-		ServerLevel targetLevel = player.server.getLevel(pendingDestinationDimension);
+		ServerLevel targetLevel = serverLevel.getServer().getLevel(pendingDestinationDimension);
 		if (targetLevel == null) {
-			player.displayClientMessage(Component.translatable("text.cmi.space_elevator.no_link"), false);
+			notifyPassengers("text.cmi.space_elevator.no_link");
 			resetToAnchor();
 			return;
 		}
-
-		SpaceElevatorEntity counterpart = findOrCreateElevator(targetLevel, pendingDestinationAnchor, STATE_ARRIVE_GROUND);
+		SpaceElevatorEntity counterpart = findOrCreateElevator(targetLevel, pendingDestinationAnchor, arrivalState);
 		if (counterpart == null) {
-			player.displayClientMessage(Component.translatable("text.cmi.space_elevator.spawn_failed"), false);
+			notifyPassengers("text.cmi.space_elevator.spawn_failed");
 			resetToAnchor();
 			return;
 		}
-
 		transferCargoTo(counterpart);
-		counterpart.setAwaitingUnload(counterpart.hasCargo());
+		if (!toOrbit) {
+			counterpart.setAwaitingUnload(counterpart.hasCargo());
+		}
 		transferringToCounterpart = true;
-		movePassengerToCounterpart(player, targetLevel, counterpart);
+		movePassengersToCounterpart(targetLevel, counterpart);
 		discard();
 	}
 
-	private void movePassengerToCounterpart(ServerPlayer player, ServerLevel targetLevel, SpaceElevatorEntity counterpart) {
-		player.stopRiding();
-		player.teleportTo(targetLevel, counterpart.getX(), counterpart.getY() - 0.5D, counterpart.getZ(), player.getYRot(), player.getXRot());
-		player.startRiding(counterpart, true);
+	// 把全体乘客搬到目标维度的同型电梯
+	private void movePassengersToCounterpart(ServerLevel targetLevel, SpaceElevatorEntity counterpart) {
+		List<Entity> passengers = new ArrayList<>(getPassengers());
+		for (Entity passenger : passengers) {
+			passenger.stopRiding();
+			if (passenger instanceof ServerPlayer player) {
+				player.teleportTo(targetLevel, counterpart.getX(), counterpart.getY() - 0.5D, counterpart.getZ(), player.getYRot(), player.getXRot());
+			}
+			passenger.startRiding(counterpart, true);
+		}
+	}
+
+	// 向全体乘客广播同一条提示
+	private void notifyPassengers(String translationKey) {
+		for (Entity passenger : getPassengers()) {
+			if (passenger instanceof ServerPlayer player) {
+				player.displayClientMessage(Component.translatable(translationKey), false);
+			}
+		}
 	}
 
 	private void transferCargoTo(SpaceElevatorEntity target) {
@@ -453,11 +483,15 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 
 	private void finishArrival() {
 		snapToAnchor();
-		ServerPlayer player = getPassengerPlayer();
-		if (player != null) {
+		List<Entity> passengers = new ArrayList<>(getPassengers());
+		if (!passengers.isEmpty()) {
 			Vec3 exitPos = findExitPosition();
-			player.stopRiding();
-			player.teleportTo((ServerLevel) level(), exitPos.x, exitPos.y, exitPos.z, player.getYRot(), player.getXRot());
+			for (Entity passenger : passengers) {
+				passenger.stopRiding();
+				if (passenger instanceof ServerPlayer player) {
+					player.teleportTo((ServerLevel) level(), exitPos.x, exitPos.y, exitPos.z, player.getYRot(), player.getXRot());
+				}
+			}
 		}
 		if (isOrbitSide() && level() instanceof ServerLevel serverLevel) {
 			SpaceElevatorAnchors.onElevatorArrived(serverLevel, getAnchor());
@@ -580,6 +614,7 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		entityData.set(TRANSPORT_STATE, state);
 		setTransportTicks(0);
 		applyStateStartPosition(state);
+		holdAnchorChunks();
 		syncConsoleDisplayState();
 	}
 
@@ -688,40 +723,41 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		setPos(getDockX(), getDockY(), getDockZ());
 	}
 
-	boolean shouldRenderCables() {
-		return hasAnchor();
+	// 实体进入世界时立即持有停泊点区块并同步控制台显示
+	@Override
+	public void onAddedToWorld() {
+		super.onAddedToWorld();
+		holdAnchorChunks();
+		syncConsoleDisplayState();
 	}
 
-	int cableCount() {
-		return SpaceElevatorCableGeometry.cableCount();
-	}
-
-	Vec3 getCableStart(int index) {
-		Vec3 offset = SpaceElevatorCableGeometry.cableOffset(index);
-		if (isOrbitSide()) {
-			return new Vec3(getDockX() + offset.x, CABLE_BOTTOM_Y, getDockZ() + offset.z);
+	// 强加载当前停泊点区块并弱加载周边八区块
+	public void holdAnchorChunks() {
+		if (anchorChunksHeld || !hasAnchor() || !(level() instanceof ServerLevel serverLevel)) {
+			return;
 		}
-		return new Vec3(getDockX() + offset.x, getDockY() + offset.y, getDockZ() + offset.z);
+		anchorChunkLevel = serverLevel;
+		anchorChunkPos = getAnchor().immutable();
+		SpaceElevatorChunkLoader.hold(serverLevel, anchorChunkPos);
+		anchorChunksHeld = true;
 	}
 
-	Vec3 getCableEnd(int index) {
-		Vec3 offset = SpaceElevatorCableGeometry.cableOffset(index);
-		if (isOrbitSide()) {
-			return new Vec3(getDockX() + offset.x, getDockY() + offset.y, getDockZ() + offset.z);
+	// 释放停泊点区块的加载票据
+	private void releaseAnchorChunks() {
+		if (!anchorChunksHeld || anchorChunkLevel == null || anchorChunkPos == null) {
+			return;
 		}
-		return new Vec3(getDockX() + offset.x, getGroundTransferY(), getDockZ() + offset.z);
-	}
-
-	@Nullable
-	private ServerPlayer getPassengerPlayer() {
-		return getFirstPassenger() instanceof ServerPlayer player ? player : null;
+		SpaceElevatorChunkLoader.release(anchorChunkLevel, anchorChunkPos);
+		anchorChunksHeld = false;
+		anchorChunkLevel = null;
+		anchorChunkPos = null;
 	}
 
 	@Nullable
 	private static SpaceElevatorEntity findOrCreateElevator(ServerLevel level, BlockPos anchorPos, int arrivalState) {
 		loadAnchorChunk(level, anchorPos);
 		SpaceElevatorEntity result = findElevator(level, anchorPos);
-		if (result != null && (result.isTransporting() || result.getFirstPassenger() != null)) {
+		if (result != null && (result.isTransporting() || !result.getPassengers().isEmpty())) {
 			return null;
 		}
 		if (result == null) {
@@ -731,16 +767,25 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 			}
 			result.setAnchor(anchorPos);
 			result.beginState(arrivalState);
+			result.holdAnchorChunks();
+			SpaceElevatorChunkLoader.loadCenter(level, anchorPos);
 			level.addFreshEntity(result);
 		} else {
 			result.beginState(arrivalState);
+			result.holdAnchorChunks();
+			SpaceElevatorChunkLoader.loadCenter(level, anchorPos);
 		}
 		SpaceElevatorLinkHandler.markElevatorPresent(level, anchorPos, true);
 		return result;
 	}
 
+	// 拦截击杀移除, 归位与跨维度转移仍走原逻辑
 	@Override
 	public void remove(@NotNull RemovalReason reason) {
+		if (reason == RemovalReason.KILLED) {
+			return;
+		}
+		releaseAnchorChunks();
 		if (level().isClientSide() || !hasAnchor() || !reason.shouldDestroy() || transferringToCounterpart) {
 			super.remove(reason);
 			return;
@@ -766,9 +811,9 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 				.orElse(null);
 	}
 
+	// 一次性读入锚点区块, 不长期持票
 	private static void loadAnchorChunk(ServerLevel level, BlockPos anchorPos) {
 		ChunkPos chunkPos = new ChunkPos(anchorPos);
-		level.getChunkSource().addRegionTicket(TicketType.PORTAL, chunkPos, 1, anchorPos);
 		level.getChunk(chunkPos.x, chunkPos.z);
 	}
 
@@ -800,7 +845,7 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	@Override
 	protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
 		if (tag.contains("AnchorPos")) {
-			setAnchor(BlockPos.of(tag.getLong("AnchorPos")));
+			setAnchor(BlockPos.of(tag.getLong("AnchorPos")), false);
 		}
 		if (tag.contains("CargoItems", Tag.TAG_LIST)) {
 			loadCargoItems(tag.getList("CargoItems", Tag.TAG_COMPOUND));
@@ -811,7 +856,27 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		setAwaitingUnload(tag.getBoolean("AwaitingUnload"));
 		setAutoUnload(tag.getBoolean("AutoUnload"));
 		transferringToCounterpart = tag.getBoolean("TransferringToCounterpart");
-		clearTransport();
+		readTransportState(tag);
+	}
+
+	// 恢复运输状态与目标, 旧存档无该字段时归位
+	private void readTransportState(CompoundTag tag) {
+		if (!tag.contains("TransportState", Tag.TAG_INT)) {
+			clearTransport();
+			return;
+		}
+		entityData.set(TRANSPORT_STATE, tag.getInt("TransportState"));
+		setTransportTicks(tag.getInt("TransportTicks"));
+		if (tag.contains("DestinationDimension", Tag.TAG_STRING)) {
+			pendingDestinationDimension = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(tag.getString("DestinationDimension")));
+		} else {
+			pendingDestinationDimension = null;
+		}
+		if (tag.contains("DestinationAnchor", Tag.TAG_LONG)) {
+			pendingDestinationAnchor = BlockPos.of(tag.getLong("DestinationAnchor")).immutable();
+		} else {
+			pendingDestinationAnchor = null;
+		}
 	}
 
 	@Override
@@ -825,6 +890,14 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		tag.putBoolean("AutoUnload", isAutoUnload());
 		if (transferringToCounterpart) {
 			tag.putBoolean("TransferringToCounterpart", true);
+		}
+		tag.putInt("TransportState", getTransportState());
+		tag.putInt("TransportTicks", getTransportTicks());
+		if (pendingDestinationDimension != null) {
+			tag.putString("DestinationDimension", pendingDestinationDimension.location().toString());
+		}
+		if (pendingDestinationAnchor != null) {
+			tag.putLong("DestinationAnchor", pendingDestinationAnchor.asLong());
 		}
 	}
 
@@ -956,14 +1029,6 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	}
 
 	@Override
-	public boolean shouldRenderAtSqrDistance(double sqrDistance) {
-		if (shouldRenderCables()) {
-			return true;
-		}
-		return super.shouldRenderAtSqrDistance(sqrDistance);
-	}
-
-	@Override
 	public void markAsDirty() {
 
 	}
@@ -986,9 +1051,13 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		this.lerpSteps = lerpSteps;
 	}
 
+	// 仅允许玩家乘坐, 最多四人
 	@Override
 	protected boolean canAddPassenger(@NotNull Entity entity) {
-		return getPassengers().isEmpty();
+		if (!(entity instanceof Player)) {
+			return false;
+		}
+		return getPassengers().size() < MAX_PASSENGERS;
 	}
 
 	@Override
@@ -1053,16 +1122,16 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		return super.isPushable();
 	}
 
+	// 外部与内部攻击一律无效
 	@Override
 	public boolean hurt(@NotNull DamageSource source, float amount) {
-		if (level().isClientSide()) {
-			return false;
-		}
-		if (source.getEntity() instanceof Player player && player.isCreative()) {
-			discard();
-			return true;
-		}
 		return false;
+	}
+
+	// 声明对任何伤害来源免疫
+	@Override
+	public boolean isInvulnerableTo(@NotNull DamageSource source) {
+		return true;
 	}
 
 	@Override
@@ -1075,10 +1144,21 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		return findExitPosition();
 	}
 
+	// 按 2x2 席位把乘客放到舱内对应位置
 	@Override
 	public void positionRider(@NotNull Entity passenger, @NotNull MoveFunction function) {
-		if (hasPassenger(passenger)) {
-			function.accept(passenger, getX(), getY() - 0.5D, getZ());
+		if (!hasPassenger(passenger)) {
+			return;
 		}
+		int index = getPassengers().indexOf(passenger);
+		if (index < 0) {
+			return;
+		}
+		double localX = index % 2 == 0 ? -SEAT_HALF_WIDTH : SEAT_HALF_WIDTH;
+		double localZ = index < 2 ? -SEAT_HALF_LENGTH : SEAT_HALF_LENGTH;
+		double yaw = Math.toRadians(getYRot());
+		double worldX = getX() + localX * Math.cos(yaw) - localZ * Math.sin(yaw);
+		double worldZ = getZ() + localX * Math.sin(yaw) + localZ * Math.cos(yaw);
+		function.accept(passenger, worldX, getY() + SEAT_Y_OFFSET, worldZ);
 	}
 }

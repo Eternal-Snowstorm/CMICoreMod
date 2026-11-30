@@ -1,5 +1,8 @@
 package dev.celestiacraft.cmi.common.block.space_elevator_top;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.io.IoPortType;
 import dev.celestiacraft.cmi.common.block.space_elevator_io.ISpaceElevatorIoHost;
 import dev.celestiacraft.cmi.common.block.space_elevator_top.io.TopInputFluidHandler;
@@ -12,11 +15,14 @@ import dev.celestiacraft.cmi.compat.adastra.SpaceElevatorConstructionHandler;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -25,8 +31,6 @@ import net.minecraftforge.energy.EnergyStorage;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.IItemHandler;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -109,6 +113,7 @@ public class SpaceElevatorTopBlockEntity extends BlockEntity implements GeoBlock
 	private LazyOptional<IFluidHandler> outputFluidCap = LazyOptional.empty();
 
 	private boolean doorClosed = false;
+	private boolean lastRedstonePowered;
 
 	public SpaceElevatorTopBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -164,6 +169,41 @@ public class SpaceElevatorTopBlockEntity extends BlockEntity implements GeoBlock
 			return null;
 		}
 		return SpaceElevatorConstructionHandler.getNearbyElevator(level, worldPosition);
+	}
+
+	public static void serverTick(Level level, BlockPos pos, BlockState state, SpaceElevatorTopBlockEntity entity) {
+		if (!(level instanceof ServerLevel)) {
+			return;
+		}
+		entity.tickRedstone();
+	}
+
+	// 终端本体或四角端口出现红石上升沿时发射电梯
+	private void tickRedstone() {
+		boolean powered = hasRedstoneSignal();
+		if (powered && !lastRedstonePowered) {
+			SpaceElevatorEntity elevator = findElevator();
+			if (elevator != null) {
+				elevator.requestLaunchByRedstone();
+			}
+		}
+		lastRedstonePowered = powered;
+	}
+
+	// 检查终端本体与四角端口周围的红石信号
+	private boolean hasRedstoneSignal() {
+		if (level == null) {
+			return false;
+		}
+		if (level.getBestNeighborSignal(worldPosition) > 0) {
+			return true;
+		}
+		for (Vec3i offset : SpaceElevatorTopBlock.IO_PORT_OFFSETS.keySet()) {
+			if (level.getBestNeighborSignal(worldPosition.offset(offset)) > 0) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	// 按端口类型向端口方块暴露对应能力
