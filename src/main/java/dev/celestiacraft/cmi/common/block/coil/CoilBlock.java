@@ -63,8 +63,8 @@ public class CoilBlock extends BasicBlock {
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.@NotNull Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
-		builder.add(FEVER);
-		builder.add(FORMED);
+		builder.add(FEVER)
+				.add(FORMED);
 	}
 
 	@SubscribeEvent
