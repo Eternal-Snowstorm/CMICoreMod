@@ -51,7 +51,10 @@ public class CoilBlock extends BasicBlock {
 		super(properties.strength(3, 3)
 				.requiresCorrectToolForDrops()
 				.mapColor(MapColor.METAL)
-				.sound(SoundType.METAL));
+				.sound(SoundType.METAL)
+				.lightLevel((state) -> {
+					return state.getValue(FEVER) ? 15 : 0;
+				}));
 		registerDefaultState(defaultBlockState()
 				.setValue(FORMED, false)
 				.setValue(FEVER, false));
