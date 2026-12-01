@@ -1,5 +1,6 @@
 package dev.celestiacraft.cmi.client.entity;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.celestiacraft.cmi.Cmi;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.SpaceElevatorBaseConsoleBlockEntity;
@@ -31,6 +32,8 @@ public class SpaceElevatorCableRenderHandler {
 	private static final int SCAN_INTERVAL_TICKS = 20;
 	private static final int MAX_SCAN_RADIUS_CHUNKS = 12;
 	private static final Map<ResourceKey<Level>, List<Site>> SITES = new HashMap<>();
+	// 缆绳使用独立缓冲区, 避免光影批量渲染延迟提交
+	private static final MultiBufferSource.BufferSource CABLE_BUFFER = MultiBufferSource.immediate(new BufferBuilder(8192));
 	private static int scanTicks;
 
 	// 定期刷新玩家周围已加载区块中的站点缓存
@@ -76,10 +79,10 @@ public class SpaceElevatorCableRenderHandler {
 		SITES.put(level.dimension(), sites);
 	}
 
-	// 在方块层之后绘制站点常驻缆绳
+	// 在方块实体之后绘制缆绳, 需早于光影切换半透明管线
 	@SubscribeEvent
 	public static void onRenderLevel(RenderLevelStageEvent event) {
-		if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+		if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
 			return;
 		}
 		Minecraft minecraft = Minecraft.getInstance();
@@ -93,12 +96,11 @@ public class SpaceElevatorCableRenderHandler {
 		}
 		Vec3 cameraPos = event.getCamera().getPosition();
 		PoseStack poseStack = event.getPoseStack();
-		MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
 		for (Site site : sites) {
 			if (!SpaceElevatorCableRender.isWithinHorizontalRenderDistance(site.pos(), cameraPos)) {
 				continue;
 			}
-			SpaceElevatorCableRender.renderCables(level, site.pos(), site.orbitSide(), poseStack, bufferSource, cameraPos);
+			SpaceElevatorCableRender.renderCables(level, site.pos(), site.orbitSide(), poseStack, CABLE_BUFFER, cameraPos);
 		}
 	}
 
