@@ -7,7 +7,6 @@ import dev.celestiacraft.cmi.common.block.space_elevator_top.SpaceElevatorTopBlo
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
@@ -101,7 +100,6 @@ public class SpaceElevatorCableRenderHandler {
 			}
 			SpaceElevatorCableRender.renderCables(level, site.pos(), site.orbitSide(), poseStack, bufferSource, cameraPos);
 		}
-		bufferSource.endBatch(RenderType.leash());
 	}
 
 	private record Site(BlockPos pos, boolean orbitSide) {

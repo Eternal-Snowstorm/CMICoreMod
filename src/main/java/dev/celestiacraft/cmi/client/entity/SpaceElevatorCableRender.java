@@ -22,13 +22,15 @@ public class SpaceElevatorCableRender {
 	private static final double CABLE_RENDER_DISTANCE_SCALE = 256.0D;
 
 	// 绘制锚定在站点上的四角缆绳
-	public static void renderCables(Level level, BlockPos anchorPos, boolean orbitSide, PoseStack poseStack, MultiBufferSource buffer, Vec3 cameraPos) {
+	public static void renderCables(Level level, BlockPos anchorPos, boolean orbitSide, PoseStack poseStack, MultiBufferSource.BufferSource buffer, Vec3 cameraPos) {
 		Minecraft minecraft = Minecraft.getInstance();
 		int blockLight = level.getBrightness(LightLayer.BLOCK, anchorPos);
 		int skyLight = level.getBrightness(LightLayer.SKY, anchorPos);
 		double renderExtent = Math.max(MIN_CABLE_RENDER_EXTENT, minecraft.options.getEffectiveRenderDistance() * CABLE_RENDER_DISTANCE_SCALE);
 		for (int cableIndex = 0; cableIndex < SpaceElevatorCableGeometry.cableCount(); cableIndex++) {
 			renderCable(anchorPos, orbitSide, cableIndex, poseStack, buffer, cameraPos, renderExtent, blockLight, skyLight);
+			// 每条缆绳单独提交, 避免三角形带在缆绳之间连成多余的面
+			buffer.endBatch(RenderType.leash());
 		}
 	}
 
@@ -81,37 +83,33 @@ public class SpaceElevatorCableRender {
 		poseStack.popPose();
 	}
 
-	// 绘制缆绳两面的四边形带
+	// 绘制缆绳单面的四边形带
 	private static void renderCablePlane(VertexConsumer consumer, Matrix4f matrix, Vec3 cable,
 	                                     int blockLight, int skyLight, Vec3 widthAxis) {
 		for (int i = 0; i <= CABLE_STEPS; i++) {
-			addCableVertexPair(consumer, matrix, cable, blockLight, skyLight, widthAxis, CABLE_HALF_WIDTH, CABLE_HALF_WIDTH, i, false);
-		}
-		for (int i = CABLE_STEPS; i >= 0; i--) {
-			addCableVertexPair(consumer, matrix, cable, blockLight, skyLight, widthAxis, CABLE_HALF_WIDTH, 0.0F, i, true);
+			addCableVertexPair(consumer, matrix, cable, blockLight, skyLight, widthAxis, i);
 		}
 	}
 
 	// 写入一对缆绳顶点并沿高度插值光照
 	private static void addCableVertexPair(VertexConsumer consumer, Matrix4f matrix, Vec3 cable,
-	                                       int startBlockLight, int startSkyLight, Vec3 widthAxis,
-	                                       float widthA, float widthB, int index, boolean alternate) {
+	                                       int startBlockLight, int startSkyLight, Vec3 widthAxis, int index) {
 		float progress = index / (float) CABLE_STEPS;
 		int blockLight = (int) Mth.lerp(progress, startBlockLight, 15);
 		int skyLight = (int) Mth.lerp(progress, startSkyLight, 15);
 		int packedLight = LightTexture.pack(blockLight, skyLight);
-		float shade = index % 2 == (alternate ? 1 : 0) ? 0.7F : 1.0F;
+		float shade = index % 2 == 0 ? 0.7F : 1.0F;
 		float x = (float) (cable.x * progress);
 		float y = (float) (cable.y * progress);
 		float z = (float) (cable.z * progress);
 		float wx = (float) widthAxis.x;
 		float wy = (float) widthAxis.y;
 		float wz = (float) widthAxis.z;
-		consumer.vertex(matrix, x - wx, y - wy + widthB, z - wz)
+		consumer.vertex(matrix, x - wx, y - wy + CABLE_HALF_WIDTH, z - wz)
 				.color(0.42F * shade, 0.44F * shade, 0.48F * shade, 1.0F)
 				.uv2(packedLight)
 				.endVertex();
-		consumer.vertex(matrix, x + wx, y + wy + widthA - widthB, z + wz)
+		consumer.vertex(matrix, x + wx, y + wy, z + wz)
 				.color(0.42F * shade, 0.44F * shade, 0.48F * shade, 1.0F)
 				.uv2(packedLight)
 				.endVertex();
