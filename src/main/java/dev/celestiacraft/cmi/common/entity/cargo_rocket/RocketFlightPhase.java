@@ -1,4 +1,4 @@
-package dev.celestiacraft.cmi.common.entity.prospecting_rocket;
+package dev.celestiacraft.cmi.common.entity.cargo_rocket;
 
 public enum RocketFlightPhase {
 	IDLE,

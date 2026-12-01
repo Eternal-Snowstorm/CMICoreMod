@@ -9,15 +9,15 @@ import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
 import com.lowdragmc.lowdraglib.gui.widget.TankWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.side.fluid.forge.FluidTransferWrapper;
-import dev.celestiacraft.cmi.common.entity.prospecting_rocket.ProspectingRocketEntity;
-import dev.celestiacraft.cmi.common.entity.prospecting_rocket.ProspectingRocketTier;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketEntity;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketTier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
 
-public class ProspectingRocketCargoUI {
+public class CargoRocketCargoUI {
 	private static final int SLOT_SIZE = 18;
 	private static final int MARGIN = 8;
 	private static final int TANK_WIDTH = 16;
@@ -28,8 +28,8 @@ public class ProspectingRocketCargoUI {
 	private static final int LABEL_COLOR = 0x404040;
 	private static final ColorBorderTexture TANK_BORDER = new ColorBorderTexture(1, 0xFF373737);
 
-	public static ModularUI create(ProspectingRocketEntity rocket, Player player) {
-		ProspectingRocketTier tier = rocket.getTier();
+	public static ModularUI create(CargoRocketEntity rocket, Player player) {
+		CargoRocketTier tier = rocket.getTier();
 		int cols = tier.cargoColumns();
 		int rows = tier.cargoRows();
 
@@ -50,12 +50,12 @@ public class ProspectingRocketCargoUI {
 		WidgetGroup root = new WidgetGroup(0, 0, guiWidth, guiHeight);
 		root.setBackground(ResourceBorderTexture.BORDERED_BACKGROUND);
 
-		root.addWidget(new LabelWidget(topX, 8, Component.translatable("gui.cmi.prospecting_rocket.cargo"))
+		root.addWidget(new LabelWidget(topX, 8, Component.translatable("gui.cmi.cargo_rocket.cargo"))
 				.setTextColor(LABEL_COLOR)
 				.setDropShadow(false));
 
 		int fuelX = topX + cargoWidth + TANK_GAP;
-		root.addWidget(new LabelWidget(fuelX - 1, 8, Component.translatable("gui.cmi.prospecting_rocket.fuel"))
+		root.addWidget(new LabelWidget(fuelX - 1, 8, Component.translatable("gui.cmi.cargo_rocket.fuel"))
 				.setTextColor(LABEL_COLOR)
 				.setDropShadow(false));
 

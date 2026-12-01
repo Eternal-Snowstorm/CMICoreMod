@@ -1,4 +1,4 @@
-package dev.celestiacraft.cmi.common.entity.prospecting_rocket;
+package dev.celestiacraft.cmi.common.entity.cargo_rocket;
 
 import earth.terrarium.adastra.common.tags.ModFluidTags;
 import net.minecraft.tags.TagKey;

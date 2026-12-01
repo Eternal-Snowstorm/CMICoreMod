@@ -6,7 +6,7 @@ import dev.celestiacraft.cmi.common.block.space_elevator_base_console.SpaceEleva
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.io.IoPortShape;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.io.SpaceElevatorIoPortBlock;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.structure.SpaceElevatorBaseStructure;
-import dev.celestiacraft.cmi.common.entity.prospecting_rocket.ProspectingRocketEntity;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketEntity;
 import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorEntity;
 import dev.celestiacraft.cmi.common.recipe.space_elevator_construction.FluidIngredientEntry;
 import dev.celestiacraft.cmi.common.recipe.space_elevator_construction.SpaceElevatorConstructionRecipe;
@@ -79,7 +79,7 @@ public class SpaceElevatorConstructionHandler {
 
 	// 查找停放在平台顶面的火箭实体
 	@Nullable
-	public static ProspectingRocketEntity findRocketOnPlatform(Level level, BlockPos platformPos) {
+	public static CargoRocketEntity findRocketOnPlatform(Level level, BlockPos platformPos) {
 		double surfaceY = platformSurfaceY(platformPos);
 		AABB bounds = new AABB(
 				platformPos.getX() + 0.5D - ROCKET_DETECTION_HALF_WIDTH,
@@ -89,7 +89,7 @@ public class SpaceElevatorConstructionHandler {
 				surfaceY + ROCKET_DETECTION_HEIGHT,
 				platformPos.getZ() + 0.5D + ROCKET_DETECTION_HALF_WIDTH
 		);
-		List<ProspectingRocketEntity> rockets = level.getEntitiesOfClass(ProspectingRocketEntity.class, bounds, ProspectingRocketEntity::isAlive);
+		List<CargoRocketEntity> rockets = level.getEntitiesOfClass(CargoRocketEntity.class, bounds, CargoRocketEntity::isAlive);
 		if (rockets.isEmpty()) {
 			return null;
 		}

@@ -5,7 +5,7 @@ import com.tterrag.registrate.util.entry.ItemEntry;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import dev.celestiacraft.cmi.Cmi;
 import dev.celestiacraft.cmi.api.client.ItemModelGen;
-import dev.celestiacraft.cmi.common.entity.prospecting_rocket.ProspectingRocketTier;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketTier;
 import dev.celestiacraft.cmi.common.item.*;
 import dev.celestiacraft.cmi.common.item.tool.DigitalLocator;
 import dev.celestiacraft.cmi.common.item.tool.MetalDetector;
@@ -23,8 +23,8 @@ import java.util.EnumMap;
 import java.util.Map;
 
 public class CmiItem {
-	private static final Map<ProspectingRocketTier, ItemEntry<ProspectingRocketItem>> PROSPECTING_ROCKETS =
-			new EnumMap<>(ProspectingRocketTier.class);
+	private static final Map<CargoRocketTier, ItemEntry<CargoRocketItem>> CARGO_ROCKETS =
+			new EnumMap<>(CargoRocketTier.class);
 
 	public static final ItemEntry<TestBrushItem> TEST_BRUSH;
 	public static final ItemEntry<MysticPomeloItem> MYSTIC_POMELO;
@@ -36,20 +36,20 @@ public class CmiItem {
 	public static final ItemEntry<MetalDetector> METAL_DETECTOR;
 	public static final ItemEntry<DigitalLocator> DIGITAL_LOCATOR;
 
-	public static ItemEntry<ProspectingRocketItem> prospectingRocket(ProspectingRocketTier tier) {
-		return PROSPECTING_ROCKETS.get(tier);
+	public static ItemEntry<CargoRocketItem> cargoRocket(CargoRocketTier tier) {
+		return CARGO_ROCKETS.get(tier);
 	}
 
 	static {
-		for (ProspectingRocketTier tier : ProspectingRocketTier.values()) {
-			ItemEntry<ProspectingRocketItem> entry = Cmi.REGISTRATE.item(tier.registryName(), (properties) -> {
-						return new ProspectingRocketItem(tier, () -> {
-							return CmiEntity.prospectingRocket(tier).get();
+		for (CargoRocketTier tier : CargoRocketTier.values()) {
+			ItemEntry<CargoRocketItem> entry = Cmi.REGISTRATE.item(tier.registryName(), (properties) -> {
+						return new CargoRocketItem(tier, () -> {
+							return CmiEntity.cargoRocket(tier).get();
 						}, properties);
 					})
 					.model(NonNullBiConsumer.noop())
 					.register();
-			PROSPECTING_ROCKETS.put(tier, entry);
+			CARGO_ROCKETS.put(tier, entry);
 		}
 
 		METAL_DETECTOR = Cmi.REGISTRATE.item("metal_detector", MetalDetector::new)

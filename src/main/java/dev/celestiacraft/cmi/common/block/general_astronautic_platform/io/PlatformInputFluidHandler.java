@@ -1,14 +1,14 @@
 package dev.celestiacraft.cmi.common.block.general_astronautic_platform.io;
 
 import dev.celestiacraft.cmi.common.block.general_astronautic_platform.GeneralAstronauticPlatformBlockEntity;
-import dev.celestiacraft.cmi.common.entity.prospecting_rocket.ProspectingRocketTier;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketTier;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.NotNull;
 
 public class PlatformInputFluidHandler implements IFluidHandler {
 	private static final int TANK_COUNT = 1;
-	private static final int MAX_CAPACITY = ProspectingRocketTier.TIER_4.fuelCapacity();
+	private static final int MAX_CAPACITY = CargoRocketTier.TIER_4.fuelCapacity();
 
 	private final GeneralAstronauticPlatformBlockEntity owner;
 

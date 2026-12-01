@@ -2,10 +2,10 @@ package dev.celestiacraft.cmi.common.register;
 
 import com.tterrag.registrate.util.entry.EntityEntry;
 import dev.celestiacraft.cmi.Cmi;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketEntity;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketTier;
 import dev.celestiacraft.cmi.common.entity.coin_projectile.CoinProjectileEntity;
 import dev.celestiacraft.cmi.common.entity.dev.qi_month.QiMonthEntity;
-import dev.celestiacraft.cmi.common.entity.prospecting_rocket.ProspectingRocketEntity;
-import dev.celestiacraft.cmi.common.entity.prospecting_rocket.ProspectingRocketTier;
 import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -17,17 +17,17 @@ public class CmiEntity {
 	public static final EntityEntry<QiMonthEntity> QI_MONTH;
 	public static final EntityEntry<SpaceElevatorEntity> SPACE_ELEVATOR;
 	public static final EntityEntry<CoinProjectileEntity> COIN_PROJECTILE;
-	private static final Map<ProspectingRocketTier, EntityEntry<ProspectingRocketEntity>> PROSPECTING_ROCKETS = new EnumMap<>(ProspectingRocketTier.class);
+	private static final Map<CargoRocketTier, EntityEntry<CargoRocketEntity>> CARGO_ROCKETS = new EnumMap<>(CargoRocketTier.class);
 
-	public static EntityEntry<ProspectingRocketEntity> prospectingRocket(ProspectingRocketTier tier) {
-		return PROSPECTING_ROCKETS.get(tier);
+	public static EntityEntry<CargoRocketEntity> cargoRocket(CargoRocketTier tier) {
+		return CARGO_ROCKETS.get(tier);
 	}
 
 	static {
-		for (ProspectingRocketTier tier : ProspectingRocketTier.values()) {
-			EntityEntry<ProspectingRocketEntity> entry = Cmi.REGISTRATE
-					.<ProspectingRocketEntity>entity(tier.registryName(), (type, level) -> {
-						return new ProspectingRocketEntity(type, level, tier);
+		for (CargoRocketTier tier : CargoRocketTier.values()) {
+			EntityEntry<CargoRocketEntity> entry = Cmi.REGISTRATE
+					.<CargoRocketEntity>entity(tier.registryName(), (type, level) -> {
+						return new CargoRocketEntity(type, level, tier);
 					}, MobCategory.MISC)
 					.properties((builder) -> {
 						builder.sized(tier.width(), tier.height())
@@ -35,7 +35,7 @@ public class CmiEntity {
 								.updateInterval(3);
 					})
 					.register();
-			PROSPECTING_ROCKETS.put(tier, entry);
+			CARGO_ROCKETS.put(tier, entry);
 		}
 
 		/*

@@ -39,24 +39,24 @@ public class ItemLanguage extends LanguageGenerate {
 				"营养注射器"
 		);
 		addItemLanguage(
-				"prospecting_rocket_tier1",
-				"Tier 1 Prospecting Rocket",
-				"壹级勘探火箭"
+				"cargo_rocket_tier1",
+				"Tier 1 Cargo Rocket",
+				"壹级货运火箭"
 		);
 		addItemLanguage(
-				"prospecting_rocket_tier2",
-				"Tier 2 Prospecting Rocket",
-				"贰级勘探火箭"
+				"cargo_rocket_tier2",
+				"Tier 2 Cargo Rocket",
+				"贰级货运火箭"
 		);
 		addItemLanguage(
-				"prospecting_rocket_tier3",
-				"Tier 3 Prospecting Rocket",
-				"叁级勘探火箭"
+				"cargo_rocket_tier3",
+				"Tier 3 Cargo Rocket",
+				"叁级货运火箭"
 		);
 		addItemLanguage(
-				"prospecting_rocket_tier4",
-				"Tier 4 Prospecting Rocket",
-				"肆级勘探火箭"
+				"cargo_rocket_tier4",
+				"Tier 4 Cargo Rocket",
+				"肆级货运火箭"
 		);
 		addItemLanguage(
 				"simple_battery",

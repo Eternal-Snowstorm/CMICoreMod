@@ -13,10 +13,10 @@ import dev.celestiacraft.cmi.common.block.general_astronautic_platform.render.Ge
 import dev.celestiacraft.cmi.common.block.metal_cogwheel.MetalCogWheelPartial;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.render.SpaceElevatorBaseConsoleRenderer;
 import dev.celestiacraft.cmi.common.block.space_elevator_top.SpaceElevatorTopRenderer;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketRenderer;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketTier;
 import dev.celestiacraft.cmi.common.entity.coin_projectile.CoinProjectileRenderer;
 import dev.celestiacraft.cmi.common.entity.dev.qi_month.QiMonthRenderer;
-import dev.celestiacraft.cmi.common.entity.prospecting_rocket.ProspectingRocketRenderer;
-import dev.celestiacraft.cmi.common.entity.prospecting_rocket.ProspectingRocketTier;
 import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorRenderer;
 import dev.celestiacraft.cmi.common.item.tool.DigitalLocator;
 import dev.celestiacraft.cmi.common.register.CmiBlockEntity;
@@ -63,8 +63,8 @@ public class CmiClient {
 			EntityRenderers.register(CmiEntity.COIN_PROJECTILE.get(), CoinProjectileRenderer::new);
 			EntityRenderers.register(CmiEntity.QI_MONTH.get(), QiMonthRenderer::new);
 			EntityRenderers.register(CmiEntity.SPACE_ELEVATOR.get(), SpaceElevatorRenderer::new);
-			for (ProspectingRocketTier tier : ProspectingRocketTier.values()) {
-				EntityRenderers.register(CmiEntity.prospectingRocket(tier).get(), ProspectingRocketRenderer::new);
+			for (CargoRocketTier tier : CargoRocketTier.values()) {
+				EntityRenderers.register(CmiEntity.cargoRocket(tier).get(), CargoRocketRenderer::new);
 			}
 
 		});

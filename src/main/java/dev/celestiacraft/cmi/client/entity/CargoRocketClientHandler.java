@@ -1,8 +1,8 @@
 package dev.celestiacraft.cmi.client.entity;
 
-import dev.celestiacraft.cmi.common.entity.prospecting_rocket.ProspectingRocketEntity;
-import dev.celestiacraft.cmi.common.entity.prospecting_rocket.ProspectingRocketFlightSoundInstance;
-import dev.celestiacraft.cmi.common.entity.prospecting_rocket.RocketFlightPhase;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketEntity;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketFlightSoundInstance;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.RocketFlightPhase;
 import earth.terrarium.adastra.common.registry.ModParticleTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
@@ -12,7 +12,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
-public class ProspectingRocketClientHandler {
+public class CargoRocketClientHandler {
 	private static final int FLAME_COUNT = 20;
 	private static final int SMOKE_COUNT = 5;
 	private static final int COUNTDOWN_SMOKE_COUNT = 6;
@@ -21,7 +21,7 @@ public class ProspectingRocketClientHandler {
 	private static final double FLAME_OFFSET = 0.75D;
 
 	// 倒计时阶段冒烟, 飞行阶段播放循环音与尾焰
-	public static void tickRocket(ProspectingRocketEntity rocket) {
+	public static void tickRocket(CargoRocketEntity rocket) {
 		RocketFlightPhase phase = rocket.getFlightPhase();
 		if (phase == RocketFlightPhase.COUNTDOWN) {
 			rocket.setFlightSoundStarted(false);
@@ -33,14 +33,14 @@ public class ProspectingRocketClientHandler {
 			return;
 		}
 		if (!rocket.isFlightSoundStarted()) {
-			Minecraft.getInstance().getSoundManager().play(new ProspectingRocketFlightSoundInstance(rocket));
+			Minecraft.getInstance().getSoundManager().play(new CargoRocketFlightSoundInstance(rocket));
 			rocket.setFlightSoundStarted(true);
 		}
 		spawnParticles(rocket);
 	}
 
 	// 照 Ad Astra 点火冒烟: 每 tick 少量营火烟
-	private static void spawnCountdownSmoke(ProspectingRocketEntity rocket) {
+	private static void spawnCountdownSmoke(CargoRocketEntity rocket) {
 		Level level = rocket.level();
 		RandomSource random = level.getRandom();
 		for (int i = 0; i < COUNTDOWN_SMOKE_COUNT; i++) {
@@ -48,7 +48,7 @@ public class ProspectingRocketClientHandler {
 		}
 	}
 
-	private static void spawnParticles(ProspectingRocketEntity rocket) {
+	private static void spawnParticles(CargoRocketEntity rocket) {
 		Level level = rocket.level();
 		RandomSource random = level.getRandom();
 		for (int i = 0; i < FLAME_COUNT; i++) {
@@ -59,11 +59,11 @@ public class ProspectingRocketClientHandler {
 		}
 	}
 
-	private static double x(ProspectingRocketEntity rocket, RandomSource random) {
+	private static double x(CargoRocketEntity rocket, RandomSource random) {
 		return rocket.getX() + (random.nextDouble() - 0.5D) * PARTICLE_SPREAD * 2.0D;
 	}
 
-	private static double z(ProspectingRocketEntity rocket, RandomSource random) {
+	private static double z(CargoRocketEntity rocket, RandomSource random) {
 		return rocket.getZ() + (random.nextDouble() - 0.5D) * PARTICLE_SPREAD * 2.0D;
 	}
 

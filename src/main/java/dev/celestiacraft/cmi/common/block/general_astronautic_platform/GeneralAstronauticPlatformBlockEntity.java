@@ -7,8 +7,8 @@ import dev.celestiacraft.cmi.common.block.general_astronautic_platform.io.Platfo
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.io.IoPortType;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.structure.SpaceElevatorBaseStructure;
 import dev.celestiacraft.cmi.common.block.space_elevator_io.ISpaceElevatorIoHost;
-import dev.celestiacraft.cmi.common.entity.prospecting_rocket.ProspectingRocketEntity;
-import dev.celestiacraft.cmi.common.entity.prospecting_rocket.RocketLaunchResult;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketEntity;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.RocketLaunchResult;
 import dev.celestiacraft.cmi.compat.adastra.AdAstraPlatformRocket;
 import dev.celestiacraft.cmi.compat.adastra.AdAstraRocketFluidHandler;
 import dev.celestiacraft.cmi.compat.adastra.AdAstraRocketItemHandler;
@@ -133,9 +133,9 @@ public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implement
 		rebuildCaps();
 	}
 
-	// 取停放在平台顶面的探矿火箭实体
+	// 取停放在平台顶面的货运火箭实体
 	@Nullable
-	public ProspectingRocketEntity findRocket() {
+	public CargoRocketEntity findRocket() {
 		if (level == null) {
 			return null;
 		}
@@ -156,12 +156,12 @@ public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implement
 		return findRocket() != null || findAdAstraRocket() != null;
 	}
 
-	// 取平台上火箭的货舱物品能力, 探矿火箭优先
+	// 取平台上火箭的货舱物品能力, 货运火箭优先
 	@Nullable
 	public IItemHandler getRocketItems() {
-		ProspectingRocketEntity prospecting = findRocket();
-		if (prospecting != null) {
-			return prospecting.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
+		CargoRocketEntity cargo = findRocket();
+		if (cargo != null) {
+			return cargo.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
 		}
 		Rocket adAstra = findAdAstraRocket();
 		if (adAstra == null) {
@@ -170,12 +170,12 @@ public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implement
 		return new AdAstraRocketItemHandler(adAstra);
 	}
 
-	// 取平台上火箭的燃料罐流体能力, 探矿火箭优先
+	// 取平台上火箭的燃料罐流体能力, 货运火箭优先
 	@Nullable
 	public IFluidHandler getRocketFluid() {
-		ProspectingRocketEntity prospecting = findRocket();
-		if (prospecting != null) {
-			return prospecting.getCapability(ForgeCapabilities.FLUID_HANDLER).orElse(null);
+		CargoRocketEntity cargo = findRocket();
+		if (cargo != null) {
+			return cargo.getCapability(ForgeCapabilities.FLUID_HANDLER).orElse(null);
 		}
 		Rocket adAstra = findAdAstraRocket();
 		if (adAstra == null) {
@@ -249,14 +249,14 @@ public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implement
 
 	// 货用火箭直接发往绑定平台, 客运火箭需玩家与燃料
 	private void launchRocket() {
-		ProspectingRocketEntity prospecting = findRocket();
-		if (prospecting != null) {
+		CargoRocketEntity cargo = findRocket();
+		if (cargo != null) {
 			GlobalPos target = boundPlatform;
 			if (target == null) {
 				notifyLaunchFailure(RocketLaunchResult.NO_BINDING);
 				return;
 			}
-			RocketLaunchResult result = prospecting.launch(target);
+			RocketLaunchResult result = cargo.launch(target);
 			notifyLaunchFailure(result);
 			showLaunchResult(result);
 			return;

@@ -2,7 +2,7 @@ package dev.celestiacraft.cmi.event;
 
 import com.simibubi.create.AllItems;
 import dev.celestiacraft.cmi.api.register.block.MetalCogWheelRegister;
-import dev.celestiacraft.cmi.common.entity.prospecting_rocket.ProspectingRocketTier;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketTier;
 import dev.celestiacraft.cmi.common.register.CmiCreativeTabs;
 import dev.celestiacraft.cmi.common.register.CmiItem;
 import dev.celestiacraft.cmi.common.register.block.IoDebugBlocks;
@@ -52,8 +52,8 @@ public class AddCreativeModeTabs {
 				event.accept(cogwheel.asItem());
 			});
 
-			for (ProspectingRocketTier tier : ProspectingRocketTier.values()) {
-				event.accept(CmiItem.prospectingRocket(tier).asItem());
+			for (CargoRocketTier tier : CargoRocketTier.values()) {
+				event.accept(CmiItem.cargoRocket(tier).asItem());
 			}
 		}
 

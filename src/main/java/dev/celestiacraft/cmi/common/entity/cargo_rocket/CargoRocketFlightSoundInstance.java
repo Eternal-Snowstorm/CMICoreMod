@@ -1,4 +1,4 @@
-package dev.celestiacraft.cmi.common.entity.prospecting_rocket;
+package dev.celestiacraft.cmi.common.entity.cargo_rocket;
 
 import earth.terrarium.adastra.common.registry.ModSoundEvents;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
@@ -8,10 +8,10 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
-public class ProspectingRocketFlightSoundInstance extends AbstractTickableSoundInstance {
-	private final ProspectingRocketEntity rocket;
+public class CargoRocketFlightSoundInstance extends AbstractTickableSoundInstance {
+	private final CargoRocketEntity rocket;
 
-	public ProspectingRocketFlightSoundInstance(ProspectingRocketEntity rocket) {
+	public CargoRocketFlightSoundInstance(CargoRocketEntity rocket) {
 		super(ModSoundEvents.ROCKET.get(), SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
 		this.rocket = rocket;
 		looping = true;

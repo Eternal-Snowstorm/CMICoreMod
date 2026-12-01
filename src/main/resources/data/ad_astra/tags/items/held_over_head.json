@@ -1,9 +1,9 @@
 {
 	"replace": false,
 	"values": [
-		"cmi:prospecting_rocket_tier1",
-		"cmi:prospecting_rocket_tier2",
-		"cmi:prospecting_rocket_tier3",
-		"cmi:prospecting_rocket_tier4"
+		"cmi:cargo_rocket_tier1",
+		"cmi:cargo_rocket_tier2",
+		"cmi:cargo_rocket_tier3",
+		"cmi:cargo_rocket_tier4"
 	]
 }

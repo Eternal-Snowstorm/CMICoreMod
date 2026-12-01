@@ -1,7 +1,7 @@
 package dev.celestiacraft.cmi.common.item;
 
-import dev.celestiacraft.cmi.common.entity.prospecting_rocket.ProspectingRocketEntity;
-import dev.celestiacraft.cmi.common.entity.prospecting_rocket.ProspectingRocketTier;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketEntity;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketTier;
 import dev.celestiacraft.cmi.compat.adastra.SpaceElevatorConstructionHandler;
 import dev.celestiacraft.libs.api.register.item.BasicItem;
 import lombok.Getter;
@@ -30,13 +30,13 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-public class ProspectingRocketItem extends BasicItem implements GeoItem {
+public class CargoRocketItem extends BasicItem implements GeoItem {
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	@Getter
-	private final ProspectingRocketTier tier;
+	private final CargoRocketTier tier;
 	private final Supplier<EntityType<?>> entityType;
 
-	public ProspectingRocketItem(ProspectingRocketTier tier, Supplier<EntityType<?>> entityType, Properties properties) {
+	public CargoRocketItem(CargoRocketTier tier, Supplier<EntityType<?>> entityType, Properties properties) {
 		super(properties);
 		this.tier = tier;
 		this.entityType = entityType;
@@ -56,20 +56,20 @@ public class ProspectingRocketItem extends BasicItem implements GeoItem {
 		BlockPos clickedPos = context.getClickedPos();
 		BlockPos anchor = SpaceElevatorConstructionHandler.resolveLaunchPadAnchor(level, clickedPos);
 		if (anchor == null) {
-			notify(player, "text.cmi.prospecting_rocket.not_launch_pad");
+			notify(player, "text.cmi.cargo_rocket.not_launch_pad");
 			return InteractionResult.PASS;
 		}
 		if (SpaceElevatorConstructionHandler.hasNearbyElevator(level, anchor)) {
-			notify(player, "text.cmi.prospecting_rocket.base_has_elevator");
+			notify(player, "text.cmi.cargo_rocket.base_has_elevator");
 			return InteractionResult.PASS;
 		}
 		if (SpaceElevatorConstructionHandler.hasRocketOnPlatform(level, anchor)) {
-			notify(player, "text.cmi.prospecting_rocket.base_has_rocket");
+			notify(player, "text.cmi.cargo_rocket.base_has_rocket");
 			return InteractionResult.PASS;
 		}
 
 		Entity entity = entityType.get().create(level);
-		if (!(entity instanceof ProspectingRocketEntity rocket)) {
+		if (!(entity instanceof CargoRocketEntity rocket)) {
 			return InteractionResult.PASS;
 		}
 
@@ -95,12 +95,12 @@ public class ProspectingRocketItem extends BasicItem implements GeoItem {
 	@Override
 	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
 		consumer.accept(new IClientItemExtensions() {
-			private GeoItemRenderer<ProspectingRocketItem> renderer;
+			private GeoItemRenderer<CargoRocketItem> renderer;
 
 			@Override
 			public BlockEntityWithoutLevelRenderer getCustomRenderer() {
 				if (renderer == null) {
-					renderer = new GeoItemRenderer<>(new ProspectingRocketItemModel());
+					renderer = new GeoItemRenderer<>(new CargoRocketItemModel());
 				}
 				return renderer;
 			}

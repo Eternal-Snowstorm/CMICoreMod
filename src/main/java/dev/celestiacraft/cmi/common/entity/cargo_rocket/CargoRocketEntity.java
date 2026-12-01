@@ -1,11 +1,11 @@
-package dev.celestiacraft.cmi.common.entity.prospecting_rocket;
+package dev.celestiacraft.cmi.common.entity.cargo_rocket;
 
 import com.lowdragmc.lowdraglib.gui.modular.IUIHolder;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import dev.celestiacraft.cmi.api.client.CmiLang;
-import dev.celestiacraft.cmi.client.entity.ProspectingRocketClientHandler;
-import dev.celestiacraft.cmi.client.gui.ProspectingRocketCargoUI;
-import dev.celestiacraft.cmi.client.gui.ProspectingRocketUIFactory;
+import dev.celestiacraft.cmi.client.entity.CargoRocketClientHandler;
+import dev.celestiacraft.cmi.client.gui.CargoRocketCargoUI;
+import dev.celestiacraft.cmi.client.gui.CargoRocketUIFactory;
 import dev.celestiacraft.cmi.common.block.general_astronautic_platform.GeneralAstronauticPlatformBlock;
 import dev.celestiacraft.cmi.common.block.general_astronautic_platform.GeneralAstronauticPlatformBlockEntity;
 import dev.celestiacraft.cmi.common.block.general_astronautic_platform.PlatformBindingHandler;
@@ -67,14 +67,14 @@ import software.bernie.geckolib.core.object.PlayState;
 
 import java.util.UUID;
 
-public class ProspectingRocketEntity extends Entity implements GeoEntity, IUIHolder {
+public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 	private static final String TAG_CARGO = "CargoItems";
 	private static final String TAG_FUEL = "FuelTank";
 	private static final String TAG_DESTINATION = "Destination";
 	private static final String TAG_PHASE = "FlightPhase";
 	private static final String TAG_SPEED = "FlightSpeed";
 	private static final String TAG_COUNTDOWN = "LaunchCountdown";
-	private static final EntityDataAccessor<Integer> DATA_FLIGHT_PHASE = SynchedEntityData.defineId(ProspectingRocketEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> DATA_FLIGHT_PHASE = SynchedEntityData.defineId(CargoRocketEntity.class, EntityDataSerializers.INT);
 	private static final double ASCENT_ACCELERATION = 0.005D;
 	private static final double MAX_FLIGHT_SPEED = 1.0D;
 	private static final double DESCENT_BRAKE_DISTANCE = 100.0D;
@@ -87,7 +87,7 @@ public class ProspectingRocketEntity extends Entity implements GeoEntity, IUIHol
 	private static final int LAUNCH_COUNTDOWN_TICKS = 200;
 
 	@Getter
-	private final ProspectingRocketTier tier;
+	private final CargoRocketTier tier;
 	private final AnimatableInstanceCache cache = new SingletonAnimatableInstanceCache(this);
 	@Getter
 	private final SimpleContainer cargoItems;
@@ -109,7 +109,7 @@ public class ProspectingRocketEntity extends Entity implements GeoEntity, IUIHol
 	@Nullable
 	private GlobalPos destination;
 
-	public ProspectingRocketEntity(EntityType<?> type, Level level, ProspectingRocketTier tier) {
+	public CargoRocketEntity(EntityType<?> type, Level level, CargoRocketTier tier) {
 		super(type, level);
 		this.tier = tier;
 		cargoItems = new SimpleContainer(tier.cargoSlots());
@@ -217,7 +217,7 @@ public class ProspectingRocketEntity extends Entity implements GeoEntity, IUIHol
 		super.tick();
 		if (level().isClientSide()) {
 			tickClientLerp();
-			DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ProspectingRocketClientHandler.tickRocket(this));
+			DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> CargoRocketClientHandler.tickRocket(this));
 			return;
 		}
 		tickFlight();
@@ -307,7 +307,7 @@ public class ProspectingRocketEntity extends Entity implements GeoEntity, IUIHol
 		BlockPos targetPos = destination.pos();
 		loadTargetChunk(targetLevel, targetPos);
 		Entity created = getType().create(targetLevel);
-		if (!(created instanceof ProspectingRocketEntity transferred)) {
+		if (!(created instanceof CargoRocketEntity transferred)) {
 			abortFlight(RocketLaunchResult.NO_DIMENSION);
 			return;
 		}
@@ -419,7 +419,7 @@ public class ProspectingRocketEntity extends Entity implements GeoEntity, IUIHol
 			notifyNearbyPlayers(RocketLaunchResult.NO_PLATFORM);
 			return true;
 		}
-		ProspectingRocketEntity occupant = SpaceElevatorConstructionHandler.findRocketOnPlatform(serverLevel, targetPos);
+		CargoRocketEntity occupant = SpaceElevatorConstructionHandler.findRocketOnPlatform(serverLevel, targetPos);
 		if (occupant != null && occupant != this) {
 			abortFlight(RocketLaunchResult.OCCUPIED);
 			return false;
@@ -531,7 +531,7 @@ public class ProspectingRocketEntity extends Entity implements GeoEntity, IUIHol
 			return InteractionResult.SUCCESS;
 		}
 		if (player instanceof ServerPlayer serverPlayer) {
-			ProspectingRocketUIFactory.INSTANCE.openUI(this, serverPlayer);
+			CargoRocketUIFactory.INSTANCE.openUI(this, serverPlayer);
 			return InteractionResult.CONSUME;
 		}
 		return InteractionResult.PASS;
@@ -627,9 +627,13 @@ public class ProspectingRocketEntity extends Entity implements GeoEntity, IUIHol
 		return true;
 	}
 
+	// 点火倒计时起免疫一切伤害与创造破坏, 落地后恢复
 	@Override
 	public boolean hurt(@NotNull DamageSource source, float amount) {
 		if (level().isClientSide()) {
+			return false;
+		}
+		if (isFlying()) {
 			return false;
 		}
 		if (source.getEntity() instanceof Player player && player.isCreative()) {
@@ -642,7 +646,7 @@ public class ProspectingRocketEntity extends Entity implements GeoEntity, IUIHol
 
 	@Override
 	public ModularUI createUI(Player entityPlayer) {
-		return ProspectingRocketCargoUI.create(this, entityPlayer);
+		return CargoRocketCargoUI.create(this, entityPlayer);
 	}
 
 	@Override

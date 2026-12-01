@@ -198,17 +198,17 @@ public class GuiLanguage extends LanguageGenerate {
 				"基座控制台能量不足, 无法发射. "
 		);
 		addCustomLang(
-				"text.cmi.prospecting_rocket.not_launch_pad",
+				"text.cmi.cargo_rocket.not_launch_pad",
 				"The rocket can only be placed on a general astronautic platform.",
 				"火箭只能放置在通用航天平台上. "
 		);
 		addCustomLang(
-				"text.cmi.prospecting_rocket.base_has_elevator",
+				"text.cmi.cargo_rocket.base_has_elevator",
 				"A space elevator is occupying this platform.",
 				"该平台已被太空电梯占用. "
 		);
 		addCustomLang(
-				"text.cmi.prospecting_rocket.base_has_rocket",
+				"text.cmi.cargo_rocket.base_has_rocket",
 				"This platform already has a rocket on it.",
 				"该平台上已经停放了一枚火箭. "
 		);
@@ -243,42 +243,42 @@ public class GuiLanguage extends LanguageGenerate {
 				"已清除录入的航天平台坐标. "
 		);
 		addCustomLang(
-				"text.cmi.prospecting_rocket.no_binding",
+				"text.cmi.cargo_rocket.no_binding",
 				"This platform is not bound to another platform.",
 				"该航天平台尚未绑定其他航天平台. "
 		);
 		addCustomLang(
-				"text.cmi.prospecting_rocket.no_dimension",
+				"text.cmi.cargo_rocket.no_dimension",
 				"The bound dimension is no longer available.",
 				"绑定的目标维度已不存在. "
 		);
 		addCustomLang(
-				"text.cmi.prospecting_rocket.no_platform",
+				"text.cmi.cargo_rocket.no_platform",
 				"The bound platform no longer exists.",
 				"绑定的航天平台已不存在. "
 		);
 		addCustomLang(
-				"text.cmi.prospecting_rocket.occupied",
+				"text.cmi.cargo_rocket.occupied",
 				"The bound platform already has a rocket on it.",
 				"绑定的航天平台上已停有火箭. "
 		);
 		addCustomLang(
-				"text.cmi.prospecting_rocket.no_fuel",
+				"text.cmi.cargo_rocket.no_fuel",
 				"Not enough fuel to launch.",
 				"燃料不足, 无法发射. "
 		);
 		addCustomLang(
-				"text.cmi.prospecting_rocket.too_low_tier",
+				"text.cmi.cargo_rocket.too_low_tier",
 				"This rocket tier cannot reach the bound platform.",
 				"该火箭等级无法到达绑定的航天平台. "
 		);
 		addCustomLang(
-				"text.cmi.prospecting_rocket.wrong_fuel",
+				"text.cmi.cargo_rocket.wrong_fuel",
 				"The fuel in the tank does not match this rocket tier.",
 				"燃料罐中的燃料与本火箭等级不匹配. "
 		);
 		addCustomLang(
-				"text.cmi.prospecting_rocket.spawn_failed",
+				"text.cmi.cargo_rocket.spawn_failed",
 				"Failed to deliver the rocket to the bound platform.",
 				"无法将火箭投送至绑定的航天平台. "
 		);
@@ -308,12 +308,12 @@ public class GuiLanguage extends LanguageGenerate {
 				"开启后, 电梯每次从太空返回并在地面停稳时自动卸货"
 		);
 		addCustomLang(
-				"gui.cmi.prospecting_rocket.cargo",
+				"gui.cmi.cargo_rocket.cargo",
 				"Cargo",
 				"货舱"
 		);
 		addCustomLang(
-				"gui.cmi.prospecting_rocket.fuel",
+				"gui.cmi.cargo_rocket.fuel",
 				"Fuel",
 				"燃料"
 		);
