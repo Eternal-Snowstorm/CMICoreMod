@@ -2,6 +2,7 @@ package dev.celestiacraft.cmi.common.item;
 
 import com.simibubi.create.foundation.item.TooltipHelper;
 import dev.celestiacraft.cmi.utils.ModResources;
+import dev.celestiacraft.cmi.utils.ResourcesEntry;
 import dev.celestiacraft.libs.api.client.context.TooltipContext;
 import dev.celestiacraft.libs.api.register.item.BasicItem;
 import net.createmod.catnip.lang.FontHelper;
@@ -12,11 +13,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
@@ -42,37 +42,39 @@ public class InitialItemKitItem extends BasicItem {
 			.map(InitialItemKitItem::parseStatic)
 			.toList();
 
+	// 蹲下右键拆封套件并发放全部物品
 	@Override
-	public @NotNull InteractionResult useOn(@NotNull UseOnContext context) {
-		Player player = context.getPlayer();
-		Level level = context.getLevel();
-		InteractionHand hand = context.getHand();
-		ItemStack stack = context.getItemInHand();
+	public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
+		ItemStack stack = player.getItemInHand(hand);
 
 		if (hand != InteractionHand.MAIN_HAND) {
-			return InteractionResult.PASS;
+			return InteractionResultHolder.pass(stack);
 		}
-		if (player == null || !player.isCrouching()) {
-			return InteractionResult.PASS;
+		if (!player.isCrouching()) {
+			return InteractionResultHolder.pass(stack);
+		}
+		if (level.isClientSide()) {
+			return InteractionResultHolder.success(stack);
 		}
 
 		PARSED_LIST.forEach((parsed) -> {
-			ResourceLocation location = ResourceLocation.parse(parsed.id);
-			Item item = ModResources.loadResource(location).getItem();
+			ResourcesEntry entry = ModResources.loadResource(ResourceLocation.parse(parsed.id));
 
-			if (item != null) {
-				player.addItem(new ItemStack(item, parsed.count));
-				player.playNotifySound(
-						SoundEvents.ITEM_PICKUP,
-						SoundSource.PLAYERS,
-						1,
-						1
-				);
+			if (!entry.hasItem()) {
+				return;
 			}
+
+			player.addItem(new ItemStack(entry.getItem(), parsed.count));
+			player.playNotifySound(
+					SoundEvents.ITEM_PICKUP,
+					SoundSource.PLAYERS,
+					1,
+					1
+			);
 		});
 		stack.shrink(1);
 
-		return InteractionResult.SUCCESS;
+		return InteractionResultHolder.success(stack);
 	}
 
 	@Override
