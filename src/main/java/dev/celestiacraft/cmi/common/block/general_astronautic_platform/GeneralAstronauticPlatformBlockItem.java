@@ -57,7 +57,7 @@ public class GeneralAstronauticPlatformBlockItem extends BlockItem implements Ge
 					.transforms()
 					.transform(ItemDisplayContext.GUI)
 					.rotation(30.0F, 45.0F, 0.0F)
-					.translation(0.0F, 0.0F, 0.0F)
+					.translation(0.0F, -3.0F, 0.0F)
 					.scale(0.18F)
 					.end()
 					.transform(ItemDisplayContext.GROUND)
