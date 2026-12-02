@@ -22,10 +22,8 @@ import net.minecraftforge.common.ForgeMod;
 import java.util.List;
 
 public class NetherBacktankAirOverlay implements IGuiOverlay {
-	public static final NetherBacktankAirOverlay INSTANCE = new NetherBacktankAirOverlay();
-
 	public static void register(RegisterGuiOverlaysEvent event) {
-		event.registerAboveAll("cmi_nether_backtank_air", INSTANCE);
+		event.registerAboveAll("cmi_nether_backtank_air", new NetherBacktankAirOverlay());
 	}
 
 	@Override
