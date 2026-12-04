@@ -20,8 +20,7 @@ import java.util.Optional;
 public interface IIngredientUtils {
 	static ItemStack getFirstItemId(Ingredient tagOrItem) {
 		ItemStack[] ids = Arrays.stream(IngredientWrapper.of(tagOrItem).getItems())
-				.toList()
-				.toArray(new ItemStack[0]);
+				.toArray(ItemStack[]::new);
 
 		if (ids.length > 0) {
 			return ids[0];
