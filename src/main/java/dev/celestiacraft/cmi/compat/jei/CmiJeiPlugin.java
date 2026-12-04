@@ -34,6 +34,7 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.registration.*;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -42,6 +43,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
+import net.minecraftforge.fml.ModList;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -54,6 +56,7 @@ import java.util.function.Supplier;
 @JeiPlugin
 public class CmiJeiPlugin implements IModPlugin {
 	private static final List<CreateRecipeCategory<?>> ALL_CATEGORIES = new ArrayList<>();
+	private boolean dieselEngineCategoryRegistered;
 
 	@Override
 	public @NotNull ResourceLocation getPluginUid() {
@@ -73,15 +76,21 @@ public class CmiJeiPlugin implements IModPlugin {
 		);
 
 		registration.addRecipeCategories(ALL_CATEGORIES.toArray(IRecipeCategory[]::new));
+		dieselEngineCategoryRegistered = ModList.get().isLoaded("createdieselgenerators")
+				&& DieselEngineCategory.isEnabled();
+		if (dieselEngineCategoryRegistered) {
+			registration.addRecipeCategories(DieselEngineCategory.builder(helper));
+		}
 	}
 
 	@Override
 	public void registerRecipes(@NotNull IRecipeRegistration registration) {
-		if (Minecraft.getInstance().level == null) {
+		ClientLevel level = Minecraft.getInstance().level;
+		if (level == null) {
 			return;
 		}
 
-		RecipeManager manager = Minecraft.getInstance().level.getRecipeManager();
+		RecipeManager manager = level.getRecipeManager();
 
 		List<AcceleratorRecipe> acceleratorRecipe = manager.getAllRecipesFor(CmiRecipeType.ACCELERATOR.get());
 		List<VoidDustCollectorRecipe> voidDustCollectorRecipe = List.of(new VoidDustCollectorRecipe());
@@ -96,6 +105,10 @@ public class CmiJeiPlugin implements IModPlugin {
 		));
 		registration.addRecipes(CmiJeiRecipeType.VOID_DUST_COLLECTOR, voidDustCollectorRecipe);
 		registration.addRecipes(CmiJeiRecipeType.GRINDING, grindingRecipe);
+		if (dieselEngineCategoryRegistered) {
+			registration.addRecipes(CmiJeiRecipeType.ENGINE_COMBUSTION,
+					DieselEngineCategory.getRecipes(level.registryAccess()));
+		}
 
 		ALL_CATEGORIES.forEach((category) -> {
 			category.registerRecipes(registration);
@@ -129,6 +142,9 @@ public class CmiJeiPlugin implements IModPlugin {
 				MachineBlocks.BELT_GRINDER.asStack(),
 				CmiJeiRecipeType.GRINDING
 		);
+		if (dieselEngineCategoryRegistered) {
+			DieselEngineCategory.registerCatalysts(registration);
+		}
 
 		ALL_CATEGORIES.forEach((category) -> {
 			category.registerCatalysts(registration);
