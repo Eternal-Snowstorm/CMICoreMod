@@ -46,7 +46,7 @@ public class AnimatedDieselEngine extends AnimatedKinetics {
 		float shaftRotation = -angle * 6;
 		PoseStack pose = graphics.pose();
 		pose.pushPose();
-		pose.translate(xOffset, yOffset, 1000);
+		pose.translate(xOffset, yOffset, 200);
 		pose.mulPose(Axis.XP.rotationDegrees(-15.5f));
 		pose.mulPose(Axis.YP.rotationDegrees(112.5f));
 
