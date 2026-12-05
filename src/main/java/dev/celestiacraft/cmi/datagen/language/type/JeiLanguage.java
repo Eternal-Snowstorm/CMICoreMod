@@ -64,5 +64,10 @@ public class JeiLanguage extends LanguageGenerate {
 				"Grinding",
 				"打磨"
 		);
+		addJeiCategoryLang(
+				"engine_combustion",
+				"Diesel Engine Combustion",
+				"引擎燃烧"
+		);
 	}
 }
