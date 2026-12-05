@@ -76,8 +76,7 @@ public class CmiJeiPlugin implements IModPlugin {
 		);
 
 		registration.addRecipeCategories(ALL_CATEGORIES.toArray(IRecipeCategory[]::new));
-		dieselEngineCategoryRegistered = ModList.get().isLoaded("createdieselgenerators")
-				&& DieselEngineCategory.isEnabled();
+		dieselEngineCategoryRegistered = ModList.get().isLoaded("createdieselgenerators") && DieselEngineCategory.isEnabled();
 		if (dieselEngineCategoryRegistered) {
 			registration.addRecipeCategories(DieselEngineCategory.builder(helper));
 		}
@@ -106,8 +105,7 @@ public class CmiJeiPlugin implements IModPlugin {
 		registration.addRecipes(CmiJeiRecipeType.VOID_DUST_COLLECTOR, voidDustCollectorRecipe);
 		registration.addRecipes(CmiJeiRecipeType.GRINDING, grindingRecipe);
 		if (dieselEngineCategoryRegistered) {
-			registration.addRecipes(CmiJeiRecipeType.ENGINE_COMBUSTION,
-					DieselEngineCategory.getRecipes(level.registryAccess()));
+			registration.addRecipes(CmiJeiRecipeType.ENGINE_COMBUSTION, DieselEngineCategory.getRecipes(level.registryAccess()));
 		}
 
 		ALL_CATEGORIES.forEach((category) -> {

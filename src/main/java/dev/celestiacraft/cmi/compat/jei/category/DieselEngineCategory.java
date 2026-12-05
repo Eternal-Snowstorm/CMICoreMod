@@ -75,8 +75,8 @@ public class DieselEngineCategory {
 				.build();
 	}
 
-	public static List<FuelRecipe> getRecipes(RegistryAccess registryAccess) {
-		Optional<Registry<FuelType>> registry = registryAccess.registry(CDGRegistries.FUEL_TYPE);
+	public static List<FuelRecipe> getRecipes(RegistryAccess access) {
+		Optional<Registry<FuelType>> registry = access.registry(CDGRegistries.FUEL_TYPE);
 		if (registry.isEmpty()) {
 			return List.of();
 		}
