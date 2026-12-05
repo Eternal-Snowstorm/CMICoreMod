@@ -5,7 +5,6 @@ import com.jesz.createdieselgenerators.CDGConfig;
 import com.jesz.createdieselgenerators.CDGRegistries;
 import com.jesz.createdieselgenerators.content.diesel_engine.EngineTypes;
 import com.jesz.createdieselgenerators.fuel_type.FuelType;
-import com.jesz.createdieselgenerators.fuel_type.FuelType.PerEngineProperties;
 import com.simibubi.create.compat.jei.category.CreateRecipeCategory;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.utility.CreateLang;
@@ -121,7 +120,7 @@ public class DieselEngineCategory {
 	private static List<EngineStats> getEngineStats(FuelType fuel, List<EngineTypes> enabledEngines) {
 		List<EngineStats> engines = new ArrayList<>(enabledEngines.size());
 		for (EngineTypes engine : enabledEngines) {
-			PerEngineProperties properties = fuel.getGenerated(engine);
+			FuelType.PerEngineProperties properties = fuel.getGenerated(engine);
 			if (properties.speed() > 0) {
 				engines.add(new EngineStats(engine, properties));
 			}
@@ -192,17 +191,20 @@ public class DieselEngineCategory {
 		private final Component stressMultiplier;
 		private final Component consumption;
 
-		private EngineStats(EngineTypes type, PerEngineProperties properties) {
+		private EngineStats(EngineTypes type, FuelType.PerEngineProperties properties) {
 			this.type = type;
 			float rpm = properties.speed();
 			float capacity = properties.strength();
-			speed = CreateLang.number(rpm).component()
+			speed = CreateLang.number(rpm)
+					.component()
 					.append(Component.translatable("create.generic.unit.rpm"));
-			stress = CreateLang.number(capacity).component()
+			stress = CreateLang.number(capacity)
+					.component()
 					.append(Component.translatable("create.generic.unit.stress"));
 			stressMultiplier = CreateLang.number(capacity / rpm).component()
 					.append("x").append(Component.translatable("create.generic.unit.rpm"));
-			consumption = CreateLang.number(properties.burn() * SharedConstants.TICKS_PER_SECOND).component()
+			consumption = CreateLang.number(properties.burn() * SharedConstants.TICKS_PER_SECOND)
+					.component()
 					.append(Component.translatable("createdieselgenerators.generic.unit.mbps"));
 		}
 	}

@@ -57,7 +57,7 @@ public class AnimatedDieselEngine extends AnimatedKinetics {
 				.render(graphics);
 
 		if (huge) {
-			double pistonOffset = Math.cos(angle / 30 * Math.PI) / 5;
+			double pistonOffset = StrictMath.cos(angle / 30 * Math.PI) / 5;
 			blockElement(CDGPartialModels.ENGINE_PISTON_CONNECTOR)
 					.atLocal(0, -1.25, 0)
 					.rotateBlock(shaftRotation, 0, 0)
