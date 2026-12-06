@@ -1,22 +1,25 @@
 package dev.celestiacraft.cmi.event;
 
+import java.util.*;
+
 import com.mojang.datafixers.util.Pair;
+
 import dev.celestiacraft.cmi.Cmi;
 import dev.celestiacraft.cmi.common.recipe.space_elevator_base.SpaceElevatorBaseRecipe;
 import dev.celestiacraft.cmi.mixin.adastra.PlanetsScreenAccessor;
-import dev.celestiacraft.cmi.network.CmiNetwork;
 import dev.celestiacraft.cmi.network.c2s.BuildEarthSpaceElevatorBasePacket;
 import dev.celestiacraft.cmi.network.c2s.RequestSpaceElevatorBaseStatePacket;
+import dev.celestiacraft.cmi.network.CmiNetwork;
 import earth.terrarium.adastra.api.planets.Planet;
 import earth.terrarium.adastra.client.screens.PlanetsScreen;
 import earth.terrarium.adastra.common.constants.ConstantComponents;
 import earth.terrarium.adastra.common.handlers.base.SpaceStation;
 import earth.terrarium.adastra.common.menus.PlanetsMenu;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
@@ -28,8 +31,6 @@ import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-
-import java.util.*;
 
 @Mod.EventBusSubscriber(modid = Cmi.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class PlanetsScreenBaseBuildClientHandler {
@@ -67,7 +68,7 @@ public class PlanetsScreenBaseBuildClientHandler {
 		}
 
 		Planet selectedPlanet = accessor.cmi$getSelectedPlanet();
-		if (selectedPlanet == null || !Level.OVERWORLD.equals(selectedPlanet.dimension())) {
+		if (selectedPlanet == null || selectedPlanet.orbitIfPresent() == null) {
 			return;
 		}
 
@@ -173,15 +174,15 @@ public class PlanetsScreenBaseBuildClientHandler {
 		}
 
 		SpaceElevatorBaseRecipe recipe = SpaceElevatorBaseRecipe.getRecipe(menu.player().level(), selectedPlanet.orbitIfPresent());
-		boolean launchedFromEarth = Level.OVERWORLD.equals(menu.player().level().dimension());
+		boolean launchedFromSurface = selectedPlanet.dimension().equals(menu.player().level().dimension());
 		boolean hasMaterials = recipe != null && SpaceElevatorBaseRecipe.hasIngredients(menu.player(), recipe);
 		Boolean builtState = getBuiltState(state);
 		boolean alreadyBuilt = Boolean.TRUE.equals(builtState);
-		boolean canBuild = launchedFromEarth && hasMaterials && !alreadyBuilt;
+		boolean canBuild = launchedFromSurface && hasMaterials && !alreadyBuilt;
 		Component statusMessage = null;
 		if (alreadyBuilt) {
 			statusMessage = Component.translatable("text.cmi.space_elevator_base.already_built").withStyle(ChatFormatting.RED);
-		} else if (!launchedFromEarth) {
+		} else if (!launchedFromSurface) {
 			statusMessage = Component.translatable("text.cmi.space_elevator_base.need_earth_launch").withStyle(ChatFormatting.RED);
 		} else if (recipe != null && !hasMaterials) {
 			statusMessage = Component.translatable("text.cmi.space_elevator_base.not_enough_materials").withStyle(ChatFormatting.RED);
@@ -189,7 +190,6 @@ public class PlanetsScreenBaseBuildClientHandler {
 
 		return new PopupRenderState(selectedPlanet.orbitIfPresent(), canBuild, recipe, statusMessage);
 	}
-
 
 	public static void updateBuiltState(ResourceKey<Level> dimension, ChunkPos stationPos, boolean built) {
 		BUILT_STATE_CACHE.put(new StationKey(dimension, stationPos), built);

@@ -33,6 +33,7 @@ public class AddCreativeModeTabs {
 			List.of(
 					OtherBlocks.NAHUATL_SCAFFOLD,
 					OtherBlocks.BLAZEWOOD_SCAFFOLD,
+					OtherBlocks.IRON_SCAFFOLD,
 					SpaceElevatorBlocks.GENERAL_ASTRONAUTIC_PLATFORM,
 					SpaceElevatorBlocks.SPACE_ELEVATOR_BASE_CONSOLE,
 					SpaceElevatorBlocks.SPACE_ELEVATOR_TOP

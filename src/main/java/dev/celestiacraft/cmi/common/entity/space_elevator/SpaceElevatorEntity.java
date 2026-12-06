@@ -1,7 +1,15 @@
 package dev.celestiacraft.cmi.common.entity.space_elevator;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import dev.celestiacraft.cmi.Cmi;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 import com.lowdragmc.lowdraglib.gui.modular.IUIHolder;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+
 import dev.celestiacraft.cmi.client.entity.SpaceElevatorClientEvents;
 import dev.celestiacraft.cmi.client.gui.SpaceElevatorCargoUI;
 import dev.celestiacraft.cmi.client.gui.SpaceElevatorUIFactory;
@@ -10,7 +18,6 @@ import dev.celestiacraft.cmi.common.register.CmiEntity;
 import dev.celestiacraft.cmi.compat.adastra.AdAstraSpaceElevatorTravelCompat;
 import dev.celestiacraft.cmi.compat.adastra.SpaceElevatorConstructionHandler;
 import dev.celestiacraft.cmi.compat.adastra.SpaceElevatorLinkHandler;
-import earth.terrarium.adastra.api.planets.Planet;
 import earth.terrarium.adastra.common.config.AdAstraConfig;
 import earth.terrarium.adastra.common.entities.vehicles.Rocket;
 import lombok.Getter;
@@ -31,44 +38,39 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.SimpleContainer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.templates.FluidTank;
 import net.minecraftforge.fluids.FluidActionResult;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidUtil;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.templates.FluidTank;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.wrapper.InvWrapper;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animatable.instance.SingletonAnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.*;
 import software.bernie.geckolib.core.object.PlayState;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder {
 	private static final EntityDataAccessor<BlockPos> ANCHOR_POS = SynchedEntityData.defineId(SpaceElevatorEntity.class, EntityDataSerializers.BLOCK_POS);
@@ -125,6 +127,8 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	@Nullable
 	private BlockPos anchorChunkPos;
 	private boolean anchorChunksHeld;
+	@Nullable
+	private String anchorTicketId;
 
 	private final SimpleContainer cargoItems = new SimpleContainer(CARGO_ITEM_SLOTS);
 	@Getter
@@ -188,26 +192,25 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 
 		AdAstraSpaceElevatorTravelCompat.TravelTarget target = isOrbitSide()
 				? AdAstraSpaceElevatorTravelCompat.resolveGroundTarget(serverLevel, getAnchor())
-				: AdAstraSpaceElevatorTravelCompat.resolveEarthOrbitTarget(serverLevel, getAnchor());
+				: AdAstraSpaceElevatorTravelCompat.resolveOrbitTarget(serverLevel, getAnchor());
 		if (target == null) {
 			notifyLaunchFailure(initiator, "text.cmi.space_elevator.no_link");
 			return false;
 		}
 
-		// Energy is only required when launching from the ground; the orbital receiver
-		// dispatches elevators back to Earth for free.
-		ElevatorEnergyAnchor energySource = null;
-		if (!isOrbitSide()) {
-			energySource = SpaceElevatorAnchors.findEnergySource(serverLevel, getAnchor());
-			if (energySource == null) {
-				notifyLaunchFailure(initiator, "text.cmi.space_elevator.no_console");
-				return false;
-			}
-			int launchCost = SpaceElevatorAnchors.getLaunchEnergyCost(energySource);
-			if (SpaceElevatorAnchors.getEnergyStored(energySource) < launchCost) {
-				notifyLaunchFailure(initiator, "text.cmi.space_elevator.not_enough_energy");
-				return false;
-			}
+		// 上行与下行都由地面基座供能, 轨道端只负责放行
+		ServerLevel groundLevel = isOrbitSide() ? target.level() : serverLevel;
+		BlockPos groundAnchor = isOrbitSide() ? target.targetAnchor() : getAnchor();
+		loadAnchorChunk(groundLevel, groundAnchor);
+		ElevatorEnergyAnchor energySource = SpaceElevatorAnchors.findEnergySource(groundLevel, groundAnchor);
+		if (energySource == null) {
+			notifyLaunchFailure(initiator, "text.cmi.space_elevator.no_console");
+			return false;
+		}
+		int launchCost = SpaceElevatorAnchors.getLaunchEnergyCost(energySource);
+		if (SpaceElevatorAnchors.getEnergyStored(energySource) < launchCost) {
+			notifyLaunchFailure(initiator, "text.cmi.space_elevator.not_enough_energy");
+			return false;
 		}
 
 		loadAnchorChunk(target.level(), target.targetAnchor());
@@ -217,7 +220,7 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 			return false;
 		}
 
-		if (energySource != null && !SpaceElevatorAnchors.consumeLaunchEnergy(energySource)) {
+		if (!SpaceElevatorAnchors.consumeLaunchEnergy(energySource)) {
 			notifyLaunchFailure(initiator, "text.cmi.space_elevator.not_enough_energy");
 			return false;
 		}
@@ -227,7 +230,9 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		if (isOrbitSide()) {
 			SpaceElevatorAnchors.onElevatorDeparting(serverLevel, getAnchor());
 		}
+		ensureAnchorChunks();
 		beginState(isOrbitSide() ? STATE_DEPART_DOWN : STATE_DEPART_UP);
+		Cmi.LOGGER.info("[SpaceElevator] 发射: 维度={} 停泊点={} 目标维度={} 目标锚点={}", serverLevel.dimension().location(), getAnchor(), target.level().dimension().location(), target.targetAnchor());
 		return true;
 	}
 
@@ -283,6 +288,9 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		}
 
 		if (isTransporting()) {
+			if (tickCount % 100 == 0) {
+				Cmi.LOGGER.info("[SpaceElevator] 运输中: 状态={} 进度={} Y={}", getTransportState(), getTransportTicks(), getY());
+			}
 			tickTransport(false);
 		} else if (hasAnchor()) {
 			setDeltaMovement(Vec3.ZERO);
@@ -414,6 +422,7 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 
 	// 按原计划把电梯本体与乘客送到目标维度
 	private void transferToDestination(int arrivalState, boolean toOrbit) {
+		Cmi.LOGGER.info("[SpaceElevator] 转移: 状态={} 当前维度={} 目标维度={} 目标锚点={}", arrivalState, level().dimension().location(), pendingDestinationDimension, pendingDestinationAnchor);
 		if (!(level() instanceof ServerLevel serverLevel)) {
 			return;
 		}
@@ -480,6 +489,7 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	}
 
 	private void finishArrival() {
+		Cmi.LOGGER.info("[SpaceElevator] 到达: 维度={} 停泊点={} 轨道侧={}", level().dimension().location(), getAnchor(), isOrbitSide());
 		snapToAnchor();
 		List<Entity> passengers = new ArrayList<>(getPassengers());
 		if (!passengers.isEmpty()) {
@@ -684,7 +694,7 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	}
 
 	private boolean isOrbitSide() {
-		return Planet.EARTH_ORBIT.equals(level().dimension());
+		return AdAstraSpaceElevatorTravelCompat.isOrbitDimension(level().dimension());
 	}
 
 	private double getDockX() {
@@ -721,12 +731,21 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		setPos(getDockX(), getDockY(), getDockZ());
 	}
 
-	// 实体进入世界时立即持有停泊点区块并同步控制台显示
+	// 实体进入世界时重建停泊点票据并同步控制台显示
 	@Override
 	public void onAddedToWorld() {
 		super.onAddedToWorld();
+		if (anchorChunksHeld && anchorTicketId != null && anchorChunkLevel != null && anchorChunkPos != null) {
+			SpaceElevatorChunkLoader.release(anchorChunkLevel, anchorChunkPos, anchorTicketId);
+		}
+		anchorChunksHeld = false;
+		anchorTicketId = null;
 		holdAnchorChunks();
+		if (!level().isClientSide()) {
+			SpaceElevatorChunkLoader.track(this);
+		}
 		syncConsoleDisplayState();
+		Cmi.LOGGER.info("[SpaceElevator] 进入世界: 维度={} 停泊点={} 票据={}", level().dimension().location(), getAnchor(), anchorTicketId);
 	}
 
 	// 强加载当前停泊点区块并弱加载周边八区块
@@ -736,17 +755,29 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		}
 		anchorChunkLevel = serverLevel;
 		anchorChunkPos = getAnchor().immutable();
-		SpaceElevatorChunkLoader.hold(serverLevel, anchorChunkPos);
+		anchorTicketId = SpaceElevatorChunkLoader.hold(serverLevel, anchorChunkPos);
 		anchorChunksHeld = true;
 	}
 
-	// 释放停泊点区块的加载票据
-	private void releaseAnchorChunks() {
-		if (!anchorChunksHeld || anchorChunkLevel == null || anchorChunkPos == null) {
+	// 强制重建停泊点票据, 供外部在实体 tick 停摆时兜底
+	public void ensureAnchorChunks() {
+		if (!hasAnchor() || !(level() instanceof ServerLevel serverLevel)) {
 			return;
 		}
-		SpaceElevatorChunkLoader.release(anchorChunkLevel, anchorChunkPos);
+		releaseAnchorChunks();
+		anchorChunkLevel = serverLevel;
+		anchorChunkPos = getAnchor().immutable();
+		anchorTicketId = SpaceElevatorChunkLoader.hold(serverLevel, anchorChunkPos);
+		anchorChunksHeld = true;
+	}
+
+	// 按句柄释放当前持有的加载票据
+	private void releaseAnchorChunks() {
+		if (anchorChunksHeld && anchorTicketId != null && anchorChunkLevel != null && anchorChunkPos != null) {
+			SpaceElevatorChunkLoader.release(anchorChunkLevel, anchorChunkPos, anchorTicketId);
+		}
 		anchorChunksHeld = false;
+		anchorTicketId = null;
 		anchorChunkLevel = null;
 		anchorChunkPos = null;
 	}
@@ -783,6 +814,7 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		if (reason == RemovalReason.KILLED) {
 			return;
 		}
+		SpaceElevatorChunkLoader.untrack(this);
 		releaseAnchorChunks();
 		if (level().isClientSide() || !hasAnchor() || !reason.shouldDestroy() || transferringToCounterpart) {
 			super.remove(reason);

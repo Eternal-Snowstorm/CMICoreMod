@@ -1,20 +1,25 @@
 package dev.celestiacraft.cmi.network.c2s;
 
+import java.util.function.Supplier;
+import java.util.HashSet;
+import java.util.Set;
+
 import com.mojang.authlib.GameProfile;
+
 import dev.celestiacraft.cmi.common.recipe.space_elevator_base.SpaceElevatorBaseRecipe;
 import dev.celestiacraft.cmi.compat.adastra.AdAstraSpaceElevatorCompat;
 import dev.celestiacraft.cmi.compat.adastra.AdAstraSpaceElevatorStationCompat;
+import dev.celestiacraft.cmi.compat.adastra.AdAstraSpaceElevatorTravelCompat;
 import dev.celestiacraft.cmi.compat.adastra.SpaceElevatorBaseHandler;
 import dev.celestiacraft.cmi.compat.adastra.SpaceElevatorLinkHandler;
 import dev.celestiacraft.cmi.network.CmiNetwork;
 import dev.celestiacraft.cmi.network.s2c.SyncSpaceElevatorBaseStatePacket;
-import earth.terrarium.adastra.api.planets.Planet;
 import earth.terrarium.adastra.common.compat.argonauts.ArgonautsIntegration;
-import earth.terrarium.adastra.common.handlers.SpaceStationHandler;
 import earth.terrarium.adastra.common.handlers.base.SpaceStation;
+import earth.terrarium.adastra.common.handlers.SpaceStationHandler;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,10 +27,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
-
-import java.util.HashSet;
-import java.util.Set;
-import java.util.function.Supplier;
 
 public class BuildEarthSpaceElevatorBasePacket {
 	private final ResourceKey<Level> dimension;
@@ -53,7 +54,8 @@ public class BuildEarthSpaceElevatorBasePacket {
 				return;
 			}
 
-			if (!Planet.EARTH_ORBIT.equals(packet.dimension)) {
+			ResourceKey<Level> surfaceDimension = AdAstraSpaceElevatorTravelCompat.findSurfaceDimension(packet.dimension);
+			if (surfaceDimension == null) {
 				return;
 			}
 
@@ -62,7 +64,7 @@ public class BuildEarthSpaceElevatorBasePacket {
 				return;
 			}
 
-			if (!Level.OVERWORLD.equals(player.serverLevel().dimension())) {
+			if (!surfaceDimension.equals(player.serverLevel().dimension())) {
 				notifyPlayer(player, "text.cmi.space_elevator_base.need_earth_launch");
 				return;
 			}
@@ -82,7 +84,7 @@ public class BuildEarthSpaceElevatorBasePacket {
 				return;
 			}
 
-			if (!AdAstraSpaceElevatorCompat.hasValidEarthLaunchOrigin(player)) {
+			if (!AdAstraSpaceElevatorCompat.hasValidLaunchOrigin(player)) {
 				notifyPlayer(player, "text.cmi.space_elevator_base.need_earth_launch");
 				return;
 			}
@@ -92,17 +94,17 @@ public class BuildEarthSpaceElevatorBasePacket {
 				return;
 			}
 
-			BlockPos groundBasePos = AdAstraSpaceElevatorCompat.getLastEarthLaunchOrigin(player);
-			if (!AdAstraSpaceElevatorCompat.buildEarthBaseFromLastLaunch(player, orbitLevel)) {
+			BlockPos groundBasePos = AdAstraSpaceElevatorCompat.getLastLaunchOriginPos(player);
+			if (!AdAstraSpaceElevatorCompat.buildSurfaceBaseFromLastLaunch(player, orbitLevel)) {
 				notifyPlayer(player, "text.cmi.space_elevator_base.invalid_launch_position");
 				return;
 			}
 
 			SpaceElevatorBaseRecipe.consumeIngredients(player, recipe);
 			SpaceElevatorBaseHandler.markBaseBuilt(orbitLevel, packet.spaceStationPos);
-			AdAstraSpaceElevatorStationCompat.decorateEarthOrbitStation(orbitLevel, packet.spaceStationPos);
+			AdAstraSpaceElevatorStationCompat.decorateOrbitStation(orbitLevel, packet.spaceStationPos);
 			if (groundBasePos != null) {
-				SpaceElevatorLinkHandler.setGroundBase(orbitLevel, packet.spaceStationPos, Level.OVERWORLD, groundBasePos);
+				SpaceElevatorLinkHandler.setGroundBase(orbitLevel, packet.spaceStationPos, surfaceDimension, groundBasePos);
 			}
 			CmiNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncSpaceElevatorBaseStatePacket(packet.dimension, packet.spaceStationPos, true));
 			notifyPlayer(player, "text.cmi.space_elevator_base.success");

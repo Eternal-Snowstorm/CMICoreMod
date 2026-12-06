@@ -3,7 +3,6 @@ package dev.celestiacraft.cmi.compat.adastra;
 import dev.celestiacraft.cmi.Cmi;
 import dev.celestiacraft.cmi.common.register.block.SpaceElevatorBlocks;
 import dev.celestiacraft.cmi.event.PlaceBlockInWorld;
-import earth.terrarium.adastra.api.planets.Planet;
 import earth.terrarium.adastra.common.recipes.SpaceStationRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -16,8 +15,8 @@ public class AdAstraSpaceElevatorStationCompat {
 	private static final int BASE_RADIUS = 3;
 	private static final Vec3i ORBIT_TOP_OFFSET = new Vec3i(0, -8, 0);
 
-	public static void decorateEarthOrbitStation(ServerLevel level, ChunkPos stationChunk) {
-		if (!Planet.EARTH_ORBIT.equals(level.dimension())) {
+	public static void decorateOrbitStation(ServerLevel level, ChunkPos stationChunk) {
+		if (!AdAstraSpaceElevatorTravelCompat.isOrbitDimension(level.dimension())) {
 			return;
 		}
 

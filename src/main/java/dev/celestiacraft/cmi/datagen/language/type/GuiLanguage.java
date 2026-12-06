@@ -16,8 +16,8 @@ public class GuiLanguage extends LanguageGenerate {
 		);
 		addCustomLang(
 				"gui.cmi.space_elevator_base.confirm",
-				"Build the ground base on Earth?",
-				"是否在地球建立基站?"
+				"Build the ground base on this planet?",
+				"是否在该行星建立基站?"
 		);
 		addCustomLang(
 				"gui.cmi.space_elevator_base.build",
@@ -37,8 +37,8 @@ public class GuiLanguage extends LanguageGenerate {
 		);
 		addCustomLang(
 				"text.cmi.space_elevator_base.need_earth_launch",
-				"Launch from Earth again before building the ground base.",
-				"需要先从地球重新发射, 才能建立地面基站"
+				"Launch from this planet again before building the ground base.",
+				"需要先从该行星表面发射, 才能建立地面基站"
 		);
 		addCustomLang(
 				"text.cmi.space_elevator_base.not_enough_materials",
@@ -161,6 +161,11 @@ public class GuiLanguage extends LanguageGenerate {
 				"text.cmi.space_elevator.spawn_failed",
 				"The space elevator entity could not be created on the server.",
 				"服务器未能成功创建太空电梯实体. "
+		);
+		addCustomLang(
+				"text.cmi.space_elevator.summon_failed",
+				"The elevator at the other end cannot be summoned here.",
+				"对端电梯当前无法被召唤到这里. "
 		);
 		addCustomLang(
 				"text.cmi.space_elevator.too_far",

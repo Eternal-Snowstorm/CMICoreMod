@@ -1,5 +1,8 @@
 package dev.celestiacraft.cmi.common.block.space_elevator_top;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.io.IoPortType;
 import dev.celestiacraft.cmi.common.block.space_elevator_io.ISpaceElevatorIoHost;
 import dev.celestiacraft.cmi.common.block.space_elevator_top.io.TopInputFluidHandler;
@@ -14,13 +17,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -28,8 +34,6 @@ import net.minecraftforge.energy.EnergyStorage;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.IItemHandler;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -46,6 +50,8 @@ public class SpaceElevatorTopBlockEntity extends BlockEntity implements GeoBlock
 	public static final String DOOR_CONTROLLER = "door_controller";
 	public static final String ANIM_CLOSE_DOOR = "close_door";
 	public static final String ANIM_OPEN_DOOR = "open_door";
+
+	private static final double SUMMON_FEEDBACK_RADIUS = 16.0D;
 
 	private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
 	private static final RawAnimation CLOSE_DOOR_ANIM = RawAnimation.begin().thenPlayAndHold(ANIM_CLOSE_DOOR);
@@ -113,6 +119,9 @@ public class SpaceElevatorTopBlockEntity extends BlockEntity implements GeoBlock
 
 	private boolean doorClosed = false;
 	private boolean lastRedstonePowered;
+	@Nullable
+	private SpaceElevatorConstructionHandler.SummonRequest pendingSummon;
+	private int summonWaitTicks;
 
 	public SpaceElevatorTopBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -122,6 +131,16 @@ public class SpaceElevatorTopBlockEntity extends BlockEntity implements GeoBlock
 	public void onLoad() {
 		super.onLoad();
 		rebuildCaps();
+	}
+
+	// 方块实体移除时释放未完成的召唤票据
+	@Override
+	public void setRemoved() {
+		if (pendingSummon != null) {
+			SpaceElevatorConstructionHandler.finishSummon(pendingSummon);
+			pendingSummon = null;
+		}
+		super.setRemoved();
 	}
 
 	private void rebuildCaps() {
@@ -177,16 +196,61 @@ public class SpaceElevatorTopBlockEntity extends BlockEntity implements GeoBlock
 		entity.tickRedstone();
 	}
 
-	// 终端本体或四角端口出现红石上升沿时发射电梯
+	// 终端本体或四角端口出现红石上升沿时发射或召唤电梯
 	private void tickRedstone() {
 		boolean powered = hasRedstoneSignal();
 		if (powered && !lastRedstonePowered) {
-			SpaceElevatorEntity elevator = findElevator();
-			if (elevator != null) {
-				elevator.requestLaunchByRedstone();
-			}
+			handleRedstoneTrigger();
 		}
 		lastRedstonePowered = powered;
+		tickSummon();
+	}
+
+	// 本地有电梯时直接发射, 否则开始召唤
+	private void handleRedstoneTrigger() {
+		if (!(level instanceof ServerLevel serverLevel)) {
+			return;
+		}
+		SpaceElevatorEntity elevator = findElevator();
+		if (elevator != null) {
+			elevator.requestLaunchByRedstone();
+			return;
+		}
+		beginSummon(serverLevel);
+	}
+
+	// 开始召唤时强加载对端锚点, 等待电梯实体加入世界
+	private void beginSummon(ServerLevel serverLevel) {
+		pendingSummon = SpaceElevatorConstructionHandler.prepareSummon(serverLevel, worldPosition);
+		if (pendingSummon == null) {
+			notifySummonFailure(serverLevel);
+			return;
+		}
+		summonWaitTicks = SpaceElevatorConstructionHandler.SUMMON_TIMEOUT_TICKS;
+	}
+
+	// 等待对端电梯加载完成后触发召唤
+	private void tickSummon() {
+		if (pendingSummon == null) {
+			return;
+		}
+		boolean launched = SpaceElevatorConstructionHandler.tryCompleteSummon(pendingSummon);
+		summonWaitTicks--;
+		if (launched || summonWaitTicks <= 0) {
+			SpaceElevatorConstructionHandler.finishSummon(pendingSummon);
+			pendingSummon = null;
+			if (!launched && level instanceof ServerLevel serverLevel) {
+				notifySummonFailure(serverLevel);
+			}
+		}
+	}
+
+	// 召唤失败时提示范围内的玩家
+	private void notifySummonFailure(ServerLevel serverLevel) {
+		AABB bounds = AABB.ofSize(Vec3.atCenterOf(worldPosition), SUMMON_FEEDBACK_RADIUS * 2.0D, SUMMON_FEEDBACK_RADIUS * 2.0D, SUMMON_FEEDBACK_RADIUS * 2.0D);
+		for (ServerPlayer player : serverLevel.getEntitiesOfClass(ServerPlayer.class, bounds)) {
+			player.displayClientMessage(Component.translatable("text.cmi.space_elevator.summon_failed"), true);
+		}
 	}
 
 	// 检查终端本体与四角端口周围的红石信号

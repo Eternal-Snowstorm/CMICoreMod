@@ -1,8 +1,14 @@
 package dev.celestiacraft.cmi.compat.adastra;
 
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.jetbrains.annotations.Nullable;
+
 import com.teamresourceful.resourcefullib.common.utils.SaveHandler;
+
 import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorConsoleDisplayState;
-import earth.terrarium.adastra.api.planets.Planet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -14,11 +20,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
 
 public class SpaceElevatorLinkHandler extends SaveHandler {
 	private static final String LINKS_KEY = "Links";
@@ -130,7 +131,7 @@ public class SpaceElevatorLinkHandler extends SaveHandler {
 	}
 
 	public static void markElevatorPresent(ServerLevel level, BlockPos anchorPos, boolean present) {
-		if (Planet.EARTH_ORBIT.equals(level.dimension())) {
+		if (AdAstraSpaceElevatorTravelCompat.isOrbitDimension(level.dimension())) {
 			LinkTarget link = findByOrbitDockAnchor(level, anchorPos);
 			if (link == null) {
 				link = findByOrbitAnchor(level, anchorPos);
@@ -141,7 +142,7 @@ public class SpaceElevatorLinkHandler extends SaveHandler {
 			return;
 		}
 
-		ServerLevel orbitLevel = level.getServer().getLevel(Planet.EARTH_ORBIT);
+		ServerLevel orbitLevel = AdAstraSpaceElevatorTravelCompat.getOrbitLevel(level);
 		if (orbitLevel == null) {
 			return;
 		}
@@ -155,13 +156,13 @@ public class SpaceElevatorLinkHandler extends SaveHandler {
 	public static void markElevatorDisplayState(ServerLevel level, BlockPos anchorPos, SpaceElevatorConsoleDisplayState state) {
 		ServerLevel orbitLevel = level;
 		LinkTarget link;
-		if (Planet.EARTH_ORBIT.equals(level.dimension())) {
+		if (AdAstraSpaceElevatorTravelCompat.isOrbitDimension(level.dimension())) {
 			link = findByOrbitDockAnchor(level, anchorPos);
 			if (link == null) {
 				link = findByOrbitAnchor(level, anchorPos);
 			}
 		} else {
-			orbitLevel = level.getServer().getLevel(Planet.EARTH_ORBIT);
+			orbitLevel = AdAstraSpaceElevatorTravelCompat.getOrbitLevel(level);
 			if (orbitLevel == null) {
 				return;
 			}
@@ -175,7 +176,7 @@ public class SpaceElevatorLinkHandler extends SaveHandler {
 	}
 
 	public static SpaceElevatorConsoleDisplayState getElevatorDisplayState(ServerLevel groundLevel, BlockPos groundAnchor) {
-		ServerLevel orbitLevel = groundLevel.getServer().getLevel(Planet.EARTH_ORBIT);
+		ServerLevel orbitLevel = AdAstraSpaceElevatorTravelCompat.getOrbitLevel(groundLevel);
 		if (orbitLevel == null) {
 			return SpaceElevatorConsoleDisplayState.READY;
 		}
