@@ -1,6 +1,5 @@
 {
 	"type": "cmi:space_elevator_construction",
-	"dimension": "minecraft:overworld",
 	"ingredients": [
 		{
 			"tag": "forge:ingots/steel",

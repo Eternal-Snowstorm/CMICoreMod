@@ -1,7 +1,13 @@
 package dev.celestiacraft.cmi.common.entity.cargo_rocket;
 
+import java.util.UUID;
+
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 import com.lowdragmc.lowdraglib.gui.modular.IUIHolder;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+
 import dev.celestiacraft.cmi.api.client.CmiLang;
 import dev.celestiacraft.cmi.client.entity.CargoRocketClientHandler;
 import dev.celestiacraft.cmi.client.gui.CargoRocketCargoUI;
@@ -9,6 +15,7 @@ import dev.celestiacraft.cmi.client.gui.CargoRocketUIFactory;
 import dev.celestiacraft.cmi.common.block.general_astronautic_platform.GeneralAstronauticPlatformBlock;
 import dev.celestiacraft.cmi.common.block.general_astronautic_platform.GeneralAstronauticPlatformBlockEntity;
 import dev.celestiacraft.cmi.common.block.general_astronautic_platform.PlatformBindingHandler;
+import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorChunkLoader;
 import dev.celestiacraft.cmi.compat.adastra.SpaceElevatorConstructionHandler;
 import earth.terrarium.adastra.api.planets.Planet;
 import earth.terrarium.adastra.api.planets.PlanetApi;
@@ -30,32 +37,30 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.SimpleContainer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.wrapper.InvWrapper;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -64,8 +69,6 @@ import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.object.PlayState;
-
-import java.util.UUID;
 
 public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 	private static final String TAG_CARGO = "CargoItems";
@@ -108,6 +111,18 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 	private float lerpXRot;
 	@Nullable
 	private GlobalPos destination;
+	@Nullable
+	private String sourceTicketId;
+	@Nullable
+	private BlockPos sourceTicketPos;
+	@Nullable
+	private ServerLevel sourceTicketLevel;
+	@Nullable
+	private String destinationTicketId;
+	@Nullable
+	private BlockPos destinationTicketPos;
+	@Nullable
+	private ServerLevel destinationTicketLevel;
 
 	public CargoRocketEntity(EntityType<?> type, Level level, CargoRocketTier tier) {
 		super(type, level);
@@ -148,6 +163,7 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 		countdownTicks = LAUNCH_COUNTDOWN_TICKS;
 		flightSpeed = 0.0D;
 		landingVerified = false;
+		holdSourceTicket(serverLevel);
 		setPhase(RocketFlightPhase.COUNTDOWN);
 		serverLevel.playSound(null, blockPosition(), ModSoundEvents.ROCKET_LAUNCH.get(), SoundSource.AMBIENT, 10.0F, 1.0F);
 		return RocketLaunchResult.SUCCESS;
@@ -321,12 +337,15 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 		transferred.setPos(targetPos.getX() + 0.5D, AdAstraConfig.atmosphereLeave, targetPos.getZ() + 0.5D);
 		transferred.setYRot(getYRot());
 		transferred.setPhase(RocketFlightPhase.DESCENDING);
+		transferred.holdDestinationTicket(targetLevel, targetPos);
 		if (!targetLevel.addFreshEntity(transferred)) {
+			transferred.releaseDestinationTicket();
 			transferred.discard();
 			setPos(targetPos.getX() + 0.5D, AdAstraConfig.atmosphereLeave, targetPos.getZ() + 0.5D);
 			abortFlight(RocketLaunchResult.SPAWN_FAILED);
 			return;
 		}
+		releaseSourceTicket();
 		discard();
 	}
 
@@ -341,6 +360,92 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 	private static void releaseTargetChunk(ServerLevel level, BlockPos pos) {
 		ChunkPos chunkPos = new ChunkPos(pos);
 		level.getChunkSource().removeRegionTicket(TicketType.PORTAL, chunkPos, 2, pos);
+	}
+
+	// 申请发射台区块票据, 覆盖倒计时与上升阶段
+	private void holdSourceTicket(ServerLevel level) {
+		if (sourceTicketId != null) {
+			return;
+		}
+		sourceTicketLevel = level;
+		sourceTicketPos = blockPosition().immutable();
+		sourceTicketId = SpaceElevatorChunkLoader.hold(level, sourceTicketPos);
+		SpaceElevatorChunkLoader.log("[CargoRocket] 发射台加载票据: 维度={} 区块={},{}", level.dimension().location(), sourceTicketPos.getX(), sourceTicketPos.getZ());
+	}
+
+	// 释放发射台区块票据
+	private void releaseSourceTicket() {
+		if (sourceTicketId == null || sourceTicketPos == null || sourceTicketLevel == null) {
+			return;
+		}
+		SpaceElevatorChunkLoader.release(sourceTicketLevel, sourceTicketPos, sourceTicketId);
+		SpaceElevatorChunkLoader.log("[CargoRocket] 释放发射台票据: 维度={} 区块={},{}", sourceTicketLevel.dimension().location(), sourceTicketPos.getX(), sourceTicketPos.getZ());
+		sourceTicketId = null;
+		sourceTicketPos = null;
+		sourceTicketLevel = null;
+	}
+
+	// 申请降落平台区块票据, 覆盖下降阶段
+	private void holdDestinationTicket(ServerLevel level, BlockPos pos) {
+		if (destinationTicketId != null) {
+			return;
+		}
+		destinationTicketLevel = level;
+		destinationTicketPos = pos.immutable();
+		destinationTicketId = SpaceElevatorChunkLoader.hold(level, destinationTicketPos);
+		SpaceElevatorChunkLoader.log("[CargoRocket] 降落平台加载票据: 维度={} 区块={},{}", level.dimension().location(), destinationTicketPos.getX(), destinationTicketPos.getZ());
+	}
+
+	// 释放降落平台区块票据
+	private void releaseDestinationTicket() {
+		if (destinationTicketId == null || destinationTicketPos == null || destinationTicketLevel == null) {
+			return;
+		}
+		SpaceElevatorChunkLoader.release(destinationTicketLevel, destinationTicketPos, destinationTicketId);
+		SpaceElevatorChunkLoader.log("[CargoRocket] 释放降落平台票据: 维度={} 区块={},{}", destinationTicketLevel.dimension().location(), destinationTicketPos.getX(), destinationTicketPos.getZ());
+		destinationTicketId = null;
+		destinationTicketPos = null;
+		destinationTicketLevel = null;
+	}
+
+	// 飞行中票据丢失时重建, 由服务端 tick 兜底调用
+	public void ensureFlightChunks() {
+		if (!(level() instanceof ServerLevel serverLevel) || !isFlying()) {
+			return;
+		}
+		if (flightPhase == RocketFlightPhase.DESCENDING) {
+			if (destinationTicketId != null) {
+				return;
+			}
+			BlockPos target = destination != null ? destination.pos() : blockPosition();
+			holdDestinationTicket(serverLevel, target);
+			return;
+		}
+		if (sourceTicketId != null) {
+			return;
+		}
+		BlockPos anchor = sourceTicketPos != null ? sourceTicketPos : blockPosition();
+		sourceTicketLevel = serverLevel;
+		sourceTicketPos = anchor.immutable();
+		sourceTicketId = SpaceElevatorChunkLoader.hold(serverLevel, sourceTicketPos);
+	}
+
+	// 进入世界时登记票据兜底
+	@Override
+	public void onAddedToWorld() {
+		super.onAddedToWorld();
+		if (!level().isClientSide()) {
+			SpaceElevatorChunkLoader.trackRocket(this);
+		}
+	}
+
+	// 移除时注销并释放所有票据
+	@Override
+	public void remove(@NotNull RemovalReason reason) {
+		SpaceElevatorChunkLoader.untrackRocket(this);
+		releaseSourceTicket();
+		releaseDestinationTicket();
+		super.remove(reason);
 	}
 
 	private void releaseDestinationChunk(@Nullable GlobalPos target) {
@@ -399,10 +504,15 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 		flightSpeed = 0.0D;
 		countdownTicks = 0;
 		landingVerified = false;
+		releaseSourceTicket();
+		releaseDestinationTicket();
 		releaseDestinationChunk(destination);
 		if (destination != null) {
 			BlockPos targetPos = destination.pos();
 			setPos(targetPos.getX() + 0.5D, getLandingY(), targetPos.getZ() + 0.5D);
+			if (level() instanceof ServerLevel serverLevel) {
+				SpaceElevatorChunkLoader.forceLoadForArrival(serverLevel, targetPos);
+			}
 		}
 		startStorageProxy();
 		destination = null;
@@ -430,7 +540,12 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 	// 放弃本次飞行, 货物散落到当前位置
 	private void abortFlight(RocketLaunchResult reason) {
 		notifyNearbyPlayers(reason);
+		releaseSourceTicket();
+		releaseDestinationTicket();
 		releaseDestinationChunk(destination);
+		if (destination != null && level() instanceof ServerLevel serverLevel && serverLevel.dimension().equals(destination.dimension())) {
+			SpaceElevatorChunkLoader.forceLoadForArrival(serverLevel, destination.pos());
+		}
 		dropCargo();
 		setPhase(RocketFlightPhase.IDLE);
 		flightSpeed = 0.0D;

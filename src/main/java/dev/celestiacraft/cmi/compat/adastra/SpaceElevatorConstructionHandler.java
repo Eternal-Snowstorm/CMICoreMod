@@ -106,7 +106,7 @@ public class SpaceElevatorConstructionHandler {
 
 	@Nullable
 	public static SpaceElevatorConstructionRecipe getRecipe(Level level) {
-		return SpaceElevatorConstructionRecipe.getRecipe(level, level.dimension());
+		return SpaceElevatorConstructionRecipe.getRecipe(level);
 	}
 
 	public static int[] getStoredCounts(ServerLevel level, BlockPos anchorPos, int ingredientCount) {
@@ -305,12 +305,14 @@ public class SpaceElevatorConstructionHandler {
 		String ticketId = UUID.randomUUID().toString();
 		SpaceElevatorChunkLoader.hold(counterpartLevel, counterpartAnchor, ticketId);
 		SpaceElevatorChunkLoader.loadCenter(counterpartLevel, counterpartAnchor);
+		SpaceElevatorChunkLoader.log("[SpaceElevator] 召唤开始: 对端维度={} 对端锚点={} 临时票据={} {}", counterpartLevel.dimension().location(), counterpartAnchor, ticketId, SpaceElevatorChunkLoader.describeAnchorState(counterpartLevel, counterpartAnchor));
 		return new SummonRequest(counterpartLevel, counterpartAnchor, ticketId);
 	}
 
 	// 释放召唤请求持有的临时加载票据
 	public static void finishSummon(SummonRequest request) {
 		SpaceElevatorChunkLoader.release(request.level(), request.anchor(), request.ticketId());
+		SpaceElevatorChunkLoader.log("[SpaceElevator] 召唤结束: 对端维度={} 对端锚点={} 临时票据={} {}", request.level().dimension().location(), request.anchor(), request.ticketId(), SpaceElevatorChunkLoader.describeAnchorState(request.level(), request.anchor()));
 	}
 
 	// 对端电梯被加载后触发发射, 发射后由电梯自行持有加载票据
@@ -320,18 +322,18 @@ public class SpaceElevatorConstructionHandler {
 		SpaceElevatorChunkLoader.loadCenter(counterpartLevel, counterpartAnchor);
 		SpaceElevatorEntity counterpart = getNearbyElevator(counterpartLevel, counterpartAnchor);
 		if (counterpart == null) {
-			SpaceElevatorChunkLoader.log("[SpaceElevator] 召唤失败: 对端没有电梯 维度={} 锚点={}", counterpartLevel.dimension().location(), counterpartAnchor);
+			SpaceElevatorChunkLoader.log("[SpaceElevator] 召唤等待: 对端暂无电梯 维度={} 锚点={} {}", counterpartLevel.dimension().location(), counterpartAnchor, SpaceElevatorChunkLoader.describeAnchorState(counterpartLevel, counterpartAnchor));
 			return false;
 		}
 		if (counterpart.isCurrentlyTransporting() || !counterpart.getPassengers().isEmpty()) {
-			SpaceElevatorChunkLoader.log("[SpaceElevator] 召唤失败: 对端电梯忙碌 运输中={} 乘客={}", counterpart.isCurrentlyTransporting(), counterpart.getPassengers().size());
+			SpaceElevatorChunkLoader.log("[SpaceElevator] 召唤失败: 对端电梯忙碌 状态={} 乘客={} {}", counterpart.describeCurrentState(), counterpart.getPassengers().size(), SpaceElevatorChunkLoader.describeAnchorState(counterpartLevel, counterpartAnchor));
 			return false;
 		}
 		boolean launched = counterpart.requestLaunchByRedstone();
 		if (launched) {
 			counterpart.holdAnchorChunks();
 		}
-		SpaceElevatorChunkLoader.log("[SpaceElevator] 召唤: 对端维度={} 锚点={} 结果={}", counterpartLevel.dimension().location(), counterpartAnchor, launched);
+		SpaceElevatorChunkLoader.log("[SpaceElevator] 召唤触发: 对端维度={} 锚点={} 结果={} 状态={} {}", counterpartLevel.dimension().location(), counterpartAnchor, launched, counterpart.describeCurrentState(), SpaceElevatorChunkLoader.describeAnchorState(counterpartLevel, counterpartAnchor));
 		return launched;
 	}
 

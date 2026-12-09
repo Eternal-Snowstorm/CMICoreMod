@@ -173,7 +173,7 @@ public class PlanetsScreenBaseBuildClientHandler {
 			return new PopupRenderState(null, false, null, null);
 		}
 
-		SpaceElevatorBaseRecipe recipe = SpaceElevatorBaseRecipe.getRecipe(menu.player().level(), selectedPlanet.orbitIfPresent());
+		SpaceElevatorBaseRecipe recipe = SpaceElevatorBaseRecipe.getRecipe(menu.player().level());
 		boolean launchedFromSurface = selectedPlanet.dimension().equals(menu.player().level().dimension());
 		boolean hasMaterials = recipe != null && SpaceElevatorBaseRecipe.hasIngredients(menu.player(), recipe);
 		Boolean builtState = getBuiltState(state);

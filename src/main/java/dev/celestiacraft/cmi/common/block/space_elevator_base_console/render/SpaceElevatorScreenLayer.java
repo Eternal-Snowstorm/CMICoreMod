@@ -1,9 +1,12 @@
 package dev.celestiacraft.cmi.common.block.space_elevator_base_console.render;
 
+import org.joml.Matrix4f;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.celestiacraft.cmi.Cmi;
+
 import dev.celestiacraft.cmi.client.render.SpaceElevatorConsoleScreenState;
+import dev.celestiacraft.cmi.Cmi;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.SpaceElevatorBaseConsoleBlockEntity;
 import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorConsoleDisplayState;
 import dev.celestiacraft.cmi.event.SpaceElevatorWrenchClientHandler;
@@ -12,7 +15,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.ForgeRenderTypes;
-import org.joml.Matrix4f;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
@@ -26,9 +28,9 @@ public class SpaceElevatorScreenLayer extends GeoRenderLayer<SpaceElevatorBaseCo
 
 	private static final TextureRegion CONSTRUCTING = new TextureRegion(428.0F, 472.0F, 456.0F, 492.0F);
 	private static final TextureRegion COUNTDOWN = new TextureRegion(428.0F, 492.0F, 456.0F, 512.0F);
-	private static final TextureRegion ASCENDING = new TextureRegion(428.0F, 452.0F, 456.0F, 472.0F);
-	private static final TextureRegion APPROACHING_STATION = new TextureRegion(428.0F, 432.0F, 456.0F, 452.0F);
-	private static final TextureRegion DOCKED = new TextureRegion(428.0F, 412.0F, 456.0F, 432.0F);
+	private static final TextureRegion RUNNING = new TextureRegion(428.0F, 432.0F, 456.0F, 452.0F);
+	private static final TextureRegion GROUND = new TextureRegion(428.0F, 452.0F, 456.0F, 472.0F);
+	private static final TextureRegion SPACE = new TextureRegion(428.0F, 412.0F, 456.0F, 432.0F);
 	private static final TextureRegion CMI = new TextureRegion(456.0F, 492.0F, 484.0F, 512.0F);
 	private static final TextureRegion NO_ELEVATOR = new TextureRegion(456.0F, 472.0F, 484.0F, 492.0F);
 	private static final TextureRegion TRANSFER_ACTIVE = new TextureRegion(484.0F, 492.0F, 512.0F, 512.0F);
@@ -84,10 +86,10 @@ public class SpaceElevatorScreenLayer extends GeoRenderLayer<SpaceElevatorBaseCo
 	private static TextureRegion getElevatorStateRegion(SpaceElevatorConsoleDisplayState state) {
 		return switch (state) {
 			case COUNTDOWN -> COUNTDOWN;
-			case ASCENDING -> ASCENDING;
-			case APPROACHING_STATION -> APPROACHING_STATION;
-			case DOCKED -> DOCKED;
-			case READY -> CMI;
+			case ASCENDING -> RUNNING;
+			case APPROACHING_STATION -> RUNNING;
+			case DOCKED -> SPACE;
+			case READY -> GROUND;
 		};
 	}
 

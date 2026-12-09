@@ -9,6 +9,7 @@ import dev.celestiacraft.cmi.common.block.space_elevator_base_console.structure.
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.transfer.SpaceElevatorConsoleTransferEvent;
 import dev.celestiacraft.cmi.common.block.space_elevator_io.ISpaceElevatorIoHost;
 import dev.celestiacraft.cmi.common.entity.space_elevator.ElevatorEnergyAnchor;
+import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorChunkLoader;
 import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorConsoleDisplayState;
 import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorEntity;
 import dev.celestiacraft.cmi.common.recipe.space_elevator_construction.SpaceElevatorConstructionRecipe;
@@ -359,6 +360,7 @@ public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements 
 				entity.elevatorDisplayState = displayState;
 				entity.setChanged();
 				serverLevel.sendBlockUpdated(pos, state, state, 3);
+				SpaceElevatorChunkLoader.log("[SpaceElevator] 基座观测: 位置={} 存在={} 显示={} 来源={} {}", pos, nowPresent, displayState, elevator != null ? "本地实体" : "链路记录", SpaceElevatorChunkLoader.describeAnchorState(serverLevel, pos));
 			}
 		}
 		if (Math.floorMod(serverLevel.getGameTime() + pos.asLong(), INPUT_PULL_INTERVAL_TICKS) != 0) {

@@ -10,6 +10,7 @@ import dev.celestiacraft.cmi.common.block.space_elevator_top.io.TopInputItemHand
 import dev.celestiacraft.cmi.common.block.space_elevator_top.io.TopOutputFluidHandler;
 import dev.celestiacraft.cmi.common.block.space_elevator_top.io.TopOutputItemHandler;
 import dev.celestiacraft.cmi.common.entity.space_elevator.ElevatorEnergyAnchor;
+import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorChunkLoader;
 import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorEntity;
 import dev.celestiacraft.cmi.compat.adastra.SpaceElevatorConstructionHandler;
 import lombok.Getter;
@@ -122,6 +123,7 @@ public class SpaceElevatorTopBlockEntity extends BlockEntity implements GeoBlock
 	@Nullable
 	private SpaceElevatorConstructionHandler.SummonRequest pendingSummon;
 	private int summonWaitTicks;
+	private int statusLogTicks;
 
 	public SpaceElevatorTopBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -194,6 +196,21 @@ public class SpaceElevatorTopBlockEntity extends BlockEntity implements GeoBlock
 			return;
 		}
 		entity.tickRedstone();
+		entity.statusLogTicks++;
+		if (entity.statusLogTicks % 200 == 0) {
+			entity.logTerminalState();
+		}
+	}
+
+	// 定期记录终端侧的电梯与区块状态
+	private void logTerminalState() {
+		if (!(level instanceof ServerLevel serverLevel)) {
+			return;
+		}
+		SpaceElevatorEntity elevator = findElevator();
+		String elevatorState = elevator == null ? "无" : elevator.describeCurrentState();
+		boolean transporting = elevator != null && elevator.isCurrentlyTransporting();
+		SpaceElevatorChunkLoader.log("[SpaceElevator] 终端观测: 位置={} 本地电梯={} 运输中={} {}", worldPosition, elevatorState, transporting, SpaceElevatorChunkLoader.describeAnchorState(serverLevel, worldPosition));
 	}
 
 	// 终端本体或四角端口出现红石上升沿时发射或召唤电梯

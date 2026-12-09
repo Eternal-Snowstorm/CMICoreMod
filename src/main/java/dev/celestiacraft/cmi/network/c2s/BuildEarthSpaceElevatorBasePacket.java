@@ -79,7 +79,7 @@ public class BuildEarthSpaceElevatorBasePacket {
 				return;
 			}
 
-			SpaceElevatorBaseRecipe recipe = SpaceElevatorBaseRecipe.getRecipe(orbitLevel, packet.dimension);
+			SpaceElevatorBaseRecipe recipe = SpaceElevatorBaseRecipe.getRecipe(orbitLevel);
 			if (recipe == null) {
 				return;
 			}

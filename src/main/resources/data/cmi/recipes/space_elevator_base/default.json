@@ -1,6 +1,5 @@
 {
 	"type": "cmi:space_elevator_base",
-	"dimension": "ad_astra:earth_orbit",
 	"ingredients": [
 		{
 			"tag": "ad_astra:iron_plates",

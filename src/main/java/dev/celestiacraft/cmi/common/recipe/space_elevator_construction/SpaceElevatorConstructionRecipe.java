@@ -1,9 +1,17 @@
 package dev.celestiacraft.cmi.common.recipe.space_elevator_construction;
 
+import java.util.ArrayList;
+import java.util.function.IntUnaryOperator;
+import java.util.List;
+
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+
 import dev.celestiacraft.cmi.Cmi;
 import dev.celestiacraft.cmi.common.register.CmiRecipeSerializer;
 import dev.celestiacraft.cmi.common.register.CmiRecipeType;
@@ -12,29 +20,20 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.IntUnaryOperator;
+import net.minecraft.world.SimpleContainer;
 
 @AllArgsConstructor
 @Getter
 public class SpaceElevatorConstructionRecipe implements Recipe<SimpleContainer> {
 	private final ResourceLocation id;
-	private final ResourceKey<Level> dimension;
 	@Getter(AccessLevel.NONE)
 	private final List<IngredientEntry> ingredients;
 	private final List<FluidIngredientEntry> fluidIngredients;
@@ -95,10 +94,6 @@ public class SpaceElevatorConstructionRecipe implements Recipe<SimpleContainer> 
 		return CmiRecipeType.SPACE_ELEVATOR_CONSTRUCTION.get();
 	}
 
-	public ResourceKey<Level> dimension() {
-		return dimension;
-	}
-
 	public List<IngredientEntry> ingredients() {
 		return ingredients;
 	}
@@ -108,13 +103,10 @@ public class SpaceElevatorConstructionRecipe implements Recipe<SimpleContainer> 
 	}
 
 	@Nullable
-	public static SpaceElevatorConstructionRecipe getRecipe(Level level, ResourceKey<Level> dimension) {
+	public static SpaceElevatorConstructionRecipe getRecipe(Level level) {
 		return level.getRecipeManager()
 				.getAllRecipesFor(CmiRecipeType.SPACE_ELEVATOR_CONSTRUCTION.get())
 				.stream()
-				.filter((recipe) -> {
-					return recipe.dimension().equals(dimension);
-				})
 				.findFirst()
 				.orElse(null);
 	}
@@ -205,9 +197,6 @@ public class SpaceElevatorConstructionRecipe implements Recipe<SimpleContainer> 
 
 		@Override
 		public @NotNull SpaceElevatorConstructionRecipe fromJson(@NotNull ResourceLocation id, @NotNull JsonObject json) {
-			String dimensionId = json.get("dimension").getAsString();
-			ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(dimensionId));
-
 			JsonArray ingredientsJson = json.getAsJsonArray("ingredients");
 			if (ingredientsJson == null) {
 				throw new JsonParseException("Missing ingredients for recipe " + id);
@@ -219,8 +208,15 @@ public class SpaceElevatorConstructionRecipe implements Recipe<SimpleContainer> 
 			}
 
 			List<FluidIngredientEntry> fluidIngredients = new ArrayList<>();
-			if (json.has("fluid_ingredients")) {
-				JsonArray fluidJson = json.getAsJsonArray("fluid_ingredients");
+			JsonArray fluidJson = null;
+			if (json.has("fluidIngredients")) {
+				fluidJson = json.getAsJsonArray("fluidIngredients");
+			} else if (json.has("fluid_ingredients")) {
+				fluidJson = json.getAsJsonArray("fluid_ingredients");
+			} else if (json.has("fluidIngredient")) {
+				fluidJson = json.getAsJsonArray("fluidIngredient");
+			}
+			if (fluidJson != null) {
 				for (int i = 0; i < fluidJson.size(); i++) {
 					JsonElement element = fluidJson.get(i);
 					if (!element.isJsonObject()) {
@@ -229,7 +225,7 @@ public class SpaceElevatorConstructionRecipe implements Recipe<SimpleContainer> 
 					fluidIngredients.add(FluidIngredientEntry.fromJson(element.getAsJsonObject()));
 				}
 			}
-			return new SpaceElevatorConstructionRecipe(id, dimension, ingredients, fluidIngredients);
+			return new SpaceElevatorConstructionRecipe(id, ingredients, fluidIngredients);
 		}
 
 		private static IngredientEntry parseIngredientEntry(JsonElement ingredientElement, ResourceLocation recipeId) {
@@ -238,6 +234,15 @@ public class SpaceElevatorConstructionRecipe implements Recipe<SimpleContainer> 
 			}
 
 			JsonObject ingredientJson = ingredientElement.getAsJsonObject();
+			if (ingredientJson.has("ingredient")) {
+				JsonElement nested = ingredientJson.get("ingredient");
+				if (!nested.isJsonObject()) {
+					throw new JsonParseException("Invalid ingredient entry for recipe " + recipeId);
+				}
+				int nestedCount = ingredientJson.has("count") ? ingredientJson.get("count").getAsInt() : 1;
+				return new IngredientEntry(Ingredient.fromJson(nested), nestedCount);
+			}
+
 			if (!ingredientJson.has("item") && !ingredientJson.has("tag")) {
 				throw new JsonParseException("Ingredient entry must define item or tag for recipe " + recipeId);
 			}
@@ -251,7 +256,6 @@ public class SpaceElevatorConstructionRecipe implements Recipe<SimpleContainer> 
 
 		@Override
 		public @Nullable SpaceElevatorConstructionRecipe fromNetwork(@NotNull ResourceLocation id, @NotNull FriendlyByteBuf buf) {
-			ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, buf.readResourceLocation());
 			int size = buf.readVarInt();
 			List<IngredientEntry> ingredients = new ArrayList<>();
 			for (int i = 0; i < size; i++) {
@@ -264,12 +268,11 @@ public class SpaceElevatorConstructionRecipe implements Recipe<SimpleContainer> 
 			for (int i = 0; i < fluidSize; i++) {
 				fluidIngredients.add(FluidIngredientEntry.fromNetwork(buf));
 			}
-			return new SpaceElevatorConstructionRecipe(id, dimension, ingredients, fluidIngredients);
+			return new SpaceElevatorConstructionRecipe(id, ingredients, fluidIngredients);
 		}
 
 		@Override
 		public void toNetwork(@NotNull FriendlyByteBuf buf, @NotNull SpaceElevatorConstructionRecipe recipe) {
-			buf.writeResourceLocation(recipe.dimension.location());
 			buf.writeVarInt(recipe.ingredients.size());
 			for (IngredientEntry ingredient : recipe.ingredients) {
 				ingredient.ingredient().toNetwork(buf);

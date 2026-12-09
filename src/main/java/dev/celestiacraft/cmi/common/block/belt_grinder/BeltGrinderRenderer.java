@@ -7,6 +7,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
+
 import dev.celestiacraft.cmi.client.block.CmiBlockPartialModel;
 import dev.celestiacraft.cmi.client.block.CmiSpriteShiftEntry;
 import net.createmod.catnip.animation.AnimationTickHolder;
@@ -14,10 +15,10 @@ import net.createmod.catnip.render.CachedBuffers;
 import net.createmod.catnip.render.SpriteShiftEntry;
 import net.createmod.catnip.render.SuperByteBuffer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -41,7 +42,19 @@ public class BeltGrinderRenderer extends SafeBlockEntityRenderer<BeltGrinderBloc
 	protected void renderBelt(BeltGrinderBlockEntity be, PoseStack ms, MultiBufferSource buffer, int light) {
 		BlockState blockState = be.getBlockState();
 		VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+		SuperByteBuffer rotatedCoil = CachedBuffers.partialFacing(
+				CmiBlockPartialModel.GRINDER_BELT,
+				blockState,
+				blockState.getValue(BlockStateProperties.HORIZONTAL_FACING)
+		);
+		rotatedCoil.light(light)
+				.renderInto(ms, vb);
+
 		SpriteShiftEntry beltShift = CmiSpriteShiftEntry.SAND_PAPER_BELT;
+		if (beltShift == null || beltShift.getOriginal() == null || beltShift.getTarget() == null) {
+			return;
+		}
+
 		float speed = be.getSpeed() * 2;
 		float renderTick = AnimationTickHolder.getRenderTime(be.getLevel());
 		float time = renderTick * Direction.AxisDirection.POSITIVE.getStep();
@@ -53,14 +66,6 @@ public class BeltGrinderRenderer extends SafeBlockEntityRenderer<BeltGrinderBloc
 		double scroll = speed * time / (31.5 * 16);
 		scroll = scroll - Math.floor(scroll);
 		scroll = scroll * spriteSize * .5f;
-
-		SuperByteBuffer rotatedCoil = CachedBuffers.partialFacing(
-				CmiBlockPartialModel.GRINDER_BELT,
-				blockState,
-				blockState.getValue(BlockStateProperties.HORIZONTAL_FACING)
-		);
-		rotatedCoil.light(light)
-				.renderInto(ms, vb);
 
 		rotatedCoil.shiftUVScrolling(beltShift, (float) scroll)
 				.light(light)

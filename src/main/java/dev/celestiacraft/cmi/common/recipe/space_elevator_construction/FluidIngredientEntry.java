@@ -1,7 +1,10 @@
 package dev.celestiacraft.cmi.common.recipe.space_elevator_construction;
 
+import org.jetbrains.annotations.Nullable;
+
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -9,7 +12,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.registries.ForgeRegistries;
-import org.jetbrains.annotations.Nullable;
 
 public class FluidIngredientEntry {
 	@Nullable
@@ -83,6 +85,18 @@ public class FluidIngredientEntry {
 			return ofTag(tag, amount);
 		}
 		throw new JsonParseException("Fluid ingredient must define fluid or tag");
+	}
+
+	// 序列化为配方 JSON 的流体条目
+	public JsonObject toJson() {
+		JsonObject json = new JsonObject();
+		if (fluidId != null) {
+			json.addProperty("fluid", fluidId.toString());
+		} else if (tag != null) {
+			json.addProperty("tag", tag.location().toString());
+		}
+		json.addProperty("amount", amount);
+		return json;
 	}
 
 	public void toNetwork(FriendlyByteBuf buf) {
