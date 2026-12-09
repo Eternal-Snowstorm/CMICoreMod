@@ -5,6 +5,7 @@ import dev.celestiacraft.cmi.client.render.SpaceElevatorHudRenderer;
 import dev.celestiacraft.cmi.common.recipe.space_elevator_construction.SpaceElevatorConstructionRecipe;
 import dev.celestiacraft.cmi.compat.adastra.SpaceElevatorConstructionHandler;
 import dev.celestiacraft.cmi.event.SpaceElevatorWrenchClientHandler;
+import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -16,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -72,11 +74,15 @@ public class SpaceElevatorConstructionOverlay implements IGuiOverlay {
 		float completion = recipe == null
 				? 0.0F
 				: SpaceElevatorConstructionRecipe.getCompletionRatio(
-						recipe,
-						ingredientIndex -> SpaceElevatorWrenchClientHandler.getStoredCount(anchorPos, ingredientIndex),
-						fluidIndex -> SpaceElevatorWrenchClientHandler.getStoredFluidAmount(anchorPos, fluidIndex),
-						bypassRequirements
-				);
+				recipe,
+				(ingredientIndex) -> {
+					return SpaceElevatorWrenchClientHandler.getStoredCount(anchorPos, ingredientIndex);
+				},
+				(fluidIndex) -> {
+					return SpaceElevatorWrenchClientHandler.getStoredFluidAmount(anchorPos, fluidIndex);
+				},
+				bypassRequirements
+		);
 		float holdProgress = SpaceElevatorWrenchClientHandler.getHoldProgress(anchorPos);
 		boolean charging = SpaceElevatorWrenchClientHandler.isCharging(anchorPos);
 		int totalEntries = ingredients.size() + fluidIngredients.size();
@@ -137,7 +143,7 @@ public class SpaceElevatorConstructionOverlay implements IGuiOverlay {
 		}
 
 		double fov = Math.toRadians(mc.options.fov().get());
-		double tanHalfFov = Math.tan(fov / 2.0D);
+		double tanHalfFov = StrictMath.tan(fov / 2.0D);
 		double aspect = width / (double) height;
 		return new ProjectedPoint(
 				(float) (width * 0.5D * (1.0D - relative.x() / (relative.z() * tanHalfFov * aspect))),
@@ -176,14 +182,15 @@ public class SpaceElevatorConstructionOverlay implements IGuiOverlay {
 			boolean ready,
 			boolean hasRecipe
 	) {
+		long rotation = Util.getMillis() / 1000L;
 		boolean shaderReady = SpaceElevatorHudRenderer.isAvailable();
-		int panelBg    = withAlpha(0x1B1B1B, 0.91F);
-		int borderCol  = withAlpha(0xC87828, 0.45F);
-		int sepCol     = withAlpha(0xB06820, 0.55F);
-		int textMain   = withAlpha(0xE8E0D0, 1.0F);
-		int textMuted  = withAlpha(0x887860, 1.0F);
-		int textGood   = withAlpha(0x78C878, 1.0F);
-		int textWarn   = withAlpha(0xE8883A, 1.0F);
+		int panelBg = withAlpha(0x1B1B1B, 0.91F);
+		int borderCol = withAlpha(0xC87828, 0.45F);
+		int sepCol = withAlpha(0xB06820, 0.55F);
+		int textMain = withAlpha(0xE8E0D0, 1.0F);
+		int textMuted = withAlpha(0x887860, 1.0F);
+		int textGood = withAlpha(0x78C878, 1.0F);
+		int textWarn = withAlpha(0xE8883A, 1.0F);
 		int buildColor = deployed ? withAlpha(0x78C878, 1.0F) : withAlpha(0xE8883A, 1.0F);
 		int totalEntries = ingredients.size() + fluidIngredients.size();
 		int visibleRows = Math.min(totalEntries, SpaceElevatorWrenchClientHandler.maxVisibleRows());
@@ -217,7 +224,7 @@ public class SpaceElevatorConstructionOverlay implements IGuiOverlay {
 		for (int i = scrollOffset; i < visibleEnd; i++) {
 			int rowY = y + 48 + (i - scrollOffset) * ROW_HEIGHT;
 			if (i < ingredients.size()) {
-				renderItemRow(graphics, font, x, rowY, ingredients.get(i), bypassRequirements, textMain, textGood, textWarn);
+				renderItemRow(graphics, font, x, rowY, ingredients.get(i), rotation, bypassRequirements, textMain, textGood, textWarn);
 			} else {
 				renderFluidRow(graphics, font, x, rowY, fluidIngredients.get(i - ingredients.size()), bypassRequirements, textMain, textGood, textWarn);
 			}
@@ -257,6 +264,7 @@ public class SpaceElevatorConstructionOverlay implements IGuiOverlay {
 			int cardX,
 			int rowY,
 			SpaceElevatorConstructionRecipe.DisplayIngredient ingredient,
+			long rotation,
 			boolean bypassRequirements,
 			int textMain,
 			int textGood,
@@ -264,11 +272,12 @@ public class SpaceElevatorConstructionOverlay implements IGuiOverlay {
 	) {
 		boolean complete = ingredient.complete(bypassRequirements);
 		int accentColor = complete ? textGood : textWarn;
+		ItemStack displayStack = ingredient.stack(rotation);
 		graphics.fill(cardX + 10, rowY + 2, cardX + 13, rowY + ROW_HEIGHT - 3, accentColor);
-		if (!ingredient.stack().isEmpty()) {
-			graphics.renderItem(ingredient.stack(), cardX + 16, rowY + 1);
+		if (!displayStack.isEmpty()) {
+			graphics.renderItem(displayStack, cardX + 16, rowY + 1);
 		}
-		String itemName = ingredient.stack().isEmpty() ? translation("gui.cmi.space_elevator.material.unknown") : ingredient.stack().getHoverName().getString();
+		String itemName = displayStack.isEmpty() ? translation("gui.cmi.space_elevator.material.unknown") : displayStack.getHoverName().getString();
 		graphics.drawString(font, font.plainSubstrByWidth(itemName, 114), cardX + 36, rowY + 5, textMain, false);
 		String countText = ingredient.owned() + "/" + ingredient.required();
 		graphics.drawString(font, countText, cardX + CARD_WIDTH - 12 - font.width(countText), rowY + 5, complete ? textGood : textWarn, false);
@@ -353,7 +362,14 @@ public class SpaceElevatorConstructionOverlay implements IGuiOverlay {
 	private static List<SpaceElevatorConstructionRecipe.DisplayIngredient> getSortedIngredients(BlockPos anchorPos, Player player, SpaceElevatorConstructionRecipe recipe) {
 		List<SpaceElevatorConstructionRecipe.DisplayIngredient> ingredients = new ArrayList<>(SpaceElevatorConstructionRecipe.getDisplayIngredients(recipe, ingredientIndex -> SpaceElevatorWrenchClientHandler.getStoredCount(anchorPos, ingredientIndex)));
 		boolean bypassRequirements = player.isCreative() || player.isSpectator();
-		ingredients.sort(Comparator.comparing((SpaceElevatorConstructionRecipe.DisplayIngredient ingredient) -> ingredient.complete(bypassRequirements)).thenComparing((a, b) -> Integer.compare(b.required() - Math.min(b.owned(), b.required()), a.required() - Math.min(a.owned(), a.required()))));
+		ingredients.sort(Comparator.comparing((SpaceElevatorConstructionRecipe.DisplayIngredient ingredient) -> {
+			return ingredient.complete(bypassRequirements);
+		}).thenComparing((ingredient1, ingredient2) -> {
+			return Integer.compare(
+					ingredient2.required() - Math.min(ingredient2.owned(), ingredient2.required()),
+					ingredient1.required() - Math.min(ingredient1.owned(), ingredient1.required())
+			);
+		}));
 		return ingredients;
 	}
 

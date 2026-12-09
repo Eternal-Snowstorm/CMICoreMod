@@ -115,14 +115,21 @@ public class SpaceElevatorConstructionRecipe implements Recipe<SimpleContainer> 
 		List<DisplayIngredient> result = new ArrayList<>();
 		for (int ingredientIndex = 0; ingredientIndex < recipe.ingredients().size(); ingredientIndex++) {
 			IngredientEntry entry = recipe.ingredients().get(ingredientIndex);
-			ItemStack displayStack = ItemStack.EMPTY;
-			ItemStack[] matchingStacks = entry.ingredient().getItems();
-			if (matchingStacks.length > 0) {
-				displayStack = matchingStacks[0].copyWithCount(1);
-			}
-			result.add(new DisplayIngredient(displayStack, entry.count(), Math.max(0, ownedProvider.applyAsInt(ingredientIndex))));
+			result.add(new DisplayIngredient(collectDisplayStacks(entry.ingredient()), entry.count(), Math.max(0, ownedProvider.applyAsInt(ingredientIndex))));
 		}
 		return result;
+	}
+
+	// 收集原料的全部候选物品, 供界面轮播展示
+	private static List<ItemStack> collectDisplayStacks(Ingredient ingredient) {
+		List<ItemStack> stacks = new ArrayList<>();
+		for (ItemStack stack : ingredient.getItems()) {
+			if (stack.isEmpty()) {
+				continue;
+			}
+			stacks.add(stack.copyWithCount(1));
+		}
+		return stacks;
 	}
 
 	public static List<DisplayFluidIngredient> getDisplayFluidIngredients(SpaceElevatorConstructionRecipe recipe, IntUnaryOperator ownedProvider) {
@@ -172,9 +179,17 @@ public class SpaceElevatorConstructionRecipe implements Recipe<SimpleContainer> 
 	public record IngredientEntry(Ingredient ingredient, int count) {
 	}
 
-	public record DisplayIngredient(ItemStack stack, int required, int owned) {
+	public record DisplayIngredient(List<ItemStack> stacks, int required, int owned) {
 		public boolean complete(boolean bypassRequirements) {
 			return bypassRequirements || owned >= required;
+		}
+
+		// 按轮播序号取当前展示的物品
+		public ItemStack stack(long rotation) {
+			if (stacks.isEmpty()) {
+				return ItemStack.EMPTY;
+			}
+			return stacks.get((int) Math.floorMod(rotation, stacks.size()));
 		}
 	}
 
@@ -236,7 +251,7 @@ public class SpaceElevatorConstructionRecipe implements Recipe<SimpleContainer> 
 			JsonObject ingredientJson = ingredientElement.getAsJsonObject();
 			if (ingredientJson.has("ingredient")) {
 				JsonElement nested = ingredientJson.get("ingredient");
-				if (!nested.isJsonObject()) {
+				if (!nested.isJsonObject() && !nested.isJsonArray()) {
 					throw new JsonParseException("Invalid ingredient entry for recipe " + recipeId);
 				}
 				int nestedCount = ingredientJson.has("count") ? ingredientJson.get("count").getAsInt() : 1;

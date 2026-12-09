@@ -2,12 +2,11 @@ package dev.celestiacraft.cmi.compat.kubejs.recipe;
 
 import dev.celestiacraft.cmi.common.recipe.space_elevator_construction.FluidIngredientEntry;
 import dev.latvian.mods.kubejs.item.InputItem;
-import dev.latvian.mods.kubejs.recipe.component.ItemComponents;
 import dev.latvian.mods.kubejs.recipe.RecipeKey;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
 
 public interface SpaceElevatorConstructionSchema {
-	RecipeKey<InputItem[]> INPUT = ItemComponents.INPUT_ARRAY.key("ingredients").defaultOptional();
+	RecipeKey<InputItem[]> INPUT = InputItemComponent.ARRAY.key("ingredients").defaultOptional();
 	RecipeKey<FluidIngredientEntry[]> FLUID = FluidIngredientComponent.ARRAY.key("fluidIngredients").alt("fluid_ingredients").defaultOptional();
 
 	RecipeSchema SCHEMA = createSchema();

@@ -18,6 +18,7 @@ import dev.celestiacraft.cmi.common.register.CmiRecipeType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import net.minecraft.Util;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
@@ -148,6 +149,7 @@ public class SpaceElevatorBaseRecipe implements Recipe<SimpleContainer> {
 	public static List<Pair<ItemStack, Integer>> getDisplayIngredients(Player player, SpaceElevatorBaseRecipe recipe) {
 		List<Pair<ItemStack, Integer>> result = new ArrayList<>();
 		Inventory inventory = player.getInventory();
+		long rotation = Util.getMillis() / 1000L;
 		for (IngredientEntry entry : recipe.ingredients()) {
 			int amountOwned = 0;
 			for (int i = 0; i < inventory.getContainerSize(); i++) {
@@ -156,14 +158,24 @@ public class SpaceElevatorBaseRecipe implements Recipe<SimpleContainer> {
 					amountOwned += stack.getCount();
 				}
 			}
-			ItemStack displayStack = ItemStack.EMPTY;
-			ItemStack[] matchingStacks = entry.ingredient().getItems();
-			if (matchingStacks.length > 0) {
-				displayStack = matchingStacks[0].copyWithCount(entry.count());
-			}
-			result.add(Pair.of(displayStack, amountOwned));
+			result.add(Pair.of(selectDisplayStack(entry, rotation), amountOwned));
 		}
 		return result;
+	}
+
+	// 按轮播序号取候选物品, 供界面每秒切换图标
+	private static ItemStack selectDisplayStack(IngredientEntry entry, long rotation) {
+		List<ItemStack> stacks = new ArrayList<>();
+		for (ItemStack stack : entry.ingredient().getItems()) {
+			if (stack.isEmpty()) {
+				continue;
+			}
+			stacks.add(stack.copyWithCount(entry.count()));
+		}
+		if (stacks.isEmpty()) {
+			return ItemStack.EMPTY;
+		}
+		return stacks.get((int) Math.floorMod(rotation, stacks.size()));
 	}
 
 	public record IngredientEntry(Ingredient ingredient, int count) {
@@ -201,7 +213,7 @@ public class SpaceElevatorBaseRecipe implements Recipe<SimpleContainer> {
 			JsonObject ingredientJson = ingredientElement.getAsJsonObject();
 			if (ingredientJson.has("ingredient")) {
 				JsonElement nested = ingredientJson.get("ingredient");
-				if (!nested.isJsonObject()) {
+				if (!nested.isJsonObject() && !nested.isJsonArray()) {
 					throw new JsonParseException("Invalid ingredient entry for recipe " + recipeId);
 				}
 				int nestedCount = ingredientJson.has("count") ? ingredientJson.get("count").getAsInt() : 1;
