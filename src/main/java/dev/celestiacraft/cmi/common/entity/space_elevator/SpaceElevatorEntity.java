@@ -13,6 +13,7 @@ import dev.celestiacraft.cmi.client.entity.SpaceElevatorClientEvents;
 import dev.celestiacraft.cmi.client.gui.SpaceElevatorCargoUI;
 import dev.celestiacraft.cmi.client.gui.SpaceElevatorUIFactory;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.SpaceElevatorBaseConsoleBlockEntity;
+import dev.celestiacraft.cmi.common.feature.cargo.CargoItemContainer;
 import dev.celestiacraft.cmi.common.register.CmiEntity;
 import dev.celestiacraft.cmi.compat.adastra.AdAstraSpaceElevatorTravelCompat;
 import dev.celestiacraft.cmi.compat.adastra.SpaceElevatorConstructionHandler;
@@ -51,7 +52,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.SimpleContainer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -129,7 +129,7 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	@Nullable
 	private String anchorTicketId;
 
-	private final SimpleContainer cargoItems = new SimpleContainer(CARGO_ITEM_SLOTS);
+	private final CargoItemContainer cargoItems = new CargoItemContainer(CARGO_ITEM_SLOTS);
 	@Getter
 	private final FluidTank cargoFluid = new FluidTank(CARGO_FLUID_CAPACITY) {
 		@Override

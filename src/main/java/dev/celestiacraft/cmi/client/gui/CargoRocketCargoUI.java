@@ -11,6 +11,7 @@ import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.side.fluid.forge.FluidTransferWrapper;
 import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketEntity;
 import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketTier;
+import dev.celestiacraft.cmi.common.feature.cargo.CargoSlotWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -74,7 +75,7 @@ public class CargoRocketCargoUI {
 		for (int row = 0; row < rows; row++) {
 			for (int col = 0; col < cols; col++) {
 				int index = row * cols + col;
-				SlotWidget slot = new SlotWidget(container, index, x + col * SLOT_SIZE, y + row * SLOT_SIZE, true, true);
+				CargoSlotWidget slot = new CargoSlotWidget(container, index, x + col * SLOT_SIZE, y + row * SLOT_SIZE, true, true);
 				slot.setLocationInfo(false, false);
 				root.addWidget(slot);
 			}

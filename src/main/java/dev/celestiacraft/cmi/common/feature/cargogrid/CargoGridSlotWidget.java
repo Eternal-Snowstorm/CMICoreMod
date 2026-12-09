@@ -2,6 +2,7 @@ package dev.celestiacraft.cmi.common.feature.cargogrid;
 
 import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
 import com.lowdragmc.lowdraglib.utils.Position;
+import dev.celestiacraft.cmi.common.feature.cargo.CargoBlacklist;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
@@ -36,6 +37,9 @@ public class CargoGridSlotWidget extends SlotWidget {
 	@Override
 	public boolean canPutStack(ItemStack stack) {
 		if (!super.canPutStack(stack)) {
+			return false;
+		}
+		if (CargoBlacklist.isBlacklisted(stack)) {
 			return false;
 		}
 		if (stack.isEmpty()) {

@@ -1,5 +1,6 @@
 package dev.celestiacraft.cmi.common.block.space_elevator_base_console.capability;
 
+import dev.celestiacraft.cmi.common.feature.cargo.CargoBlacklist;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
@@ -24,6 +25,9 @@ public class ConsoleInputItemHandler implements IItemHandler {
 
 	@Override
 	public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
+		if (CargoBlacklist.isBlacklisted(stack)) {
+			return stack;
+		}
 		return backing.insertItem(slot, stack, simulate);
 	}
 
@@ -39,6 +43,9 @@ public class ConsoleInputItemHandler implements IItemHandler {
 
 	@Override
 	public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-		return backing.isItemValid(slot, stack);
+		if (!backing.isItemValid(slot, stack)) {
+			return false;
+		}
+		return !CargoBlacklist.isBlacklisted(stack);
 	}
 }

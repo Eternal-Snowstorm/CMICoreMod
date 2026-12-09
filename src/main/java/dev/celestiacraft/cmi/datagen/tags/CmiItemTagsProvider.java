@@ -43,6 +43,9 @@ public class CmiItemTagsProvider extends ItemTagsProvider {
 
 		tag(CmiItemTags.WORKBENCHES)
 				.add(Items.CRAFTING_TABLE);
+
+		// 仓储黑名单刻意留空, 由数据包或整合包填充
+		tag(CmiItemTags.CARGO_BLACKLIST);
 	}
 
 	private void addAllSlot() {

@@ -15,7 +15,8 @@ public class CmiItemTags {
 			LARGE_COGWHEEL,
 			WORKBENCHES,
 			COILS,
-			COINS;
+			COINS,
+			CARGO_BLACKLIST;
 
 	static {
 		INCOMPLETE_ITEMS = TagsBuilder.item("incomplete_items").cmi();
@@ -30,6 +31,9 @@ public class CmiItemTags {
 
 		// 线圈发射器的弹药标签: 任何带 forge:coins 的物品都能被打出去
 		COINS = TagsBuilder.item("coins").forge();
+
+		// 仓储黑名单: 命中即禁止进入货运火箭与太空电梯的货舱
+		CARGO_BLACKLIST = TagsBuilder.item("cargo_blacklist").cmi();
 	}
 
 	public static TagKey<Item> mechanism(String name) {

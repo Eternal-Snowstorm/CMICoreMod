@@ -16,6 +16,7 @@ import com.lowdragmc.lowdraglib.gui.widget.TankWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.side.fluid.forge.FluidTransferWrapper;
 import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorEntity;
+import dev.celestiacraft.cmi.common.feature.cargo.CargoSlotWidget;
 import dev.celestiacraft.cmi.common.feature.cargogrid.CargoGridWidget;
 import dev.celestiacraft.cmi.config.CommonConfig;
 import dev.celestiacraft.cmi.config.common.SpaceElevatorConfig;
@@ -86,7 +87,7 @@ public class SpaceElevatorCargoUI {
 					int index = row * CARGO_COLS + col;
 					int x = CARGO_X + col * SLOT_SIZE;
 					int y = CARGO_Y + row * SLOT_SIZE;
-					SlotWidget cargoSlot = new SlotWidget(elevator.getCargoItems(), index, x, y, true, true);
+					CargoSlotWidget cargoSlot = new CargoSlotWidget(elevator.getCargoItems(), index, x, y, true, true);
 					cargoSlot.setLocationInfo(false, false);
 					root.addWidget(cargoSlot);
 				}

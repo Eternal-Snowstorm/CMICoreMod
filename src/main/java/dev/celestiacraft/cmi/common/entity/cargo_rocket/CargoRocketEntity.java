@@ -16,6 +16,7 @@ import dev.celestiacraft.cmi.common.block.general_astronautic_platform.GeneralAs
 import dev.celestiacraft.cmi.common.block.general_astronautic_platform.GeneralAstronauticPlatformBlockEntity;
 import dev.celestiacraft.cmi.common.block.general_astronautic_platform.PlatformBindingHandler;
 import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorChunkLoader;
+import dev.celestiacraft.cmi.common.feature.cargo.CargoItemContainer;
 import dev.celestiacraft.cmi.compat.adastra.SpaceElevatorConstructionHandler;
 import earth.terrarium.adastra.api.planets.Planet;
 import earth.terrarium.adastra.api.planets.PlanetApi;
@@ -50,7 +51,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.SimpleContainer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -93,7 +93,7 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 	private final CargoRocketTier tier;
 	private final AnimatableInstanceCache cache = new SingletonAnimatableInstanceCache(this);
 	@Getter
-	private final SimpleContainer cargoItems;
+	private final CargoItemContainer cargoItems;
 	@Getter
 	private final FluidTank fuelTank;
 	private LazyOptional<IItemHandler> cargoItemsCap = LazyOptional.empty();
@@ -127,7 +127,7 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 	public CargoRocketEntity(EntityType<?> type, Level level, CargoRocketTier tier) {
 		super(type, level);
 		this.tier = tier;
-		cargoItems = new SimpleContainer(tier.cargoSlots());
+		cargoItems = new CargoItemContainer(tier.cargoSlots());
 		fuelTank = new FluidTank(tier.fuelCapacity(), stack -> RocketFuel.isRocketFuel(stack, tier.level()));
 		noCulling = true;
 		rebuildCaps();
