@@ -10,7 +10,6 @@ import dev.celestiacraft.cmi.common.block.space_elevator_top.io.TopInputItemHand
 import dev.celestiacraft.cmi.common.block.space_elevator_top.io.TopOutputFluidHandler;
 import dev.celestiacraft.cmi.common.block.space_elevator_top.io.TopOutputItemHandler;
 import dev.celestiacraft.cmi.common.entity.space_elevator.IElevatorEnergyAnchor;
-import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorChunkLoader;
 import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorEntity;
 import dev.celestiacraft.cmi.compat.adastra.SpaceElevatorConstructionHandler;
 import lombok.Getter;
