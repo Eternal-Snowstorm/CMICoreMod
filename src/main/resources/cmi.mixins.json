@@ -14,6 +14,7 @@
 		"adastra.StationLoaderMixin",
 		"adastra.VehicleItemMixin",
 		"adastra.WrenchItemMixin",
+		"alexscaves.WebHelperMixin",
 		"create.AnimatedBlazeBurnerMixin",
 		"create.BasinBlockEntityMixin",
 		"create.BasinCategoryMixin",

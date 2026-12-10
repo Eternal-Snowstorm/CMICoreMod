@@ -27,7 +27,6 @@ import net.createmod.catnip.lang.FontHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
@@ -94,11 +93,11 @@ public class Cmi {
 		CmiNetwork.register();
 
 		// 硬币发射器: 数据包为各个 coin 物品定义发射速度/伤害/渲染姿态
-		MinecraftForge.EVENT_BUS.addListener(CoinProjectileTypes::onAddReloadListeners);
+		bus.addListener(CoinProjectileTypes::onAddReloadListeners);
 
 		// 炙烤热源: 数据包声明 "哪个方块的哪个状态算 GRILLED 热源", 并在重载后同步给客户端
-		MinecraftForge.EVENT_BUS.addListener(CmiGrillSources::onAddReloadListeners);
-		MinecraftForge.EVENT_BUS.addListener(CmiGrillSources::onDatapackSync);
+		bus.addListener(CmiGrillSources::onAddReloadListeners);
+		bus.addListener(CmiGrillSources::onDatapackSync);
 
 		bus.addListener(this::onCommonSetup);
 		bus.addListener(this::onRegister);
