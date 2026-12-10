@@ -370,7 +370,6 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 		sourceTicketLevel = level;
 		sourceTicketPos = blockPosition().immutable();
 		sourceTicketId = SpaceElevatorChunkLoader.hold(level, sourceTicketPos);
-		SpaceElevatorChunkLoader.log("[CargoRocket] 发射台加载票据: 维度={} 区块={},{}", level.dimension().location(), sourceTicketPos.getX(), sourceTicketPos.getZ());
 	}
 
 	// 释放发射台区块票据
@@ -379,7 +378,6 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 			return;
 		}
 		SpaceElevatorChunkLoader.release(sourceTicketLevel, sourceTicketPos, sourceTicketId);
-		SpaceElevatorChunkLoader.log("[CargoRocket] 释放发射台票据: 维度={} 区块={},{}", sourceTicketLevel.dimension().location(), sourceTicketPos.getX(), sourceTicketPos.getZ());
 		sourceTicketId = null;
 		sourceTicketPos = null;
 		sourceTicketLevel = null;
@@ -393,7 +391,6 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 		destinationTicketLevel = level;
 		destinationTicketPos = pos.immutable();
 		destinationTicketId = SpaceElevatorChunkLoader.hold(level, destinationTicketPos);
-		SpaceElevatorChunkLoader.log("[CargoRocket] 降落平台加载票据: 维度={} 区块={},{}", level.dimension().location(), destinationTicketPos.getX(), destinationTicketPos.getZ());
 	}
 
 	// 释放降落平台区块票据
@@ -402,7 +399,6 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 			return;
 		}
 		SpaceElevatorChunkLoader.release(destinationTicketLevel, destinationTicketPos, destinationTicketId);
-		SpaceElevatorChunkLoader.log("[CargoRocket] 释放降落平台票据: 维度={} 区块={},{}", destinationTicketLevel.dimension().location(), destinationTicketPos.getX(), destinationTicketPos.getZ());
 		destinationTicketId = null;
 		destinationTicketPos = null;
 		destinationTicketLevel = null;

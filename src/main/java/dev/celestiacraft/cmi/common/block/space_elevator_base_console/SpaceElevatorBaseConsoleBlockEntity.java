@@ -360,7 +360,6 @@ public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements 
 				entity.elevatorDisplayState = displayState;
 				entity.setChanged();
 				serverLevel.sendBlockUpdated(pos, state, state, 3);
-				SpaceElevatorChunkLoader.log("[SpaceElevator] 基座观测: 位置={} 存在={} 显示={} 来源={} {}", pos, nowPresent, displayState, elevator != null ? "本地实体" : "链路记录", SpaceElevatorChunkLoader.describeAnchorState(serverLevel, pos));
 			}
 		}
 		if (Math.floorMod(serverLevel.getGameTime() + pos.asLong(), INPUT_PULL_INTERVAL_TICKS) != 0) {

@@ -26,11 +26,6 @@ public class SpaceElevatorChunkLoader {
 	private static final Set<CargoRocketEntity> TRACKED_ROCKETS = Collections.newSetFromMap(new WeakHashMap<>());
 	private static final List<ForcedChunk> FORCED_CHUNKS = new ArrayList<>();
 
-	// 统一日志出口, 避免调用方重复依赖日志器
-	public static void log(String message, Object... args) {
-		Cmi.LOGGER.info(message, args);
-	}
-
 	// 登记需要持续持有停泊点票据的电梯
 	public static void track(SpaceElevatorEntity elevator) {
 		TRACKED.add(elevator);
@@ -59,12 +54,10 @@ public class SpaceElevatorChunkLoader {
 				continue;
 			}
 			forced.remainingTicks = FORCED_RELEASE_DELAY_TICKS;
-			log("[SpaceElevator] 延长强制加载: 维度={} 区块={},{}", level.dimension().location(), chunkPos.x, chunkPos.z);
 			return;
 		}
 		level.setChunkForced(chunkPos.x, chunkPos.z, true);
 		FORCED_CHUNKS.add(new ForcedChunk(level, chunkPos));
-		log("[SpaceElevator] 强制加载锚点: 维度={} 区块={},{} 持续={}tick", level.dimension().location(), chunkPos.x, chunkPos.z, FORCED_RELEASE_DELAY_TICKS);
 	}
 
 	// 每 tick 递减强制加载计时, 到期释放
@@ -77,7 +70,6 @@ public class SpaceElevatorChunkLoader {
 			}
 			forced.level.setChunkForced(forced.pos.x, forced.pos.z, false);
 			FORCED_CHUNKS.remove(index);
-			log("[SpaceElevator] 释放强制加载: 维度={} 区块={},{}", forced.level.dimension().location(), forced.pos.x, forced.pos.z);
 		}
 	}
 

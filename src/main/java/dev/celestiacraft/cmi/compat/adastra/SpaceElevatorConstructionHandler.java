@@ -263,7 +263,6 @@ public class SpaceElevatorConstructionHandler {
 	@Nullable
 	public static SummonRequest prepareSummon(ServerLevel level, BlockPos anchorPos) {
 		if (getNearbyElevator(level, anchorPos) != null) {
-			SpaceElevatorChunkLoader.log("[SpaceElevator] 召唤跳过: 本地已有电梯 维度={} 锚点={}", level.dimension().location(), anchorPos);
 			return null;
 		}
 
@@ -275,7 +274,6 @@ public class SpaceElevatorConstructionHandler {
 				link = SpaceElevatorLinkHandler.findByOrbitAnchor(level, anchorPos);
 			}
 			if (link == null || link.groundDimension() == null || link.groundAnchor() == null) {
-				SpaceElevatorChunkLoader.log("[SpaceElevator] 召唤失败: 轨道端没有可用的地面链路 维度={} 锚点={}", level.dimension().location(), anchorPos);
 				return null;
 			}
 			counterpartLevel = level.getServer().getLevel(link.groundDimension());
@@ -290,7 +288,6 @@ public class SpaceElevatorConstructionHandler {
 				link = SpaceElevatorLinkHandler.findNearestByGroundBase(counterpartLevel, level.dimension(), anchorPos, GROUND_BASE_LINK_RADIUS);
 			}
 			if (link == null || link.orbitAnchor() == null) {
-				SpaceElevatorChunkLoader.log("[SpaceElevator] 召唤失败: 地面端没有可用的轨道链路 维度={} 锚点={}", level.dimension().location(), anchorPos);
 				return null;
 			}
 			SpaceElevatorLinkHandler.setGroundAnchor(counterpartLevel, link.stationPos(), anchorPos);
@@ -298,21 +295,18 @@ public class SpaceElevatorConstructionHandler {
 		}
 
 		if (counterpartLevel == null || counterpartAnchor == null) {
-			SpaceElevatorChunkLoader.log("[SpaceElevator] 召唤失败: 对端维度或锚点不可用");
 			return null;
 		}
 
 		String ticketId = UUID.randomUUID().toString();
 		SpaceElevatorChunkLoader.hold(counterpartLevel, counterpartAnchor, ticketId);
 		SpaceElevatorChunkLoader.loadCenter(counterpartLevel, counterpartAnchor);
-		SpaceElevatorChunkLoader.log("[SpaceElevator] 召唤开始: 对端维度={} 对端锚点={} 临时票据={} {}", counterpartLevel.dimension().location(), counterpartAnchor, ticketId, SpaceElevatorChunkLoader.describeAnchorState(counterpartLevel, counterpartAnchor));
 		return new SummonRequest(counterpartLevel, counterpartAnchor, ticketId);
 	}
 
 	// 释放召唤请求持有的临时加载票据
 	public static void finishSummon(SummonRequest request) {
 		SpaceElevatorChunkLoader.release(request.level(), request.anchor(), request.ticketId());
-		SpaceElevatorChunkLoader.log("[SpaceElevator] 召唤结束: 对端维度={} 对端锚点={} 临时票据={} {}", request.level().dimension().location(), request.anchor(), request.ticketId(), SpaceElevatorChunkLoader.describeAnchorState(request.level(), request.anchor()));
 	}
 
 	// 对端电梯被加载后触发发射, 发射后由电梯自行持有加载票据
@@ -322,18 +316,15 @@ public class SpaceElevatorConstructionHandler {
 		SpaceElevatorChunkLoader.loadCenter(counterpartLevel, counterpartAnchor);
 		SpaceElevatorEntity counterpart = getNearbyElevator(counterpartLevel, counterpartAnchor);
 		if (counterpart == null) {
-			SpaceElevatorChunkLoader.log("[SpaceElevator] 召唤等待: 对端暂无电梯 维度={} 锚点={} {}", counterpartLevel.dimension().location(), counterpartAnchor, SpaceElevatorChunkLoader.describeAnchorState(counterpartLevel, counterpartAnchor));
 			return false;
 		}
 		if (counterpart.isCurrentlyTransporting() || !counterpart.getPassengers().isEmpty()) {
-			SpaceElevatorChunkLoader.log("[SpaceElevator] 召唤失败: 对端电梯忙碌 状态={} 乘客={} {}", counterpart.describeCurrentState(), counterpart.getPassengers().size(), SpaceElevatorChunkLoader.describeAnchorState(counterpartLevel, counterpartAnchor));
 			return false;
 		}
 		boolean launched = counterpart.requestLaunchByRedstone();
 		if (launched) {
 			counterpart.holdAnchorChunks();
 		}
-		SpaceElevatorChunkLoader.log("[SpaceElevator] 召唤触发: 对端维度={} 锚点={} 结果={} 状态={} {}", counterpartLevel.dimension().location(), counterpartAnchor, launched, counterpart.describeCurrentState(), SpaceElevatorChunkLoader.describeAnchorState(counterpartLevel, counterpartAnchor));
 		return launched;
 	}
 

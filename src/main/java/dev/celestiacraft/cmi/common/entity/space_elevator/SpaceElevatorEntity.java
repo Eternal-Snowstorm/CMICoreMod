@@ -5,10 +5,8 @@ import java.util.List;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
 import com.lowdragmc.lowdraglib.gui.modular.IUIHolder;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
-
 import dev.celestiacraft.cmi.client.entity.SpaceElevatorClientEvents;
 import dev.celestiacraft.cmi.client.gui.SpaceElevatorCargoUI;
 import dev.celestiacraft.cmi.client.gui.SpaceElevatorUIFactory;
@@ -231,7 +229,6 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		}
 		ensureAnchorChunks();
 		beginState(isOrbitSide() ? STATE_DEPART_DOWN : STATE_DEPART_UP);
-		SpaceElevatorChunkLoader.log("[SpaceElevator] 发射: 源维度={} 停泊点={} 目标维度={} 目标锚点={} {}", serverLevel.dimension().location(), getAnchor(), target.level().dimension().location(), target.targetAnchor(), SpaceElevatorChunkLoader.describeAnchorState(serverLevel, getAnchor()));
 		return true;
 	}
 
@@ -275,7 +272,6 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 
 		holdAnchorChunks();
 		if (hasAnchor() && !isTransporting() && !isAnchorStillValid()) {
-			logStateTransition("停泊点失效", getTransportState(), getTransportState());
 			discard();
 			return;
 		}
@@ -288,14 +284,8 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		}
 
 		if (isTransporting()) {
-			if (tickCount % 100 == 0) {
-				SpaceElevatorChunkLoader.log("[SpaceElevator] 运输中: 状态={} 进度={} Y={} {}", describeState(getTransportState()), getTransportTicks(), getY(), describeSelfChunk());
-			}
 			tickTransport(false);
 		} else if (hasAnchor()) {
-			if (tickCount % 200 == 0) {
-				SpaceElevatorChunkLoader.log("[SpaceElevator] 停泊中: 状态={} Y={} {}", describeState(getTransportState()), getY(), describeSelfChunk());
-			}
 			setDeltaMovement(Vec3.ZERO);
 			snapToAnchor();
 		}
@@ -425,7 +415,6 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 
 	// 按原计划把电梯本体与乘客送到目标维度
 	private void transferToDestination(int arrivalState, boolean toOrbit) {
-		SpaceElevatorChunkLoader.log("[SpaceElevator] 跨维度转移: 状态={} 源停泊点={} 源区块=({}) 目标维度={} 目标锚点={}", describeState(arrivalState), getAnchor(), describeSelfChunk(), pendingDestinationDimension, pendingDestinationAnchor);
 		if (!(level() instanceof ServerLevel serverLevel)) {
 			return;
 		}
@@ -492,7 +481,6 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	}
 
 	private void finishArrival() {
-		SpaceElevatorChunkLoader.log("[SpaceElevator] 到达停泊: 维度={} 停泊点={} 轨道侧={} {}", level().dimension().location(), getAnchor(), isOrbitSide(), describeSelfChunk());
 		snapToAnchor();
 		List<Entity> passengers = new ArrayList<>(getPassengers());
 		if (!passengers.isEmpty()) {
@@ -648,15 +636,6 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		return SpaceElevatorChunkLoader.describeAnchorState(serverLevel, blockPosition());
 	}
 
-	// 输出一次状态迁移与停泊点加载情况
-	private void logStateTransition(String phase, int previousState, int nextState) {
-		if (!(level() instanceof ServerLevel serverLevel) || !hasAnchor()) {
-			SpaceElevatorChunkLoader.log("[SpaceElevator] {}: 旧状态={} 新状态={} 无停泊点", phase, describeState(previousState), describeState(nextState));
-			return;
-		}
-		SpaceElevatorChunkLoader.log("[SpaceElevator] {}: 旧状态={} 新状态={} 停泊点={} 票据={} {}", phase, describeState(previousState), describeState(nextState), getAnchor(), anchorTicketId, SpaceElevatorChunkLoader.describeAnchorState(serverLevel, getAnchor()));
-	}
-
 	private void beginState(int state) {
 		int previousState = getTransportState();
 		entityData.set(TRANSPORT_STATE, state);
@@ -664,7 +643,6 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		applyStateStartPosition(state);
 		holdAnchorChunks();
 		syncConsoleDisplayState();
-		logStateTransition("状态迁移", previousState, state);
 	}
 
 	private void applyStateStartPosition(int state) {
@@ -688,7 +666,6 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		pendingDestinationDimension = null;
 		pendingDestinationAnchor = null;
 		syncConsoleDisplayState();
-		logStateTransition("运输结束", previousState, STATE_IDLE);
 	}
 
 	private void resetToAnchor() {
@@ -788,9 +765,6 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 			SpaceElevatorChunkLoader.track(this);
 		}
 		syncConsoleDisplayState();
-		if (!level().isClientSide()) {
-			SpaceElevatorChunkLoader.log("[SpaceElevator] 进入世界: 维度={} 停泊点={} 状态={} 票据={} {}", level().dimension().location(), getAnchor(), describeState(getTransportState()), anchorTicketId, describeSelfChunk());
-		}
 	}
 
 	// 强加载当前停泊点区块并弱加载周边八区块
@@ -802,7 +776,6 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		anchorChunkPos = getAnchor().immutable();
 		anchorTicketId = SpaceElevatorChunkLoader.hold(serverLevel, anchorChunkPos);
 		anchorChunksHeld = true;
-		SpaceElevatorChunkLoader.log("[SpaceElevator] 申请票据: 停泊点={} 票据={} {}", getAnchor(), anchorTicketId, SpaceElevatorChunkLoader.describeAnchorState(serverLevel, anchorChunkPos));
 	}
 
 	// 强制重建停泊点票据, 供外部在实体 tick 停摆时兜底
@@ -821,7 +794,6 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	private void releaseAnchorChunks() {
 		if (anchorChunksHeld && anchorTicketId != null && anchorChunkLevel != null && anchorChunkPos != null) {
 			SpaceElevatorChunkLoader.release(anchorChunkLevel, anchorChunkPos, anchorTicketId);
-			SpaceElevatorChunkLoader.log("[SpaceElevator] 释放票据: 维度={} 停泊点={} 票据={}", anchorChunkLevel.dimension().location(), anchorChunkPos, anchorTicketId);
 		}
 		anchorChunksHeld = false;
 		anchorTicketId = null;
@@ -840,7 +812,6 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		if (result == null) {
 			result = CmiEntity.SPACE_ELEVATOR.get().create(level);
 			if (result == null) {
-				SpaceElevatorChunkLoader.log("[SpaceElevator] 跨维度对端创建失败: 维度={} 锚点={}", level.dimension().location(), anchorPos);
 				return null;
 			}
 			result.setAnchor(anchorPos);
@@ -856,7 +827,6 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		}
 		SpaceElevatorLinkHandler.markElevatorPresent(level, anchorPos, true);
 		SpaceElevatorChunkLoader.forceLoadForArrival(level, anchorPos);
-		SpaceElevatorChunkLoader.log("[SpaceElevator] 跨维度对端就绪: 维度={} 锚点={} 新建={} 已加入世界={} 状态={} {}", level.dimension().location(), anchorPos, created, result.isAddedToWorld(), describeState(arrivalState), SpaceElevatorChunkLoader.describeAnchorState(level, anchorPos));
 		return result;
 	}
 

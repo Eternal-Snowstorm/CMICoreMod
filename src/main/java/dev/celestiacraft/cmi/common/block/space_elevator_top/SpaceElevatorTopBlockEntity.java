@@ -210,7 +210,6 @@ public class SpaceElevatorTopBlockEntity extends BlockEntity implements GeoBlock
 		SpaceElevatorEntity elevator = findElevator();
 		String elevatorState = elevator == null ? "无" : elevator.describeCurrentState();
 		boolean transporting = elevator != null && elevator.isCurrentlyTransporting();
-		SpaceElevatorChunkLoader.log("[SpaceElevator] 终端观测: 位置={} 本地电梯={} 运输中={} {}", worldPosition, elevatorState, transporting, SpaceElevatorChunkLoader.describeAnchorState(serverLevel, worldPosition));
 	}
 
 	// 终端本体或四角端口出现红石上升沿时发射或召唤电梯
