@@ -18,7 +18,7 @@ public class CokeOvenLogicMixin {
 			)
 	)
 	private CokeOvenRecipe cmi$guardRecipeCompletion(CokeOvenLogic instance, IMultiblockContext<CokeOvenLogic.State> context) {
-		if (((CokeOvenStateAccessor) context.getState()).cmi$getProcessMax() <= 0) {
+		if (((ICokeOvenStateAccessor) context.getState()).cmi$getProcessMax() <= 0) {
 			return null;
 		}
 		return instance.getRecipe(context);

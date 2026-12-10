@@ -1,6 +1,6 @@
 package dev.celestiacraft.cmi.common.entity.space_elevator;
 
-public interface ElevatorEnergyAnchor {
+public interface IElevatorEnergyAnchor {
 	int getEnergyStored();
 
 	int getLaunchEnergyCost();

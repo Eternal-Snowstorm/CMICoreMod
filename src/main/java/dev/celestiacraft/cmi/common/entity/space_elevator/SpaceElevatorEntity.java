@@ -201,7 +201,7 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		ServerLevel groundLevel = isOrbitSide() ? target.level() : serverLevel;
 		BlockPos groundAnchor = isOrbitSide() ? target.targetAnchor() : getAnchor();
 		loadAnchorChunk(groundLevel, groundAnchor);
-		ElevatorEnergyAnchor energySource = SpaceElevatorAnchors.findEnergySource(groundLevel, groundAnchor);
+		IElevatorEnergyAnchor energySource = SpaceElevatorAnchors.findEnergySource(groundLevel, groundAnchor);
 		if (energySource == null) {
 			notifyLaunchFailure(initiator, "text.cmi.space_elevator.no_console");
 			return false;

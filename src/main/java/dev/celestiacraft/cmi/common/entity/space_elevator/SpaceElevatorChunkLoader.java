@@ -1,12 +1,5 @@
 package dev.celestiacraft.cmi.common.entity.space_elevator;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
-import java.util.WeakHashMap;
-
 import dev.celestiacraft.cmi.Cmi;
 import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketEntity;
 import net.minecraft.core.BlockPos;
@@ -16,6 +9,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+
+import java.util.*;
 
 @Mod.EventBusSubscriber(modid = Cmi.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class SpaceElevatorChunkLoader {
@@ -27,8 +22,8 @@ public class SpaceElevatorChunkLoader {
 	private static final int FORCED_RELEASE_DELAY_TICKS = 200;
 	// 1.20.1 的票据不会自动过期, 一律由句柄显式释放
 	private static final TicketType<String> ANCHOR_TICKET = TicketType.create("cmi_space_elevator_anchor", String::compareTo);
-	private static final Set<SpaceElevatorEntity> TRACKED = Collections.newSetFromMap(new WeakHashMap<SpaceElevatorEntity, Boolean>());
-	private static final Set<CargoRocketEntity> TRACKED_ROCKETS = Collections.newSetFromMap(new WeakHashMap<CargoRocketEntity, Boolean>());
+	private static final Set<SpaceElevatorEntity> TRACKED = Collections.newSetFromMap(new WeakHashMap<>());
+	private static final Set<CargoRocketEntity> TRACKED_ROCKETS = Collections.newSetFromMap(new WeakHashMap<>());
 	private static final List<ForcedChunk> FORCED_CHUNKS = new ArrayList<>();
 
 	// 统一日志出口, 避免调用方重复依赖日志器

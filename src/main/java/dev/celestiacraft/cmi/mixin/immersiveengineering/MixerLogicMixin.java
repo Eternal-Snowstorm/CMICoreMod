@@ -22,21 +22,21 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * 修复 IE 搅拌机的神必流体输出 bug. 
+ * 修复 IE 搅拌机的神必流体输出 bug.
  * <p>
- * Bugs：MultiFluidTank 使用 List<{@link FluidStack}> 存储多种流体, 
- * 新流体总是 append 到末尾. 当输入流体被完全消耗后重新泵入时, 
- * 它会被插入到产物流体之后, 破坏了输出逻辑依赖的列表顺序. 你会感觉刚抽进去的流体又被抽出来了. 
+ * Bugs：MultiFluidTank 使用 List<{@link FluidStack}> 存储多种流体,
+ * 新流体总是 append 到末尾. 当输入流体被完全消耗后重新泵入时,
+ * 它会被插入到产物流体之后, 破坏了输出逻辑依赖的列表顺序. 你会感觉刚抽进去的流体又被抽出来了.
  * <p>
  * 具体表现：
- * outputAll=false（仅输出底部流体）：getFluid() 取最后一个元素, 
+ * outputAll=false（仅输出底部流体）：getFluid() 取最后一个元素,
  * 拿到的是重新泵入的输入流体而非产物
- * outputAll=true（输出所有流体）：从 index 0 开始迭代, 
+ * outputAll=true（输出所有流体）：从 index 0 开始迭代,
  * 先输出的流体填满目标容器后, 后续流体无法再输出
  * <p>
- * 对于IE的神必bug, 只能替换 outputFluids 逻辑, 使其感知活跃配方. 
- * 只输出不匹配任何活跃配方输入的流体（即产物流体）. 
- * 当没有活跃配方时, 回退到原始行为输出所有流体. 
+ * 对于IE的神必bug, 只能替换 outputFluids 逻辑, 使其感知活跃配方.
+ * 只输出不匹配任何活跃配方输入的流体（即产物流体）.
+ * 当没有活跃配方时, 回退到原始行为输出所有流体.
  */
 @Mixin(value = MixerLogic.class, remap = false)
 public class MixerLogicMixin {
@@ -50,7 +50,7 @@ public class MixerLogicMixin {
 	}
 
 	/**
-	 * 拦截 tickServer 中对 outputFluids 的调用, 替换为配方的输出逻辑. 
+	 * 拦截 tickServer 中对 outputFluids 的调用, 替换为配方的输出逻辑.
 	 */
 	@Redirect(
 			method = "tickServer",
@@ -63,7 +63,7 @@ public class MixerLogicMixin {
 		int fluidTypes = state.tank.getFluidTypes();
 		if (fluidTypes <= 0)
 			return false;
-		IFluidHandler output = ((MixerStateAccessor) state).cmi$getOutputRef().getNullable();
+		IFluidHandler output = ((IMixerStateAccessor) state).cmi$getOutputRef().getNullable();
 		if (output == null)
 			return false;
 		Level level = cmi$currentContext.getLevel().getRawLevel();
@@ -77,7 +77,7 @@ public class MixerLogicMixin {
 
 	/**
 	 * 仅输出产物模式（outputAll=false）
-	 * 找到第一个不匹配任何活跃配方输入的流体并输出. 
+	 * 找到第一个不匹配任何活跃配方输入的流体并输出.
 	 */
 	@Unique
 	private static boolean cmi$outputSingleFluid(
@@ -114,8 +114,8 @@ public class MixerLogicMixin {
 
 	/**
 	 * 输出所有模式（outputAll=true）
-	 * 优先输出产物流体. 当没有活跃配方时也输出原料流体. 
-	 * jb的给我力竭了, 再看IE这个💩我是傻逼. 
+	 * 优先输出产物流体. 当没有活跃配方时也输出原料流体.
+	 * jb的给我力竭了, 再看IE这个💩我是傻逼.
 	 */
 	@Unique
 	private static boolean cmi$outputAllFluids(
@@ -138,7 +138,7 @@ public class MixerLogicMixin {
 			if (totalOut >= FluidType.BUCKET_VOLUME)
 				break;
 		}
-		// 优先级2 -> 如果还有空间且没有活跃配方, 也输出原料流体. 
+		// 优先级2 -> 如果还有空间且没有活跃配方, 也输出原料流体.
 		if (totalOut < FluidType.BUCKET_VOLUME && !foundRecipe) {
 			it = state.tank.fluids.iterator();
 			while (it.hasNext()) {

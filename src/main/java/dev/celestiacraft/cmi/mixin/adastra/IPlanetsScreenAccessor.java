@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 import java.util.List;
 
 @Mixin(value = PlanetsScreen.class, remap = false)
-public interface PlanetsScreenAccessor {
+public interface IPlanetsScreenAccessor {
 	@Accessor("spaceStationButtons")
 	List<Button> cmi$getSpaceStationButtons();
 

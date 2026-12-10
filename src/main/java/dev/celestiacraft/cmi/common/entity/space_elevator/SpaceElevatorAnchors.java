@@ -19,20 +19,20 @@ public class SpaceElevatorAnchors {
 	}
 
 	@Nullable
-	public static ElevatorEnergyAnchor findEnergySource(ServerLevel level, BlockPos anchorPos) {
+	public static IElevatorEnergyAnchor findEnergySource(ServerLevel level, BlockPos anchorPos) {
 		BlockEntity be = level.getBlockEntity(anchorPos);
-		return be instanceof ElevatorEnergyAnchor anchor ? anchor : null;
+		return be instanceof IElevatorEnergyAnchor anchor ? anchor : null;
 	}
 
-	public static int getEnergyStored(ElevatorEnergyAnchor source) {
+	public static int getEnergyStored(IElevatorEnergyAnchor source) {
 		return source.getEnergyStored();
 	}
 
-	public static boolean consumeLaunchEnergy(ElevatorEnergyAnchor source) {
+	public static boolean consumeLaunchEnergy(IElevatorEnergyAnchor source) {
 		return source.consumeLaunchEnergy();
 	}
 
-	public static int getLaunchEnergyCost(ElevatorEnergyAnchor source) {
+	public static int getLaunchEnergyCost(IElevatorEnergyAnchor source) {
 		return source.getLaunchEnergyCost();
 	}
 

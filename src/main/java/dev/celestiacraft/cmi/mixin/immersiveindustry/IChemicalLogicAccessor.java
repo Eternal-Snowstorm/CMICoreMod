@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(value = ChemicalLogic.class, remap = false)
-public interface ChemicalLogicAccessor {
+public interface IChemicalLogicAccessor {
 	@Accessor("out")
 	static CapabilityFacing[] cmi$getOut() {
 		throw new AssertionError();

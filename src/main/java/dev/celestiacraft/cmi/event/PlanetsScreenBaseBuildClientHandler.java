@@ -6,7 +6,7 @@ import com.mojang.datafixers.util.Pair;
 
 import dev.celestiacraft.cmi.Cmi;
 import dev.celestiacraft.cmi.common.recipe.space_elevator_base.SpaceElevatorBaseRecipe;
-import dev.celestiacraft.cmi.mixin.adastra.PlanetsScreenAccessor;
+import dev.celestiacraft.cmi.mixin.adastra.IPlanetsScreenAccessor;
 import dev.celestiacraft.cmi.network.c2s.BuildEarthSpaceElevatorBasePacket;
 import dev.celestiacraft.cmi.network.c2s.RequestSpaceElevatorBaseStatePacket;
 import dev.celestiacraft.cmi.network.CmiNetwork;
@@ -56,7 +56,7 @@ public class PlanetsScreenBaseBuildClientHandler {
 			return;
 		}
 
-		PlanetsScreenAccessor accessor = (PlanetsScreenAccessor) screen;
+		IPlanetsScreenAccessor accessor = (IPlanetsScreenAccessor) screen;
 		PopupState state = POPUPS.computeIfAbsent(screen, key -> new PopupState());
 		if (state.visible) {
 			handlePopupClick(event, accessor, screen.getMenu(), state);
@@ -102,10 +102,10 @@ public class PlanetsScreenBaseBuildClientHandler {
 		if (state == null || !state.visible) {
 			return;
 		}
-		renderPopup(event.getGuiGraphics(), state, (PlanetsScreenAccessor) screen, screen.getMenu(), event.getMouseX(), event.getMouseY());
+		renderPopup(event.getGuiGraphics(), state, (IPlanetsScreenAccessor) screen, screen.getMenu(), event.getMouseX(), event.getMouseY());
 	}
 
-	private static void handlePopupClick(ScreenEvent.MouseButtonPressed.Pre event, PlanetsScreenAccessor accessor, PlanetsMenu menu, PopupState state) {
+	private static void handlePopupClick(ScreenEvent.MouseButtonPressed.Pre event, IPlanetsScreenAccessor accessor, PlanetsMenu menu, PopupState state) {
 		if (event.getButton() != 0) {
 			event.setCanceled(true);
 			return;
@@ -132,7 +132,7 @@ public class PlanetsScreenBaseBuildClientHandler {
 		event.setCanceled(true);
 	}
 
-	private static void renderPopup(GuiGraphics graphics, PopupState state, PlanetsScreenAccessor accessor, PlanetsMenu menu, int mouseX, int mouseY) {
+	private static void renderPopup(GuiGraphics graphics, PopupState state, IPlanetsScreenAccessor accessor, PlanetsMenu menu, int mouseX, int mouseY) {
 		PopupRenderState renderState = getRenderState(state, accessor, menu);
 		if (renderState.orbitDimension() == null) {
 			return;
@@ -166,7 +166,7 @@ public class PlanetsScreenBaseBuildClientHandler {
 		}
 	}
 
-	private static PopupRenderState getRenderState(PopupState state, PlanetsScreenAccessor accessor, PlanetsMenu menu) {
+	private static PopupRenderState getRenderState(PopupState state, IPlanetsScreenAccessor accessor, PlanetsMenu menu) {
 		requestBuiltStateIfNeeded(state);
 		Planet selectedPlanet = accessor.cmi$getSelectedPlanet();
 		if (selectedPlanet == null) {

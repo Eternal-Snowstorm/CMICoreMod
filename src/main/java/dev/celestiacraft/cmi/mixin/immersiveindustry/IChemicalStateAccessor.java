@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(value = ChemicalState.class, remap = false)
-public interface ChemicalStateAccessor {
+public interface IChemicalStateAccessor {
 	@Accessor("outTank")
 	FluidTank[] cmi$getOutTank();
 
