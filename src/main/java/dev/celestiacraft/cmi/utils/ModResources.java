@@ -27,14 +27,7 @@ public enum ModResources {
 
 	TREATED_WOOD_SLAB(loadIE("slab_treated_wood_horizontal")),
 
-	NAHUATL_SLAB(loadTCon("nahuatl_slab")),
-	NAHUATL_FENCE(loadTCon("nahuatl_fence")),
-	BLAZEWOOD_SLAB(loadTCon("blazewood_slab")),
-	BLAZEWOOD_FENCE(loadTCon("blazewood_fence")),
-
 	COAL_COKE(loadThermal("coal_coke")),
-
-	NETWORK_TOOL(loadAe2("network_tool")),
 
 	STEAM(loadMek("steam")),
 

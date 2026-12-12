@@ -97,14 +97,14 @@ public class CmiMultiblock {
 					builder.block(WallBlocks.LAVA_WELL.get());
 				})
 				.define('C', (builder) -> {
-					builder.block(ModResources.NAHUATL_FENCE.getBlock());
+					builder.block(TinkerMaterials.nahuatl.getFence());
 				})
 				.define('D', (builder) -> {
 					builder.block(OtherBlocks.NAHUATL_SCAFFOLD.get());
 				})
 				.define(' ', DefineBlockBuilder::any)
 				.define('E', (builder) -> {
-					builder.map(ModResources.NAHUATL_SLAB.getBlock(), PropertyImmutableMap.create()
+					builder.map(TinkerMaterials.nahuatl.getSlab(), PropertyImmutableMap.create()
 							.add(SlabBlock.TYPE, SlabType.TOP)
 							.build());
 				}));
@@ -138,14 +138,14 @@ public class CmiMultiblock {
 					builder.block(WallBlocks.BLAZING_BLOOD_WELL.get());
 				})
 				.define('C', (builder) -> {
-					builder.block(ModResources.BLAZEWOOD_FENCE.getBlock());
+					builder.block(TinkerMaterials.blazewood.getFence());
 				})
 				.define('D', (builder) -> {
 					builder.block(OtherBlocks.BLAZEWOOD_SCAFFOLD.get());
 				})
 				.define(' ', DefineBlockBuilder::any)
 				.define('E', (builder) -> {
-					builder.map(ModResources.BLAZEWOOD_SLAB.getBlock(), PropertyImmutableMap.create()
+					builder.map(TinkerMaterials.blazewood.getSlab(), PropertyImmutableMap.create()
 							.add(SlabBlock.TYPE, SlabType.TOP)
 							.build());
 				}));
