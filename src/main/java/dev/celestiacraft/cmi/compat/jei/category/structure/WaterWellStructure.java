@@ -2,130 +2,34 @@ package dev.celestiacraft.cmi.compat.jei.category.structure;
 
 import blusunrize.immersiveengineering.common.blocks.wooden.TreatedWoodStyles;
 import blusunrize.immersiveengineering.common.register.IEBlocks;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
-import com.simibubi.create.compat.jei.category.animations.AnimatedKinetics;
 import dev.celestiacraft.cmi.common.register.block.WallBlocks;
+import dev.celestiacraft.cmi.compat.jei.api.structure.WellStructure;
 import dev.celestiacraft.cmi.utils.ModResources;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.state.properties.SlabType;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.world.level.block.state.BlockState;
 
-public class WaterWellStructure extends AnimatedKinetics {
+public class WaterWellStructure extends WellStructure {
 	@Override
-	public void draw(@NotNull GuiGraphics graphics, int offsetX, int offsetY) {
-		PoseStack matrixStack = graphics.pose();
-		matrixStack.pushPose();
-		matrixStack.translate(offsetX, offsetY, 100.0F);
-		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5F));
-		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5F));
+	protected BlockState getWell() {
+		return WallBlocks.WATER_WELL.get().defaultBlockState();
+	}
 
-		int scale = 15;
-		defaultBlockElement(WallBlocks.WATER_WELL.get().defaultBlockState())
-				.atLocal(0.0F, 4.0F, 0.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_WOOD.get(TreatedWoodStyles.HORIZONTAL).defaultBlockState())
-				.atLocal(1.0F, 4.0F, -1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_WOOD.get(TreatedWoodStyles.HORIZONTAL).defaultBlockState())
-				.atLocal(1.0F, 4.0F, 0.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_WOOD.get(TreatedWoodStyles.HORIZONTAL).defaultBlockState())
-				.atLocal(1.0F, 4.0F, 1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_WOOD.get(TreatedWoodStyles.HORIZONTAL).defaultBlockState())
-				.atLocal(0.0F, 4.0F, -1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_WOOD.get(TreatedWoodStyles.HORIZONTAL).defaultBlockState())
-				.atLocal(0.0F, 4.0F, 1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_WOOD.get(TreatedWoodStyles.HORIZONTAL).defaultBlockState())
-				.atLocal(-1.0F, 4.0F, -1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_WOOD.get(TreatedWoodStyles.HORIZONTAL).defaultBlockState())
-				.atLocal(-1.0F, 4.0F, 0.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_WOOD.get(TreatedWoodStyles.HORIZONTAL).defaultBlockState())
-				.atLocal(-1.0F, 4.0F, 1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_FENCE.get().defaultBlockState())
-				.atLocal(1.0F, 3.0F, 1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_FENCE.get().defaultBlockState())
-				.atLocal(1.0F, 3.0F, -1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_FENCE.get().defaultBlockState())
-				.atLocal(-1.0F, 3.0F, 1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_FENCE.get().defaultBlockState())
-				.atLocal(-1.0F, 3.0F, -1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_FENCE.get().defaultBlockState())
-				.atLocal(1.0F, 2.0F, 1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_FENCE.get().defaultBlockState())
-				.atLocal(1.0F, 2.0F, -1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_FENCE.get().defaultBlockState())
-				.atLocal(-1.0F, 2.0F, 1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_FENCE.get().defaultBlockState())
-				.atLocal(-1.0F, 2.0F, -1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_SCAFFOLDING.get().defaultBlockState())
-				.atLocal(-1.0F, 1.0F, -1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_SCAFFOLDING.get().defaultBlockState())
-				.atLocal(-1.0F, 1.0F, 1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_SCAFFOLDING.get().defaultBlockState())
-				.atLocal(1.0F, 1.0F, -1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(IEBlocks.WoodenDecoration.TREATED_SCAFFOLDING.get().defaultBlockState())
-				.atLocal(1.0F, 1.0F, 1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(ModResources.TREATED_WOOD_SLAB.defaultBlockState()
-				.setValue(SlabBlock.TYPE, SlabType.TOP))
-				.atLocal(0.0F, 1.0F, -1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(ModResources.TREATED_WOOD_SLAB.defaultBlockState()
-				.setValue(SlabBlock.TYPE, SlabType.TOP))
-				.atLocal(0.0F, 1.0F, 1.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(ModResources.TREATED_WOOD_SLAB.defaultBlockState()
-				.setValue(SlabBlock.TYPE, SlabType.TOP))
-				.atLocal(-1.0F, 1.0F, 0.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(ModResources.TREATED_WOOD_SLAB.defaultBlockState()
-				.setValue(SlabBlock.TYPE, SlabType.TOP))
-				.atLocal(1.0F, 1.0F, 0.0F)
-				.scale(scale)
-				.render(graphics);
-		matrixStack.popPose();
+	@Override
+	protected BlockState getMaterial() {
+		return IEBlocks.WoodenDecoration.TREATED_WOOD.get(TreatedWoodStyles.HORIZONTAL).defaultBlockState();
+	}
+
+	@Override
+	protected BlockState getFence() {
+		return IEBlocks.WoodenDecoration.TREATED_FENCE.get().defaultBlockState();
+	}
+
+	@Override
+	protected BlockState getScaffold() {
+		return IEBlocks.WoodenDecoration.TREATED_SCAFFOLDING.get().defaultBlockState();
+	}
+
+	@Override
+	protected BlockState getSlab() {
+		return ModResources.TREATED_WOOD_SLAB.defaultBlockState();
 	}
 }

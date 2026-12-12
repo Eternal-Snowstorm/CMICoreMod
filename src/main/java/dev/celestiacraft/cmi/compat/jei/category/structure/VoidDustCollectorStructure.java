@@ -1,36 +1,28 @@
 package dev.celestiacraft.cmi.compat.jei.category.structure;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
-import com.simibubi.create.compat.jei.category.animations.AnimatedKinetics;
 import dev.celestiacraft.cmi.common.register.block.MachineBlocks;
+import dev.celestiacraft.cmi.compat.jei.api.structure.StructureAnimation;
 import dev.celestiacraft.cmi.utils.ModResources;
 import dev.celestiacraft.libs.api.register.block.BasicBlock;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Direction;
 import org.jetbrains.annotations.NotNull;
 
-public class VoidDustCollectorStructure extends AnimatedKinetics {
-	/**
-	 */	@Override
+public class VoidDustCollectorStructure extends StructureAnimation {
+	@Override
 	public void draw(@NotNull GuiGraphics graphics, int offsetX, int offsetY) {
-		PoseStack matrixStack = graphics.pose();
-		matrixStack.pushPose();
-		matrixStack.translate(offsetX, offsetY, 100.0F);
-		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5F));
-		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5F));
+		prepare(graphics, offsetX, offsetY);
 
 		int scale = 23;
-		defaultBlockElement(MachineBlocks.VOID_DUST_COLLECTOR.getDefaultState()
-				.setValue(BasicBlock.LIT, true)
-				.setValue(BasicBlock.HORIZONTAL_FACING, Direction.SOUTH))
-				.atLocal(0.0F, 1.0F, 0.0F)
-				.scale(scale)
-				.render(graphics);
-		defaultBlockElement(ModResources.VOID_SPRING.defaultBlockState())
-				.atLocal(0.0F, 2.0F, 0.0F)
-				.scale(scale)
-				.render(graphics);
-		matrixStack.popPose();
+
+		renderBlock(graphics, MachineBlocks.VOID_DUST_COLLECTOR.getDefaultState()
+						.setValue(BasicBlock.LIT, true)
+						.setValue(BasicBlock.HORIZONTAL_FACING, Direction.SOUTH),
+				0.0F, 1.0F, 0.0F, scale);
+
+		renderBlock(graphics, ModResources.VOID_SPRING.defaultBlockState(),
+				0.0F, 2.0F, 0.0F, scale);
+
+		finish(graphics);
 	}
 }
