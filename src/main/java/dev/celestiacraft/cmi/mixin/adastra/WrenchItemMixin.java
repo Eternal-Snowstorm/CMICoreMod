@@ -1,6 +1,6 @@
 package dev.celestiacraft.cmi.mixin.adastra;
 
-import dev.celestiacraft.cmi.tags.CmiItemTags;
+import com.simibubi.create.AllTags;
 import earth.terrarium.adastra.common.items.WrenchItem;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -26,7 +26,7 @@ public class WrenchItemMixin {
 
 		ItemStack stack = player.getMainHandItem();
 
-		if (!stack.is(CmiItemTags.WRENCHES)) {
+		if (!stack.is(AllTags.AllItemTags.WRENCH.tag)) {
 			returnable.setReturnValue(InteractionResult.PASS);
 		}
 	}

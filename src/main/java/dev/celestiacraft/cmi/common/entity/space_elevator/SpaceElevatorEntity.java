@@ -1,12 +1,8 @@
 package dev.celestiacraft.cmi.common.entity.space_elevator;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import com.lowdragmc.lowdraglib.gui.modular.IUIHolder;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.simibubi.create.AllTags;
 import dev.celestiacraft.cmi.client.entity.SpaceElevatorClientEvents;
 import dev.celestiacraft.cmi.client.gui.SpaceElevatorCargoUI;
 import dev.celestiacraft.cmi.client.gui.SpaceElevatorUIFactory;
@@ -34,40 +30,47 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.templates.FluidTank;
 import net.minecraftforge.fluids.FluidActionResult;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidUtil;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.templates.FluidTank;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.wrapper.InvWrapper;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animatable.instance.SingletonAnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.*;
 import software.bernie.geckolib.core.object.PlayState;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder {
 	private static final EntityDataAccessor<BlockPos> ANCHOR_POS = SynchedEntityData.defineId(SpaceElevatorEntity.class, EntityDataSerializers.BLOCK_POS);
@@ -104,6 +107,8 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	private static final double SEAT_HALF_WIDTH = 0.25D;
 	private static final double SEAT_HALF_LENGTH = 0.45D;
 	private static final double SEAT_Y_OFFSET = -0.5D;
+	private static final int WRENCH_STRIKE_REQUIRED = 5;
+	private static final int WRENCH_STRIKE_WINDOW_TICKS = 60;
 
 	private final AnimatableInstanceCache cache = new SingletonAnimatableInstanceCache(this);
 	private boolean startedTravelSound;
@@ -119,6 +124,8 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	@Nullable
 	private BlockPos pendingDestinationAnchor;
 	private boolean transferringToCounterpart;
+	private int wrenchStrikeCount;
+	private long lastWrenchStrikeTick;
 	@Nullable
 	private ServerLevel anchorChunkLevel;
 	@Nullable
@@ -819,7 +826,6 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 			result.holdAnchorChunks();
 			SpaceElevatorChunkLoader.loadCenter(level, anchorPos);
 			level.addFreshEntity(result);
-			created = true;
 		} else {
 			result.beginState(arrivalState);
 			result.holdAnchorChunks();
@@ -830,12 +836,9 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		return result;
 	}
 
-	// 拦截击杀移除, 归位与跨维度转移仍走原逻辑
+	// 拆除时统一走完整清理, 归位与跨维度转移保持原语义
 	@Override
 	public void remove(@NotNull RemovalReason reason) {
-		if (reason == RemovalReason.KILLED) {
-			return;
-		}
 		SpaceElevatorChunkLoader.untrack(this);
 		releaseAnchorChunks();
 		if (level().isClientSide() || !hasAnchor() || !reason.shouldDestroy() || transferringToCounterpart) {
@@ -845,9 +848,20 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 
 		ServerLevel serverLevel = (ServerLevel) level();
 		BlockPos anchorPos = getAnchor();
+		ejectPassengers();
 		super.remove(reason);
 		if (findElevator(serverLevel, anchorPos) == null) {
 			SpaceElevatorLinkHandler.markElevatorPresent(serverLevel, anchorPos, false);
+		}
+	}
+
+	// 让所有乘员在移除前离舱, 避免乘客实体卡在已消失的电梯上
+	public void ejectPassengers() {
+		if (getPassengers().isEmpty()) {
+			return;
+		}
+		for (Entity passenger : List.copyOf(getPassengers())) {
+			passenger.stopRiding();
 		}
 	}
 
@@ -1174,10 +1188,72 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		return super.isPushable();
 	}
 
-	// 外部与内部攻击一律无效
+	// 只认扳手击打累积, 其余伤害一律无效
 	@Override
 	public boolean hurt(@NotNull DamageSource source, float amount) {
+		if (source.getEntity() instanceof ServerPlayer player && player.getMainHandItem().is(AllTags.AllItemTags.WRENCH.tag)) {
+			handleWrenchStrike();
+		}
 		return false;
+	}
+
+	// 按时间窗累计击打次数, 满额即摧毁电梯
+	private void handleWrenchStrike() {
+		if (level().isClientSide()) {
+			return;
+		}
+
+		long now = level().getGameTime();
+		if (now - lastWrenchStrikeTick > WRENCH_STRIKE_WINDOW_TICKS) {
+			wrenchStrikeCount = 0;
+		}
+		lastWrenchStrikeTick = now;
+		wrenchStrikeCount++;
+		if (wrenchStrikeCount < WRENCH_STRIKE_REQUIRED) {
+			playWrenchStrikeFeedback();
+			return;
+		}
+
+		wrenchStrikeCount = 0;
+		destroyElevator();
+	}
+
+	// 播放击打音效与火花, 音高随击打次数递增
+	private void playWrenchStrikeFeedback() {
+		float pitch = 0.9F + wrenchStrikeCount * 0.12F;
+		level().playSound(null, blockPosition(), SoundEvents.STONE_HIT, SoundSource.NEUTRAL, 0.7F, pitch);
+		if (level() instanceof ServerLevel server) {
+			server.sendParticles(
+					ParticleTypes.CRIT,
+					getX(),
+					getY() + 1.0D,
+					getZ(),
+					6,
+					0.45D,
+					0.45D,
+					0.45D,
+					0.05D
+			);
+		}
+	}
+
+	// 按废弃原因移除, 清理流程交给 remove
+	private void destroyElevator() {
+		level().playSound(null, blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.NEUTRAL, 1.0F, 0.7F);
+		if (level() instanceof ServerLevel server) {
+			server.sendParticles(
+					ParticleTypes.END_ROD,
+					getX(),
+					getY() + 1.0D,
+					getZ(),
+					40,
+					0.8D,
+					1.2D,
+					0.8D,
+					0.04D
+			);
+		}
+		remove(RemovalReason.DISCARDED);
 	}
 
 	// 声明对任何伤害来源免疫
@@ -1209,8 +1285,8 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		double localX = index % 2 == 0 ? -SEAT_HALF_WIDTH : SEAT_HALF_WIDTH;
 		double localZ = index < 2 ? -SEAT_HALF_LENGTH : SEAT_HALF_LENGTH;
 		double yaw = Math.toRadians(getYRot());
-		double worldX = getX() + localX * Math.cos(yaw) - localZ * Math.sin(yaw);
-		double worldZ = getZ() + localX * Math.sin(yaw) + localZ * Math.cos(yaw);
+		double worldX = getX() + localX * StrictMath.cos(yaw) - localZ * StrictMath.sin(yaw);
+		double worldZ = getZ() + localX * StrictMath.sin(yaw) + localZ * StrictMath.cos(yaw);
 		function.accept(passenger, worldX, getY() + SEAT_Y_OFFSET, worldZ);
 	}
 }

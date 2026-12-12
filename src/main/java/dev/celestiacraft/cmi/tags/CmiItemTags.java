@@ -10,7 +10,6 @@ public class CmiItemTags {
 			MECHANISMS,
 			INCOMPLETE_MECHANISMS,
 			MECHANISM_FLASH_DRIVES,
-			WRENCHES,
 			COGWHEEL,
 			LARGE_COGWHEEL,
 			WORKBENCHES,
@@ -23,7 +22,6 @@ public class CmiItemTags {
 		MECHANISMS = TagsBuilder.item("mechanisms").create();
 		INCOMPLETE_MECHANISMS = TagsBuilder.item("incomplete_mechanisms").create();
 		MECHANISM_FLASH_DRIVES = TagsBuilder.item("mechanism_flash_drives").cmi();
-		WRENCHES = TagsBuilder.item("wrenches").forge();
 		COGWHEEL = TagsBuilder.item("cogwheel").create();
 		LARGE_COGWHEEL = TagsBuilder.item("large_cogwheel").create();
 		WORKBENCHES = TagsBuilder.item("workbenches").forge();
