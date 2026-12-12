@@ -103,6 +103,7 @@ public class IoDebugBlocks {
 		"ponder_ae2_diamond_pickaxe_slot_dark",
 		"ponder_ae2_diamond_pickaxe_slot_light",
 		"ponder_ae2_chicken_slot_dark",
+		"ponder_ae2_chicken_slot_light",
 		"ponder_ae2_cooked_chicken_slot_dark",
 		"ponder_ae2_cooked_chicken_slot_light",
 		"ponder_ae2_coal_slot_light",
@@ -181,6 +182,7 @@ public class IoDebugBlocks {
 	public static final BlockEntry<Block> PONDER_AE2_DIAMOND_PICKAXE_SLOT_DARK;
 	public static final BlockEntry<Block> PONDER_AE2_DIAMOND_PICKAXE_SLOT_LIGHT;
 	public static final BlockEntry<Block> PONDER_AE2_CHICKEN_SLOT_DARK;
+	public static final BlockEntry<Block> PONDER_AE2_CHICKEN_SLOT_LIGHT;
 	public static final BlockEntry<Block> PONDER_AE2_COOKED_CHICKEN_SLOT_DARK;
 	public static final BlockEntry<Block> PONDER_AE2_COOKED_CHICKEN_SLOT_LIGHT;
 	public static final BlockEntry<Block> PONDER_AE2_COAL_SLOT_LIGHT;
@@ -262,6 +264,7 @@ public class IoDebugBlocks {
 		PONDER_AE2_DIAMOND_PICKAXE_SLOT_DARK = register("ponder_ae2_diamond_pickaxe_slot_dark");
 		PONDER_AE2_DIAMOND_PICKAXE_SLOT_LIGHT = register("ponder_ae2_diamond_pickaxe_slot_light");
 		PONDER_AE2_CHICKEN_SLOT_DARK = register("ponder_ae2_chicken_slot_dark");
+		PONDER_AE2_CHICKEN_SLOT_LIGHT = register("ponder_ae2_chicken_slot_light");
 		PONDER_AE2_COOKED_CHICKEN_SLOT_DARK = register("ponder_ae2_cooked_chicken_slot_dark");
 		PONDER_AE2_COOKED_CHICKEN_SLOT_LIGHT = register("ponder_ae2_cooked_chicken_slot_light");
 		PONDER_AE2_COAL_SLOT_LIGHT = register("ponder_ae2_coal_slot_light");
@@ -275,9 +278,8 @@ public class IoDebugBlocks {
 				.properties((properties) -> properties.sound(SoundType.METAL))
 				.tag(BlockTags.MINEABLE_WITH_PICKAXE)
 				/*
-				 * 贴图在 src/main/resources/assets/cmi/textures/block/io_debug/<name>.png, 
-				 * blockstate / 方块模型 / 物品模型全部由 datagen 生成（与原来 KubeJS 的
-				 * textureAll 行为一致：六面同贴图的 cube_all）. 
+				 * 贴图在 src/main/resources/assets/cmi/textures/block/ponder/<name>.png, 
+				 * blockstate / 方块模型 / 物品模型全部由 datagen 生成
 				 *
 				 * 不能沿用 Registrate 的默认 simpleBlock/cubeAll：默认实现会去找
 				 * cmi:block/<name> 这张不存在的贴图, 导致 runData 抛
@@ -303,7 +305,7 @@ public class IoDebugBlocks {
 
 	/** PONDER_IO_BLOCK 物品栏图标.  */
 	public static ItemStack icon() {
-		return PONDER_THERMAL_BACKGROUND.asStack();
+		return GUI_BLOCK.asStack();
 	}
 
 	public static void register() {

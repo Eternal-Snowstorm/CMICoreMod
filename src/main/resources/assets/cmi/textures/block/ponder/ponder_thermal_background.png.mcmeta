@@ -43,22 +43,25 @@
 					"block": "cmi:ponder_thermal_energy_empty"
 				},
 				{
-					"block": "cmi:ponder_thermal_empty_full"
+					"block": "cmi:ponder_thermal_energy_full"
 				},
 				{
 					"block": "cmi:ponder_thermal_energy_slot"
 				},
 				{
-					"block": "ponder_thermal_glass_slot"
+					"block": "cmi:ponder_thermal_glass_slot"
 				},
 				{
-					"block": "ponder_thermal_input_slot"
+					"block": "cmi:ponder_thermal_input_slot"
 				},
 				{
-					"block": "ponder_thermal_output_slot"
+					"block": "cmi:ponder_thermal_output_slot"
+				},
+{
+					"block": "cmi:ponder_thermal_empty_slot"
 				},
 				{
-					"block": "ponder_thermal_sand_slot"
+					"block": "cmi:ponder_thermal_sand_slot"
 				}
 			]
 		}
