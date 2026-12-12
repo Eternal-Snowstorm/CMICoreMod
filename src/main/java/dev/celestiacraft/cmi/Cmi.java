@@ -6,12 +6,13 @@ import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.KineticStats;
 import com.simibubi.create.foundation.item.TooltipModifier;
-import dev.celestiacraft.cmi.client.CmiClient;
 import dev.celestiacraft.cmi.client.block.CmiBlockPartialModel;
 import dev.celestiacraft.cmi.client.block.CmiSpriteShiftEntry;
+import dev.celestiacraft.cmi.client.CmiClient;
 import dev.celestiacraft.cmi.client.gui.CargoRocketUIFactory;
 import dev.celestiacraft.cmi.client.gui.SpaceElevatorUIFactory;
 import dev.celestiacraft.cmi.common.block.metal_cogwheel.MetalCogWheelPartial;
+import dev.celestiacraft.cmi.common.block.solar_panel.SolarPanelBlocks;
 import dev.celestiacraft.cmi.common.entity.coin_projectile.CoinProjectileTypes;
 import dev.celestiacraft.cmi.common.feature.cargogrid.CargoGridRules;
 import dev.celestiacraft.cmi.common.grill.CmiGrillSources;
@@ -29,18 +30,21 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.RegisterEvent;
 import org.apache.commons.lang3.tuple.Pair;
-import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 import terrablender.api.Regions;
 import terrablender.api.SurfaceRuleManager;
+
+
+
 
 @Mod(Cmi.MODID)
 public class Cmi {
@@ -65,6 +69,7 @@ public class Cmi {
 		REGISTRATE.registerEventListeners(bus);
 
 		CmiBlock.register();
+		SolarPanelBlocks.register(bus);
 		CmiCogwheel.register();
 		CmiBlockEntity.register();
 		CmiEntity.register();

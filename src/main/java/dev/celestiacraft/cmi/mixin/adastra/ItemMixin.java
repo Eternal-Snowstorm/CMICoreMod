@@ -1,20 +1,20 @@
 package dev.celestiacraft.cmi.mixin.adastra;
 
-import com.simibubi.create.AllTags;
+import dev.celestiacraft.cmi.tags.CmiItemTags;
 import earth.terrarium.adastra.common.blocks.base.Wrenchable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import org.spongepowered.asm.mixin.Mixin;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(Item.class)
 public class ItemMixin {
@@ -30,7 +30,7 @@ public class ItemMixin {
 		BlockState state = level.getBlockState(pos);
 		ItemStack stack = player.getMainHandItem();
 
-		if (!stack.is(AllTags.AllItemTags.WRENCH.tag)) {
+		if (!stack.is(CmiItemTags.WRENCH)) {
 			return;
 		}
 

@@ -5,6 +5,11 @@ import dev.celestiacraft.cmi.datagen.language.LanguageGenerate;
 public class BlockLanguage extends LanguageGenerate {
 	public static void addLang() {
 		addBlockLanguage(
+				"solar_panel",
+				"Solar Panel",
+				"太阳能板"
+		);
+		addBlockLanguage(
 				"accelerator",
 				"Mechanism Accelerator",
 				"构件催生器"

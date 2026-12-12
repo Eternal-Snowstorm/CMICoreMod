@@ -1,12 +1,5 @@
 package dev.celestiacraft.cmi.compat.adastra;
 
-import java.util.List;
-import java.util.UUID;
-
-import org.jetbrains.annotations.Nullable;
-
-import com.simibubi.create.AllTags;
-
 import dev.celestiacraft.cmi.common.block.general_astronautic_platform.GeneralAstronauticPlatformBlock;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.io.IoPortShape;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.io.SpaceElevatorIoPortBlock;
@@ -19,6 +12,7 @@ import dev.celestiacraft.cmi.common.recipe.space_elevator_construction.FluidIngr
 import dev.celestiacraft.cmi.common.recipe.space_elevator_construction.SpaceElevatorConstructionRecipe;
 import dev.celestiacraft.cmi.common.register.block.SpaceElevatorBlocks;
 import dev.celestiacraft.cmi.common.register.CmiEntity;
+import dev.celestiacraft.cmi.tags.CmiItemTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -38,6 +32,10 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.items.ItemStackHandler;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.UUID;
 
 public class SpaceElevatorConstructionHandler {
 	private static final double MAX_USE_DISTANCE_SQR = 64.0D;
@@ -49,7 +47,7 @@ public class SpaceElevatorConstructionHandler {
 	private static final double ROCKET_DETECTION_HEIGHT = 8.0D;
 
 	public static boolean isWrench(ItemStack stack) {
-		return stack.is(AllTags.AllItemTags.WRENCH.tag);
+		return stack.is(CmiItemTags.WRENCH);
 	}
 
 	public static boolean isAnchorBlock(Level level, BlockPos pos) {
