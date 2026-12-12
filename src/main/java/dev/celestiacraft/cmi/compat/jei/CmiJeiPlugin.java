@@ -26,13 +26,16 @@ import dev.celestiacraft.cmi.common.register.block.WallBlocks;
 import dev.celestiacraft.cmi.compat.jei.api.CmiJeiRecipeType;
 import dev.celestiacraft.cmi.compat.jei.category.*;
 import dev.celestiacraft.cmi.utils.ModResources;
+import dev.celestiacraft.libs.compat.ICheckModLoaded;
 import earth.terrarium.adastra.common.registry.ModItems;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.category.IRecipeCategory;
-import mezz.jei.api.registration.*;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
@@ -43,7 +46,6 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.fml.ModList;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -76,7 +78,7 @@ public class CmiJeiPlugin implements IModPlugin {
 		);
 
 		registration.addRecipeCategories(ALL_CATEGORIES.toArray(IRecipeCategory[]::new));
-		dieselEngineCategoryRegistered = ModList.get().isLoaded("createdieselgenerators") && DieselEngineCategory.isEnabled();
+		dieselEngineCategoryRegistered = ICheckModLoaded.hasMod("createdieselgenerators") && DieselEngineCategory.isEnabled();
 		if (dieselEngineCategoryRegistered) {
 			registration.addRecipeCategories(DieselEngineCategory.builder(helper));
 		}
