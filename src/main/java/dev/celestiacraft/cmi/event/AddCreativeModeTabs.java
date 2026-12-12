@@ -2,14 +2,15 @@ package dev.celestiacraft.cmi.event;
 
 import com.simibubi.create.AllItems;
 import dev.celestiacraft.cmi.api.register.block.MetalCogWheelRegister;
+import dev.celestiacraft.cmi.common.block.solar_panel.SolarPanelBlocks;
 import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketTier;
-import dev.celestiacraft.cmi.common.register.CmiCreativeTabs;
-import dev.celestiacraft.cmi.common.register.CmiItem;
 import dev.celestiacraft.cmi.common.register.block.IoDebugBlocks;
 import dev.celestiacraft.cmi.common.register.block.MachineBlocks;
 import dev.celestiacraft.cmi.common.register.block.OtherBlocks;
 import dev.celestiacraft.cmi.common.register.block.SpaceElevatorBlocks;
 import dev.celestiacraft.cmi.common.register.block.WallBlocks;
+import dev.celestiacraft.cmi.common.register.CmiCreativeTabs;
+import dev.celestiacraft.cmi.common.register.CmiItem;
 import dev.celestiacraft.cmi.utils.ModResources;
 import dev.celestiacraft.libs.utils.TabUtils;
 import dev.latvian.mods.kubejs.KubeJS;
@@ -61,6 +62,7 @@ public class AddCreativeModeTabs {
 		}
 
 		if (key.equals(CmiCreativeTabs.MACHINES.getKey())) {
+			event.accept(SolarPanelBlocks.SOLAR_PANEL.asItem());
 			List.of(
 					WallBlocks.WATER_WELL,
 					WallBlocks.LAVA_WELL,

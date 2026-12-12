@@ -1,10 +1,30 @@
 package dev.celestiacraft.cmi.datagen.language.type;
 
-
 import dev.celestiacraft.cmi.datagen.language.LanguageGenerate;
+
 
 public class OtherLanguage extends LanguageGenerate {
 	public static void addLang() {
+		addCustomLang(
+				"description.cmi.solar_panel",
+				"Generates energy from sunlight",
+				"从阳光中产生能量"
+		);
+		addCustomLang(
+				"jade.cmi.solar_panel.production",
+				"Output: %1$s J/t (%2$s panels)",
+				"当前产能: %1$s J/t (%2$s 块)"
+		);
+		addCustomLang(
+				"jade.cmi.solar_panel.storage",
+				"Storage: %1$s / %2$s J",
+				"储能: %1$s / %2$s J"
+		);
+		addCustomLang(
+				"jade.cmi.solar_panel.ports",
+				"Ports: %1$s",
+				"输出口: %1$s"
+		);
 		addLanguage(
 				"message",
 				"notFindItem",

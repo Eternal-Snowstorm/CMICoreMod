@@ -187,6 +187,7 @@ dependencies {
 	implementation("com.eliotlash.mclib:mclib:20")
 	// Mekanism
 	implementation fg.deobf("mekanism:Mekanism:${mekanism_version}")
+	implementation fg.deobf("mekanism:Mekanism:${mekanism_version}:generators")
 	// Curios
 	implementation fg.deobf("top.theillusivec4.curios:curios-forge:${curios_version}")
 	// TCon
