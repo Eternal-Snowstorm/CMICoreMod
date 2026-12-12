@@ -54,7 +54,7 @@ public class CoilItem extends MechanismItem {
 	}
 
 	@Override
-	public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
+	protected InteractionResultHolder<ItemStack> onMechanismUse(Level level, Player player, InteractionHand hand) {
 		ItemStack coil = player.getItemInHand(hand);
 
 		if (hand == InteractionHand.OFF_HAND && !player.getMainHandItem().isEmpty()) {
