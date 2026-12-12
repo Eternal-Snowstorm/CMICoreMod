@@ -1,12 +1,12 @@
 package dev.celestiacraft.cmi.common.item.mechanism;
 
+import cofh.lib.init.tags.ItemTagsCoFH;
 import dev.celestiacraft.cmi.api.register.item.MechanismItem;
 import dev.celestiacraft.cmi.common.entity.coin_projectile.CoinFireType;
 import dev.celestiacraft.cmi.common.entity.coin_projectile.CoinProjectileEntity;
 import dev.celestiacraft.cmi.common.entity.coin_projectile.CoinProjectileType;
 import dev.celestiacraft.cmi.common.entity.coin_projectile.CoinProjectileTypes;
 import dev.celestiacraft.cmi.common.register.CmiEntity;
-import dev.celestiacraft.cmi.tags.CmiItemTags;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
@@ -22,7 +22,7 @@ import org.jetbrains.annotations.NotNull;
  * 线圈构件 —— 硬币发射器
  *
  * <p>
- * 右键立即消耗背包中一枚带 {@code forge:coins} 标签的物品, 并把它作为弹射物实体发射出去. 
+ * 右键立即消耗背包中一枚带 {@code forge:coins} 标签的物品, 并把它作为弹射物实体发射出去.
  * 发射参数(射击类型、速度、伤害、渲染姿态等)由数据包
  * {@code data/<namespace>/cmi/coin_projectile/<name>.json} 按 coin 物品逐个定义,
  * 见 {@link CoinProjectileType}
@@ -121,7 +121,7 @@ public class CoilItem extends MechanismItem {
 	 * 该物品是否可以作为弹药
 	 */
 	private static boolean isCoin(ItemStack stack) {
-		return !stack.isEmpty() && stack.is(CmiItemTags.COINS);
+		return !stack.isEmpty() && stack.is(ItemTagsCoFH.COINS);
 	}
 
 	/**
