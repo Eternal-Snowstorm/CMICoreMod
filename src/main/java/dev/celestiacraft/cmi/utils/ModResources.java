@@ -42,12 +42,16 @@ public enum ModResources {
 		this.entry = entry;
 	}
 
-	public ResourceLocation getId() {
+	public ResourceLocation getLocation() {
 		return entry.getId();
 	}
 
+	public String getId() {
+		return getLocation().toString();
+	}
+
 	public String toString() {
-		return getId().toString();
+		return getLocation().toString();
 	}
 
 	public Item getItem() {
