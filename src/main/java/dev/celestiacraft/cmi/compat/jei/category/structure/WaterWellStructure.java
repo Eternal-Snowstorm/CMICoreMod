@@ -29,6 +29,6 @@ public class WaterWellStructure extends WellStructure {
 
 	@Override
 	protected BlockState getSlab() {
-		return IEBlocks.TO_SLAB.get(IEBlocks.StoneDecoration.CONCRETE.getId()).defaultBlockState();
+		return IEBlocks.TO_SLAB.get(IEBlocks.WoodenDecoration.TREATED_WOOD.get(TreatedWoodStyles.HORIZONTAL).getId()).defaultBlockState();
 	}
 }

@@ -62,7 +62,7 @@ public class CmiMultiblock {
 				})
 				.define(' ', DefineBlockBuilder::any)
 				.define('E', (builder) -> {
-					builder.map(IEBlocks.TO_SLAB.get(IEBlocks.StoneDecoration.CONCRETE.getId()).get(), PropertyImmutableMap.create()
+					builder.map(IEBlocks.TO_SLAB.get(IEBlocks.WoodenDecoration.TREATED_WOOD.get(TreatedWoodStyles.HORIZONTAL).getId()).get(), PropertyImmutableMap.create()
 							.add(SlabBlock.TYPE, SlabType.TOP)
 							.build());
 				}));
