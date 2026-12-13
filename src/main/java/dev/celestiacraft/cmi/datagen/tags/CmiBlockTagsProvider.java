@@ -16,9 +16,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
-
-
-
 public class CmiBlockTagsProvider extends BlockTagsProvider {
 	public CmiBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> provider, @Nullable ExistingFileHelper helper) {
 		super(output, provider, Cmi.MODID, helper);

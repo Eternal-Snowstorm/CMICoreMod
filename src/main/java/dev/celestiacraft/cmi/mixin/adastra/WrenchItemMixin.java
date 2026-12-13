@@ -1,15 +1,15 @@
 package dev.celestiacraft.cmi.mixin.adastra;
 
-import dev.celestiacraft.cmi.tags.CmiItemTags;
+import com.simibubi.create.AllTags;
 import earth.terrarium.adastra.common.items.WrenchItem;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.spongepowered.asm.mixin.injection.Inject;
+import net.minecraft.world.item.context.UseOnContext;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(WrenchItem.class)
 public class WrenchItemMixin {
@@ -26,7 +26,7 @@ public class WrenchItemMixin {
 
 		ItemStack stack = player.getMainHandItem();
 
-		if (!stack.is(CmiItemTags.WRENCH)) {
+		if (!stack.is(AllTags.AllItemTags.WRENCH.tag)) {
 			returnable.setReturnValue(InteractionResult.PASS);
 		}
 	}

@@ -25,7 +25,7 @@ public class SolarPanelEnergyContainer implements IEnergyContainer {
 
 	// 解除组绑定
 	public void unbindArray() {
-		this.array = null;
+		array = null;
 	}
 
 	@Nullable
@@ -39,9 +39,6 @@ public class SolarPanelEnergyContainer implements IEnergyContainer {
 			return this;
 		}
 		SolarPanelEnergyContainer pool = array.getEnergyPool();
-		if (pool == this) {
-			return this;
-		}
 		return pool;
 	}
 

@@ -18,10 +18,11 @@ public class SolarPanelBlocks {
 	});
 
 	public static final TileEntityTypeRegistryObject<SolarPanelBlockEntity> SOLAR_PANEL_TILE = TILE_ENTITY_TYPES.register(
-			SOLAR_PANEL, SolarPanelBlockEntity::new, TileEntityMekanism::tickServer, TileEntityMekanism::tickClient);
-
-	private SolarPanelBlocks() {
-	}
+			SOLAR_PANEL,
+			SolarPanelBlockEntity::new,
+			TileEntityMekanism::tickServer,
+			TileEntityMekanism::tickClient
+	);
 
 	// 注册方块与方块实体类型
 	public static void register(IEventBus bus) {

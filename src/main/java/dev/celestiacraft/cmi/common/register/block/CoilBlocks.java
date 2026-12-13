@@ -1,11 +1,11 @@
 package dev.celestiacraft.cmi.common.register.block;
 
+import cofh.lib.init.tags.ItemTagsCoFH;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import dev.celestiacraft.cmi.Cmi;
 import dev.celestiacraft.cmi.api.client.ItemModelGen;
 import dev.celestiacraft.cmi.common.block.coil.CoilBlock;
 import dev.celestiacraft.cmi.tags.CmiBlockTags;
-import dev.celestiacraft.cmi.tags.CmiItemTags;
 
 public class CoilBlocks {
 	public static final BlockEntry<CoilBlock>
@@ -24,7 +24,7 @@ public class CoilBlocks {
 		return Cmi.REGISTRATE.block(id, CoilBlock::new)
 				.item()
 				.model(ItemModelGen.withModel("block/coil/%s/idle".formatted(material)))
-				.tag(CmiItemTags.COILS)
+				.tag(ItemTagsCoFH.COINS)
 				.build()
 				.blockstate(CoilBlock.genBlockState(material))
 				.tag(CmiBlockTags.COILS)

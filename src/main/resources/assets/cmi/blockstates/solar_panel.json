@@ -1,7 +1,7 @@
 {
-  "variants": {
-    "": {
-      "model": "cmi:block/solar_panel/solar_panel"
-    }
-  }
+	"variants": {
+		"": {
+			"model": "cmi:block/solar_panel/solar_panel"
+		}
+	}
 }

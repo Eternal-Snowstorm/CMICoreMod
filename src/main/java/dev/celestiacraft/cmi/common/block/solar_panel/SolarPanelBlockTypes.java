@@ -8,7 +8,4 @@ public class SolarPanelBlockTypes {
 			return SolarPanelBlocks.SOLAR_PANEL_TILE;
 		});
 	}
-
-	private SolarPanelBlockTypes() {
-	}
 }

@@ -43,9 +43,6 @@ import org.apache.logging.log4j.LogManager;
 import terrablender.api.Regions;
 import terrablender.api.SurfaceRuleManager;
 
-
-
-
 @Mod(Cmi.MODID)
 public class Cmi {
 	public static final String MODID = "cmi";

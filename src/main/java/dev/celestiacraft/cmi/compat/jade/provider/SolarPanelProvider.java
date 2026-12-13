@@ -38,17 +38,17 @@ public enum SolarPanelProvider implements IBlockComponentProvider, IServerDataPr
 		}
 		SolarPanelArray array = panel.getArray();
 		if (array == null) {
-			data.putString(TAG_PRODUCTION, panel.getProductionRate().toString());
+			data.putString(TAG_PRODUCTION, String.valueOf(panel.getProductionRate()));
 			data.putInt(TAG_PANELS, 1);
-			data.putString(TAG_ENERGY, panel.getStoredEnergy().toString());
-			data.putString(TAG_CAPACITY, panel.getMaxStoredEnergy().toString());
+			data.putString(TAG_ENERGY, String.valueOf(panel.getStoredEnergy()));
+			data.putString(TAG_CAPACITY, String.valueOf(panel.getMaxStoredEnergy()));
 			data.putString(TAG_PORTS, formatPorts(panel.getOutputSides()));
 			return;
 		}
-		data.putString(TAG_PRODUCTION, array.getCurrentProduction().toString());
+		data.putString(TAG_PRODUCTION, String.valueOf(array.getCurrentProduction()));
 		data.putInt(TAG_PANELS, array.getPanelCount());
-		data.putString(TAG_ENERGY, array.getEnergy().toString());
-		data.putString(TAG_CAPACITY, array.getCapacity().toString());
+		data.putString(TAG_ENERGY, String.valueOf(array.getEnergy()));
+		data.putString(TAG_CAPACITY, String.valueOf(array.getCapacity()));
 		data.putString(TAG_PORTS, formatPorts(panel.getOutputSides()));
 	}
 

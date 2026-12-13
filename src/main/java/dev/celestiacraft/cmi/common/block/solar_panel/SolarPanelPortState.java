@@ -1,16 +1,16 @@
 package dev.celestiacraft.cmi.common.block.solar_panel;
 
-import java.util.Collections;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-
 import mekanism.common.block.attribute.AttributeState;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.Property;
+
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 
 public class SolarPanelPortState implements AttributeState {
 	private static final Map<Direction, BooleanProperty> PORTS = new EnumMap<>(Direction.class);

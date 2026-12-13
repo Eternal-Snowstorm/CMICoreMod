@@ -3,7 +3,6 @@ package dev.celestiacraft.cmi.common.block.solar_panel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-
 import dev.celestiacraft.cmi.Cmi;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
@@ -18,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.model.data.ModelData;
 
 public class SolarPanelRenderer implements BlockEntityRenderer<SolarPanelBlockEntity> {
-	public static final ResourceLocation PORT_LOCATION = ResourceLocation.fromNamespaceAndPath("cmi", "block/solar_panel/port");
+	public static final ResourceLocation PORT_LOCATION = Cmi.loadResource("block/solar_panel/port");
 	public static final ModelResourceLocation PORT_MODEL = new ModelResourceLocation(PORT_LOCATION, "");
 	private static boolean diagnosed = false;
 
@@ -27,8 +26,10 @@ public class SolarPanelRenderer implements BlockEntityRenderer<SolarPanelBlockEn
 		BlockState state = blockEntity.getBlockState();
 		BakedModel model = Minecraft.getInstance().getModelManager().getModel(PORT_MODEL);
 		if (model == Minecraft.getInstance().getModelManager().getMissingModel()) {
-			model = Minecraft.getInstance().getModelManager().getModel(
-					ResourceLocation.fromNamespaceAndPath(PORT_MODEL.getNamespace(), PORT_MODEL.getPath()));
+			model = Minecraft.getInstance().getModelManager().getModel(ResourceLocation.fromNamespaceAndPath(
+					PORT_MODEL.getNamespace(),
+					PORT_MODEL.getPath()
+			));
 		}
 		boolean missing = model == Minecraft.getInstance().getModelManager().getMissingModel();
 		if (!diagnosed) {
@@ -52,15 +53,11 @@ public class SolarPanelRenderer implements BlockEntityRenderer<SolarPanelBlockEn
 
 	// 模型默认朝北, 按输出面绕 Y 轴旋转
 	private static float rotation(Direction direction) {
-		switch (direction) {
-			case EAST:
-				return -90.0F;
-			case SOUTH:
-				return -180.0F;
-			case WEST:
-				return -270.0F;
-			default:
-				return 0.0F;
-		}
+		return switch (direction) {
+			case EAST -> -90.0F;
+			case SOUTH -> -180.0F;
+			case WEST -> -270.0F;
+			default -> 0.0F;
+		};
 	}
 }

@@ -23,9 +23,6 @@ public class SolarPanelArrayManager {
 
 	private final Map<ResourceKey<Level>, LevelState> states = new HashMap<>();
 
-	private SolarPanelArrayManager() {
-	}
-
 	// 面板加载后登记并请求重建
 	public void onPanelLoaded(SolarPanelBlockEntity panel) {
 		Level level = panel.getLevel();

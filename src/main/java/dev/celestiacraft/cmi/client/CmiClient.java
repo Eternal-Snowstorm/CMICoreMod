@@ -70,14 +70,13 @@ public class CmiClient {
 			for (CargoRocketTier tier : CargoRocketTier.values()) {
 				EntityRenderers.register(CmiEntity.cargoRocket(tier).get(), CargoRocketRenderer::new);
 			}
-
 		});
 	}
 
 	@SubscribeEvent
 	public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
 		event.register(SolarPanelRenderer.PORT_MODEL);
-		dev.celestiacraft.cmi.Cmi.LOGGER.info("[SolarPanel] registered additional model {}", SolarPanelRenderer.PORT_MODEL);
+		Cmi.LOGGER.info("[SolarPanel] registered additional model {}", SolarPanelRenderer.PORT_MODEL);
 	}
 
 	@SubscribeEvent

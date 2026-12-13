@@ -3,12 +3,14 @@ package dev.celestiacraft.cmi.common.block.solar_panel.array;
 import dev.celestiacraft.cmi.common.block.solar_panel.capability.SolarPanelEnergyContainer;
 import dev.celestiacraft.cmi.common.block.solar_panel.SolarPanelBlockEntity;
 import dev.celestiacraft.cmi.config.common.SolarPanelConfig;
+import lombok.Getter;
 import mekanism.api.math.FloatingLong;
 import net.minecraft.core.BlockPos;
 
 import java.util.List;
 import java.util.Set;
 
+@Getter
 public class SolarPanelArray {
 	private final Set<BlockPos> positions;
 	private final List<SolarPanelBlockEntity> panels;
@@ -19,8 +21,8 @@ public class SolarPanelArray {
 		this.positions = Set.copyOf(positions);
 		this.panels = List.copyOf(panels);
 		this.rectangular = rectangular;
-		this.energyPool = new SolarPanelEnergyContainer(null);
-		this.energyPool.bindArray(this);
+		energyPool = new SolarPanelEnergyContainer(null);
+		energyPool.bindArray(this);
 		for (SolarPanelBlockEntity panel : this.panels) {
 			panel.bindArray(this);
 		}
@@ -52,24 +54,8 @@ public class SolarPanelArray {
 		return energyPool.getMaxEnergy();
 	}
 
-	public Set<BlockPos> getPositions() {
-		return positions;
-	}
-
-	public List<SolarPanelBlockEntity> getPanels() {
-		return panels;
-	}
-
-	public SolarPanelEnergyContainer getEnergyPool() {
-		return energyPool;
-	}
-
 	public int getPanelCount() {
 		return panels.size();
-	}
-
-	public boolean isRectangular() {
-		return rectangular;
 	}
 
 	// 组网当前实际产能

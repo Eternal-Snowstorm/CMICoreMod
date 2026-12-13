@@ -34,7 +34,7 @@ public class SolarPanelConfig extends ConfigModule {
 				.define("orbit_keyword", "orbit");
 
 		ORBIT_DIMENSIONS = builder.comment("Extra dimension ids that are always treated as orbit dimensions")
-				.defineListAllowEmpty(List.of("orbit_dimensions"), List.<String>of(), (entry) -> {
+				.defineListAllowEmpty(List.of("orbit_dimensions"), List.of(), (entry) -> {
 					return entry instanceof String;
 				});
 	}
