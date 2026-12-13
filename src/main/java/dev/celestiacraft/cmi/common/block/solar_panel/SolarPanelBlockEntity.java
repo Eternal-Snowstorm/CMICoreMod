@@ -1,5 +1,10 @@
 package dev.celestiacraft.cmi.common.block.solar_panel;
 
+import java.util.EnumSet;
+import java.util.Set;
+
+import org.jetbrains.annotations.Nullable;
+
 import dev.celestiacraft.cmi.common.block.solar_panel.array.SolarPanelArray;
 import dev.celestiacraft.cmi.common.block.solar_panel.array.SolarPanelArrayManager;
 import dev.celestiacraft.cmi.common.block.solar_panel.capability.SolarPanelEnergyContainer;
@@ -26,17 +31,14 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.EnumSet;
-import java.util.Set;
 
 public class SolarPanelBlockEntity extends TileEntitySolarGenerator {
+	private static final String NBT_OUTPUT_SIDES = "OutputSides";
 	private static final String NBT_STORED_ENERGY = "StoredEnergy";
 
+	private final EnumSet<Direction> outputSides = EnumSet.noneOf(Direction.class);
 	private SolarPanelEnergyContainer energyContainer;
 	private FloatingLong lastProductionAmount = FloatingLong.ZERO;
 	private FloatingLong loadedEnergy;
@@ -182,21 +184,32 @@ public class SolarPanelBlockEntity extends TileEntitySolarGenerator {
 		}
 		Direction side = rayTrace.getDirection();
 		if (side.getAxis().isVertical()) {
-			side = player.getDirection();
+			side = player.getDirection().getOpposite();
 		}
+		if (outputSides.contains(side)) {
+			outputSides.remove(side);
+		} else {
+			outputSides.add(side);
+		}
+		setChanged();
+		sendUpdatePacket();
 		Level level = getLevel();
-		if (level == null) {
-			return WrenchResult.PASS;
+		if (level != null) {
+			level.updateNeighborsAt(worldPosition, getBlockType());
 		}
-		BooleanProperty property = SolarPanelPortState.property(side);
-		BlockState newState = state.setValue(property, !state.getValue(property));
-		level.setBlockAndUpdate(worldPosition, newState);
 		return WrenchResult.SUCCESS;
 	}
 
 	@Override
 	public void load(CompoundTag nbt) {
 		super.load(nbt);
+		outputSides.clear();
+		int mask = nbt.getInt(NBT_OUTPUT_SIDES);
+		for (Direction direction : Direction.values()) {
+			if ((mask & (1 << direction.ordinal())) != 0) {
+				outputSides.add(direction);
+			}
+		}
 		loadedEnergy = null;
 		if (nbt.contains(NBT_STORED_ENERGY)) {
 			loadedEnergy = FloatingLong.parseFloatingLong(nbt.getString(NBT_STORED_ENERGY));
@@ -206,7 +219,27 @@ public class SolarPanelBlockEntity extends TileEntitySolarGenerator {
 	@Override
 	public void saveAdditional(CompoundTag nbt) {
 		super.saveAdditional(nbt);
+		nbt.putInt(NBT_OUTPUT_SIDES, encodeOutputSides());
 		nbt.putString(NBT_STORED_ENERGY, energyContainer.getEnergy().toString());
+	}
+
+	// 输出面打包为位掩码
+	private int encodeOutputSides() {
+		int mask = 0;
+		for (Direction direction : outputSides) {
+			mask |= 1 << direction.ordinal();
+		}
+		return mask;
+	}
+
+	@Override
+	public void handleUpdatePacket(CompoundTag tag) {
+		load(tag);
+	}
+
+	@Override
+	public void handleUpdateTag(CompoundTag tag) {
+		load(tag);
 	}
 
 	// 供能力槽读取的能量容器
@@ -250,26 +283,12 @@ public class SolarPanelBlockEntity extends TileEntitySolarGenerator {
 
 	public Set<Direction> getOutputSides() {
 		EnumSet<Direction> result = EnumSet.noneOf(Direction.class);
-		BlockState state = getBlockState();
-		for (Direction direction : Direction.Plane.HORIZONTAL) {
-			BooleanProperty property = SolarPanelPortState.property(direction);
-			if (state.hasProperty(property) && state.getValue(property)) {
-				result.add(direction);
-			}
-		}
+		result.addAll(outputSides);
 		return result;
 	}
 
 	public boolean isOutputSide(Direction direction) {
-		if (!direction.getAxis().isHorizontal()) {
-			return false;
-		}
-		BlockState state = getBlockState();
-		BooleanProperty property = SolarPanelPortState.property(direction);
-		if (!state.hasProperty(property)) {
-			return false;
-		}
-		return state.getValue(property);
+		return outputSides.contains(direction);
 	}
 
 	// 判断维度是否按轨道处理

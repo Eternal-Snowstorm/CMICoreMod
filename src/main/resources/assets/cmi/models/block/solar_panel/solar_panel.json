@@ -6,6 +6,9 @@
 		"1": "cmi:block/solar_panel/top",
 		"particle": "cmi:block/solar_panel/bottom"
 	},
+	"ldlib": {
+		"connection": "cmi:block/solar_panel/top_ctm"
+	},
 	"elements": [
 		{
 			"name": "panel",
