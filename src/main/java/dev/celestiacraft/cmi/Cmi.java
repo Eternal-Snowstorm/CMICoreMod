@@ -7,7 +7,6 @@ import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.KineticStats;
 import com.simibubi.create.foundation.item.TooltipModifier;
 import dev.celestiacraft.cmi.client.block.CmiBlockPartialModel;
-import dev.celestiacraft.cmi.client.block.CmiSpriteShiftEntry;
 import dev.celestiacraft.cmi.client.CmiClient;
 import dev.celestiacraft.cmi.client.gui.CargoRocketUIFactory;
 import dev.celestiacraft.cmi.client.gui.SpaceElevatorUIFactory;
@@ -87,8 +86,6 @@ public class Cmi {
 		DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> {
 			return () -> {
 				CmiBlockPartialModel.init();
-				CmiSpriteShiftEntry.init();
-
 				MetalCogWheelPartial.register();
 			};
 		});
