@@ -121,9 +121,6 @@ public class VoidDustCollectorBlockEntity extends BlockEntity implements IHaveGo
 	@Override
 	public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> capability, @Nullable Direction direction) {
 		if (capability == ForgeCapabilities.ITEM_HANDLER) {
-			if (direction == Direction.UP) {
-				return LazyOptional.empty();
-			}
 			return itemCap.cast();
 		}
 
