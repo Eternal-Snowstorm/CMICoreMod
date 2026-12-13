@@ -18,12 +18,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 public class AdAstraSpaceElevatorCompat {
 	private static final String ROOT_TAG = "CmiAdAstraSpaceElevator";
 	private static final String LAST_LAUNCH_TAG = "LastLaunchOrigin";
-	private static final int BASE_RADIUS = 6;
-	private static final Vec3i GROUND_CONSOLE_OFFSET = new Vec3i(0, 2, 0);
+	private static final Vec3i STRUCTURE_OFFSET = new Vec3i(-4, 0, -12);
+	private static final Vec3i GROUND_CONSOLE_OFFSET = new Vec3i(0, 7, 0);
 
 	// 清除玩家上一次的发射原点
 	public static void clearLastLaunchOrigin(ServerPlayer player) {
@@ -125,10 +126,31 @@ public class AdAstraSpaceElevatorCompat {
 
 	// 在发射原点铺设地面基站与基座控制台
 	private static void buildGroundBase(ServerLevel level, BlockPos centerPos) {
-		PlaceBlockInWorld.placeStructure(level, centerPos.getX() - BASE_RADIUS, centerPos.getY(), centerPos.getZ() - BASE_RADIUS, Cmi.loadResource("space_elevator_base"));
+		ResourceLocation structureId = Cmi.loadResource("space_elevator_base");
+		StructureTemplate template = level.getStructureManager().get(structureId).orElse(null);
+		BlockPos structureOrigin = centerPos.offset(STRUCTURE_OFFSET);
+		if (template != null) {
+			ensureStructureChunks(level, structureOrigin, template.getSize());
+		}
+		PlaceBlockInWorld.placeStructure(level, structureOrigin.getX(), structureOrigin.getY(), structureOrigin.getZ(), structureId);
 		BlockPos consolePos = centerPos.offset(GROUND_CONSOLE_OFFSET);
 		level.setBlockAndUpdate(consolePos, SpaceElevatorBlocks.SPACE_ELEVATOR_BASE_CONSOLE.getDefaultState());
 		SpaceElevatorBaseConsoleBlock.deployStructure(level, consolePos);
+	}
+
+	// 按结构包围盒为全部区块加票, 避免跨区块放置缺块
+	private static void ensureStructureChunks(ServerLevel level, BlockPos origin, Vec3i size) {
+		int minChunkX = origin.getX() >> 4;
+		int minChunkZ = origin.getZ() >> 4;
+		int maxChunkX = (origin.getX() + size.getX() - 1) >> 4;
+		int maxChunkZ = (origin.getZ() + size.getZ() - 1) >> 4;
+		for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+			for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
+				ChunkPos chunkPos = new ChunkPos(chunkX, chunkZ);
+				level.getChunkSource().addRegionTicket(TicketType.PORTAL, chunkPos, 1, origin);
+				level.getChunk(chunkX, chunkZ);
+			}
+		}
 	}
 
 	private record LaunchOrigin(ResourceKey<Level> dimension, BlockPos pos) {
