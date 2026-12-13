@@ -43,20 +43,18 @@ public class SpaceElevatorCableRender {
 	}
 
 	// 地面缆绳自泊位向上延伸, 轨道缆绳自底部向下延伸
-	private static void renderCable(BlockPos anchorPos, boolean orbitSide, int cableIndex, PoseStack poseStack,
-	                                MultiBufferSource buffer, Vec3 cameraPos, double renderExtent, int blockLight, int skyLight) {
+	private static void renderCable(BlockPos anchorPos, boolean orbitSide, int cableIndex, PoseStack poseStack, MultiBufferSource buffer, Vec3 cameraPos, double renderExtent, int blockLight, int skyLight) {
 		Vec3 offset = SpaceElevatorCableGeometry.cableOffset(cableIndex);
 		double dockX = anchorPos.getX() + 0.5D;
 		double dockZ = anchorPos.getZ() + 0.5D;
 		double dockY = anchorPos.getY() + (orbitSide ? SpaceElevatorCableGeometry.ORBIT_DOCK_Y_OFFSET : SpaceElevatorCableGeometry.GROUND_DOCK_Y_OFFSET);
 		Vec3 start;
 		Vec3 end;
+		double nearY = dockY + offset.y;
 		if (orbitSide) {
-			double nearY = dockY + offset.y;
 			start = new Vec3(dockX + offset.x, Math.min(Math.min(SpaceElevatorCableGeometry.CABLE_BOTTOM_Y, nearY), cameraPos.y) - renderExtent, dockZ + offset.z);
 			end = new Vec3(dockX + offset.x, nearY, dockZ + offset.z);
 		} else {
-			double nearY = dockY + offset.y;
 			double farY = Math.max(Math.max(nearY, Math.max(dockY, AdAstraConfig.atmosphereLeave)), cameraPos.y) + renderExtent;
 			start = new Vec3(dockX + offset.x, nearY, dockZ + offset.z);
 			end = new Vec3(dockX + offset.x, farY, dockZ + offset.z);
@@ -84,16 +82,14 @@ public class SpaceElevatorCableRender {
 	}
 
 	// 绘制缆绳单面的四边形带
-	private static void renderCablePlane(VertexConsumer consumer, Matrix4f matrix, Vec3 cable,
-	                                     int blockLight, int skyLight, Vec3 widthAxis) {
+	private static void renderCablePlane(VertexConsumer consumer, Matrix4f matrix, Vec3 cable, int blockLight, int skyLight, Vec3 widthAxis) {
 		for (int i = 0; i <= CABLE_STEPS; i++) {
 			addCableVertexPair(consumer, matrix, cable, blockLight, skyLight, widthAxis, i);
 		}
 	}
 
 	// 写入一对缆绳顶点并沿高度插值光照
-	private static void addCableVertexPair(VertexConsumer consumer, Matrix4f matrix, Vec3 cable,
-	                                       int startBlockLight, int startSkyLight, Vec3 widthAxis, int index) {
+	private static void addCableVertexPair(VertexConsumer consumer, Matrix4f matrix, Vec3 cable, int startBlockLight, int startSkyLight, Vec3 widthAxis, int index) {
 		float progress = index / (float) CABLE_STEPS;
 		int blockLight = (int) Mth.lerp(progress, startBlockLight, 15);
 		int skyLight = (int) Mth.lerp(progress, startSkyLight, 15);
