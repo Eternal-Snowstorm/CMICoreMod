@@ -14,6 +14,6 @@ public class SolarPanelBlockType extends BlockTypeTile<SolarPanelBlockEntity> {
 
 	public SolarPanelBlockType(Supplier<TileEntityTypeRegistryObject<SolarPanelBlockEntity>> tileEntityRegistrar) {
 		super(tileEntityRegistrar, SolarPanelLang.DESCRIPTION_SOLAR_PANEL);
-		add(Attributes.ACTIVE, new AttributeCustomShape(new VoxelShape[] {PANEL_SHAPE}), Attributes.AttributeMobSpawn.NEVER);
+		add(Attributes.ACTIVE, new AttributeCustomShape(new VoxelShape[] {PANEL_SHAPE}), Attributes.AttributeMobSpawn.NEVER, new SolarPanelPortState());
 	}
 }

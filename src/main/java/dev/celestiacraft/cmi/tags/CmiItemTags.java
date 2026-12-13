@@ -13,6 +13,7 @@ public class CmiItemTags {
 			COGWHEEL,
 			LARGE_COGWHEEL,
 			WORKBENCHES,
+			WRENCH,
 			CARGO_BLACKLIST;
 
 	static {
@@ -23,6 +24,7 @@ public class CmiItemTags {
 		COGWHEEL = TagsBuilder.item("cogwheel").create();
 		LARGE_COGWHEEL = TagsBuilder.item("large_cogwheel").create();
 		WORKBENCHES = TagsBuilder.item("workbenches").forge();
+		WRENCH = TagsBuilder.item("tools/wrench").forge();
 
 		// 仓储黑名单: 命中即禁止进入货运火箭与太空电梯的货舱
 		CARGO_BLACKLIST = TagsBuilder.item("cargo_blacklist").cmi();

@@ -1,7 +1,10 @@
 {
 	"variants": {
-		"": {
-			"model": "cmi:block/solar_panel/solar_panel"
+		"active=true": {
+			"model": "cmi:block/solar_panel/on"
+		},
+		"active=false": {
+			"model": "cmi:block/solar_panel/off"
 		}
 	}
 }

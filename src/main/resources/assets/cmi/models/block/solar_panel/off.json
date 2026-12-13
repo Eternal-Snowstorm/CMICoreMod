@@ -1,0 +1,6 @@
+{
+	"parent": "cmi:block/solar_panel/solar_panel",
+	"textures": {
+		"1": "cmi:block/solar_panel/top_off"
+	}
+}

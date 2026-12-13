@@ -1,11 +1,16 @@
 package dev.celestiacraft.cmi.common.block.solar_panel;
 
-import com.simibubi.create.AllTags;
+import java.util.EnumSet;
+import java.util.Set;
+
+import org.jetbrains.annotations.Nullable;
+
 import dev.celestiacraft.cmi.common.block.solar_panel.array.SolarPanelArray;
 import dev.celestiacraft.cmi.common.block.solar_panel.array.SolarPanelArrayManager;
 import dev.celestiacraft.cmi.common.block.solar_panel.capability.SolarPanelEnergyContainer;
 import dev.celestiacraft.cmi.common.block.solar_panel.capability.SolarPanelEnergyHolder;
 import dev.celestiacraft.cmi.config.common.SolarPanelConfig;
+import dev.celestiacraft.cmi.tags.CmiItemTags;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.api.IContentsListener;
@@ -21,23 +26,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.EnumSet;
-import java.util.Set;
 
 public class SolarPanelBlockEntity extends TileEntitySolarGenerator {
-	private static final String NBT_OUTPUT_SIDES = "OutputSides";
 	private static final String NBT_STORED_ENERGY = "StoredEnergy";
 
-	private final EnumSet<Direction> outputSides = EnumSet.noneOf(Direction.class);
 	private SolarPanelEnergyContainer energyContainer;
 	private FloatingLong lastProductionAmount = FloatingLong.ZERO;
 	private FloatingLong loadedEnergy;
@@ -82,14 +82,19 @@ public class SolarPanelBlockEntity extends TileEntitySolarGenerator {
 			recheckSettings();
 		}
 		SolarPanelArrayManager.INSTANCE.tick(getLevel());
+		SolarPanelArray array = energyContainer.getArray();
+		boolean working = array != null && array.isRectangular();
+		setActive(working);
+		if (!working) {
+			lastProductionAmount = FloatingLong.ZERO;
+			return;
+		}
 		boolean seeSun = checkCanSeeSun();
 		if (seeSun && MekanismUtils.canFunction(this) && !energyContainer.getNeeded().isZero()) {
-			setActive(true);
 			FloatingLong production = getProduction();
 			FloatingLong rejected = energyContainer.insert(production, Action.EXECUTE, AutomationType.INTERNAL);
 			lastProductionAmount = production.subtract(rejected);
 		} else {
-			setActive(false);
 			lastProductionAmount = FloatingLong.ZERO;
 		}
 		emitEnergy();
@@ -178,37 +183,26 @@ public class SolarPanelBlockEntity extends TileEntitySolarGenerator {
 	@Override
 	public WrenchResult tryWrench(BlockState state, Player player, InteractionHand hand, BlockHitResult rayTrace) {
 		ItemStack stack = player.getItemInHand(hand);
-		if (player.isShiftKeyDown() || !stack.is(AllTags.AllItemTags.WRENCH.tag)) {
+		if (player.isShiftKeyDown() || !stack.is(CmiItemTags.WRENCH)) {
 			return super.tryWrench(state, player, hand, rayTrace);
 		}
 		Direction side = rayTrace.getDirection();
 		if (side.getAxis().isVertical()) {
 			side = player.getDirection().getOpposite();
 		}
-		if (outputSides.contains(side)) {
-			outputSides.remove(side);
-		} else {
-			outputSides.add(side);
-		}
-		setChanged();
-		sendUpdatePacket();
 		Level level = getLevel();
-		if (level != null) {
-			level.updateNeighborsAt(worldPosition, getBlockType());
+		if (level == null) {
+			return WrenchResult.PASS;
 		}
+		BooleanProperty property = SolarPanelPortState.property(side);
+		BlockState newState = state.setValue(property, !state.getValue(property));
+		level.setBlockAndUpdate(worldPosition, newState);
 		return WrenchResult.SUCCESS;
 	}
 
 	@Override
 	public void load(CompoundTag nbt) {
 		super.load(nbt);
-		outputSides.clear();
-		int mask = nbt.getInt(NBT_OUTPUT_SIDES);
-		for (Direction direction : Direction.values()) {
-			if ((mask & (1 << direction.ordinal())) != 0) {
-				outputSides.add(direction);
-			}
-		}
 		loadedEnergy = null;
 		if (nbt.contains(NBT_STORED_ENERGY)) {
 			loadedEnergy = FloatingLong.parseFloatingLong(nbt.getString(NBT_STORED_ENERGY));
@@ -218,27 +212,7 @@ public class SolarPanelBlockEntity extends TileEntitySolarGenerator {
 	@Override
 	public void saveAdditional(CompoundTag nbt) {
 		super.saveAdditional(nbt);
-		nbt.putInt(NBT_OUTPUT_SIDES, encodeOutputSides());
 		nbt.putString(NBT_STORED_ENERGY, String.valueOf(energyContainer.getEnergy()));
-	}
-
-	// 输出面打包为位掩码
-	private int encodeOutputSides() {
-		int mask = 0;
-		for (Direction direction : outputSides) {
-			mask |= 1 << direction.ordinal();
-		}
-		return mask;
-	}
-
-	@Override
-	public void handleUpdatePacket(CompoundTag tag) {
-		load(tag);
-	}
-
-	@Override
-	public void handleUpdateTag(CompoundTag tag) {
-		load(tag);
 	}
 
 	// 供能力槽读取的能量容器
@@ -282,12 +256,26 @@ public class SolarPanelBlockEntity extends TileEntitySolarGenerator {
 
 	public Set<Direction> getOutputSides() {
 		EnumSet<Direction> result = EnumSet.noneOf(Direction.class);
-		result.addAll(outputSides);
+		BlockState state = getBlockState();
+		for (Direction direction : Direction.Plane.HORIZONTAL) {
+			BooleanProperty property = SolarPanelPortState.property(direction);
+			if (state.hasProperty(property) && state.getValue(property)) {
+				result.add(direction);
+			}
+		}
 		return result;
 	}
 
 	public boolean isOutputSide(Direction direction) {
-		return outputSides.contains(direction);
+		if (!direction.getAxis().isHorizontal()) {
+			return false;
+		}
+		BlockState state = getBlockState();
+		BooleanProperty property = SolarPanelPortState.property(direction);
+		if (!state.hasProperty(property)) {
+			return false;
+		}
+		return state.getValue(property);
 	}
 
 	// 判断维度是否按轨道处理
