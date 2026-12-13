@@ -4,118 +4,70 @@ import com.google.common.collect.ImmutableList;
 import com.simibubi.create.compat.jei.category.CreateRecipeCategory;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import dev.celestiacraft.cmi.api.client.CmiLang;
-import dev.celestiacraft.cmi.common.recipe.well.*;
+import dev.celestiacraft.cmi.common.recipe.well.IWellRecipe;
 import dev.celestiacraft.cmi.common.register.block.WallBlocks;
-import dev.celestiacraft.cmi.compat.jei.api.CmiGuiTextures;
 import dev.celestiacraft.cmi.compat.jei.api.CmiJeiRecipeType;
-import dev.celestiacraft.cmi.compat.jei.category.structure.BlazeWellStructure;
-import dev.celestiacraft.cmi.compat.jei.category.structure.LavaWellStructure;
-import dev.celestiacraft.cmi.compat.jei.category.structure.WaterWellStructure;
-import dev.celestiacraft.cmi.utils.ModResources;
-import dev.celestiacraft.libs.client.ClientRenderUtils;
+import dev.celestiacraft.cmi.compat.jei.category.well.WellAttachment;
+import dev.celestiacraft.cmi.compat.jei.category.well.WellDisplay;
+import dev.celestiacraft.cmi.compat.jei.category.well.WellDisplays;
 import dev.celestiacraft.libs.compat.jei.api.SimpleJeiCategory;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.material.Fluids;
-import slimeknights.tconstruct.fluids.TinkerFluids;
 
 import java.util.Collections;
-import java.util.Objects;
 
 public class WellCategory {
-	private static final WaterWellStructure WATER_WELL = new WaterWellStructure();
-	private static final LavaWellStructure LAVA_WELL = new LavaWellStructure();
-	private static final BlazeWellStructure BLAZE_WELL = new BlazeWellStructure();
+	private static final int OUTPUT_X = 150;
+	private static final int OUTPUT_Y = 30;
+	private static final int ARROW_X = 75;
+	private static final int ARROW_Y = 36;
+	private static final int STRUCTURE_X = 30;
+	private static final int STRUCTURE_Y = 5;
+	private static final int INFINITE = Integer.MAX_VALUE;
 
-	public static SimpleJeiCategory<WellRecipe> builder(IGuiHelper helper) {
+	public static SimpleJeiCategory<IWellRecipe> builder(IGuiHelper helper) {
 		return SimpleJeiCategory.builder(CmiJeiRecipeType.WELL, helper)
 				.setTitle(CmiLang.JeiLang.setTranCategoryTitle("well"))
 				.setSize(178, 72)
 				.setIcon(WallBlocks.WATER_WELL.asStack())
 				.setBackground(0, 0)
 				.setRecipe((builder, recipe, group) -> {
-					if (recipe instanceof WaterWellRecipe) {
-						builder.addSlot(RecipeIngredientRole.OUTPUT, 150, 30)
-								.setBackground(CreateRecipeCategory.getRenderedSlot(), -1, -1)
-								.addFluidStack(Fluids.WATER, Integer.MAX_VALUE)
-								.addItemStack(Items.WATER_BUCKET.getDefaultInstance());
-					} else if (recipe instanceof SeaWaterWellRecipe) {
-						builder.addSlot(RecipeIngredientRole.OUTPUT, 150, 30)
-								.setBackground(CreateRecipeCategory.getRenderedSlot(), -1, -1)
-								.addFluidStack(ModResources.SEA_WATER.getFluid(), Integer.MAX_VALUE)
-								.addItemStack(ModResources.SEA_WATER.getBucketStack());
-					} else if (recipe instanceof LavaWellRecipe) {
-						builder.addSlot(RecipeIngredientRole.OUTPUT, 150, 30)
-								.setBackground(CreateRecipeCategory.getRenderedSlot(), -1, -1)
-								.addFluidStack(Fluids.LAVA, Integer.MAX_VALUE)
-								.addItemStack(Items.LAVA_BUCKET.getDefaultInstance());
-					} else if (recipe instanceof BlazeWellRecipe) {
-						builder.addSlot(RecipeIngredientRole.OUTPUT, 150, 30)
-								.setBackground(CreateRecipeCategory.getRenderedSlot(), -1, -1)
-								.addFluidStack(TinkerFluids.blazingBlood.get(), Integer.MAX_VALUE)
-								.addItemStack(Objects.requireNonNull(TinkerFluids.blazingBlood.getBucket()).getDefaultInstance());
+					WellDisplay display = WellDisplays.get(recipe);
+					if (display == null) {
+						return;
 					}
+
+					builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, OUTPUT_Y)
+							.setBackground(CreateRecipeCategory.getRenderedSlot(), -1, -1)
+							.addFluidStack(display.getOutput(), INFINITE)
+							.addItemStack(display.getBucket());
 				})
 				.setTooltips((recipe, view, mouseX, mouseY) -> {
-					if (recipe instanceof WaterWellRecipe) {
-						if (ClientRenderUtils.isCursorInsideBounds(102, 21, 14, 14, mouseX, mouseY)) {
-							return ImmutableList.of(Component.translatable("jei.category.cmi.water_pump.complete"));
-						}
-					} else if (recipe instanceof SeaWaterWellRecipe) {
-						if (ClientRenderUtils.isCursorInsideBounds(86, 21, 14, 14, mouseX, mouseY)) {
-							return ImmutableList.of(Component.translatable("jei.category.cmi.water_pump.complete"));
-						}
-						if (ClientRenderUtils.isCursorInsideBounds(102, 21, 14, 14, mouseX, mouseY)) {
-							return ImmutableList.of(Component.translatable("jei.category.cmi.water_pump.ocean"));
-						}
-						if (ClientRenderUtils.isCursorInsideBounds(118, 21, 14, 14, mouseX, mouseY)) {
-							return ImmutableList.of(Component.translatable("jei.category.cmi.water_pump.pos"));
-						}
-					} else if (recipe instanceof LavaWellRecipe) {
-						if (ClientRenderUtils.isCursorInsideBounds(94, 21, 14, 14, mouseX, mouseY)) {
-							return ImmutableList.of(Component.translatable("jei.category.cmi.water_pump.complete"));
-						}
-						if (ClientRenderUtils.isCursorInsideBounds(110, 21, 14, 14, mouseX, mouseY)) {
-							return ImmutableList.of(Component.translatable("jei.category.cmi.well.nether"));
-						}
-					} else if (recipe instanceof BlazeWellRecipe) {
-						if (ClientRenderUtils.isCursorInsideBounds(86, 21, 14, 14, mouseX, mouseY)) {
-							return ImmutableList.of(Component.translatable("jei.category.cmi.water_pump.complete"));
-						}
-						if (ClientRenderUtils.isCursorInsideBounds(102, 21, 14, 14, mouseX, mouseY)) {
-							return ImmutableList.of(Component.translatable("jei.category.cmi.well.nether"));
-						}
-						if (ClientRenderUtils.isCursorInsideBounds(118, 21, 14, 14, mouseX, mouseY)) {
-							return ImmutableList.of(Component.translatable("jei.category.cmi.well.fortress"));
-						}
+					WellDisplay display = WellDisplays.get(recipe);
+					if (display == null) {
+						return Collections.emptyList();
 					}
-					return Collections.emptyList();
+
+					WellAttachment hovered = display.findHovered(mouseX, mouseY);
+					if (hovered == null) {
+						return Collections.emptyList();
+					}
+
+					return ImmutableList.of(Component.translatable(hovered.getTooltipKey()));
 				})
 				.setDraw((recipe, view, graphics, mouseX, mouseY) -> {
-					if (recipe instanceof WaterWellRecipe) {
-						AllGuiTextures.JEI_LONG_ARROW.render(graphics, 75, 36);
-						CmiGuiTextures.STRUCTURE.render(graphics, 101, 20);
-						WATER_WELL.draw(graphics, 30, 5);
-					} else if (recipe instanceof SeaWaterWellRecipe) {
-						AllGuiTextures.JEI_LONG_ARROW.render(graphics, 75, 36);
-						CmiGuiTextures.STRUCTURE.render(graphics, 85, 20);
-						CmiGuiTextures.OCEAN.render(graphics, 101, 20);
-						CmiGuiTextures.HEIGHT.render(graphics, 117, 20);
-						WATER_WELL.draw(graphics, 30, 5);
-					} else if (recipe instanceof LavaWellRecipe) {
-						AllGuiTextures.JEI_LONG_ARROW.render(graphics, 75, 36);
-						CmiGuiTextures.STRUCTURE.render(graphics, 93, 20);
-						CmiGuiTextures.NETHER.render(graphics, 109, 20);
-						LAVA_WELL.draw(graphics, 30, 5);
-					} else if (recipe instanceof BlazeWellRecipe) {
-						AllGuiTextures.JEI_LONG_ARROW.render(graphics, 75, 36);
-						CmiGuiTextures.STRUCTURE.render(graphics, 85, 20);
-						CmiGuiTextures.NETHER.render(graphics, 101, 20);
-						CmiGuiTextures.FORTRESS.render(graphics, 117, 20);
-						BLAZE_WELL.draw(graphics, 30, 5);
+					WellDisplay display = WellDisplays.get(recipe);
+					if (display == null) {
+						return;
 					}
+
+					AllGuiTextures.JEI_LONG_ARROW.render(graphics, ARROW_X, ARROW_Y);
+					for (WellAttachment attachment : display.getAttachments()) {
+						attachment.render(graphics);
+					}
+
+					display.getStructure().draw(graphics, STRUCTURE_X, STRUCTURE_Y);
 				})
 				.build();
 	}

@@ -1,6 +1,6 @@
 package dev.celestiacraft.cmi.common.recipe.well;
 
-public class LavaWellRecipe extends WellRecipe {
+public class LavaWellRecipe implements IWellRecipe {
 	@Override
 	public boolean equals(Object obj) {
 		return obj != null && obj.getClass() == getClass();
