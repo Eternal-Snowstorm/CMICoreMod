@@ -1,16 +1,11 @@
 package dev.celestiacraft.cmi.common.block.solar_panel;
 
-import java.util.EnumSet;
-import java.util.Set;
-
-import org.jetbrains.annotations.Nullable;
-
+import com.simibubi.create.AllTags;
 import dev.celestiacraft.cmi.common.block.solar_panel.array.SolarPanelArray;
 import dev.celestiacraft.cmi.common.block.solar_panel.array.SolarPanelArrayManager;
 import dev.celestiacraft.cmi.common.block.solar_panel.capability.SolarPanelEnergyContainer;
 import dev.celestiacraft.cmi.common.block.solar_panel.capability.SolarPanelEnergyHolder;
 import dev.celestiacraft.cmi.config.common.SolarPanelConfig;
-import dev.celestiacraft.cmi.tags.CmiItemTags;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.api.IContentsListener;
@@ -26,13 +21,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.EnumSet;
+import java.util.Set;
 
 public class SolarPanelBlockEntity extends TileEntitySolarGenerator {
 	private static final String NBT_OUTPUT_SIDES = "OutputSides";
@@ -179,7 +178,7 @@ public class SolarPanelBlockEntity extends TileEntitySolarGenerator {
 	@Override
 	public WrenchResult tryWrench(BlockState state, Player player, InteractionHand hand, BlockHitResult rayTrace) {
 		ItemStack stack = player.getItemInHand(hand);
-		if (player.isShiftKeyDown() || !stack.is(CmiItemTags.WRENCH)) {
+		if (player.isShiftKeyDown() || !stack.is(AllTags.AllItemTags.WRENCH.tag)) {
 			return super.tryWrench(state, player, hand, rayTrace);
 		}
 		Direction side = rayTrace.getDirection();
@@ -220,7 +219,7 @@ public class SolarPanelBlockEntity extends TileEntitySolarGenerator {
 	public void saveAdditional(CompoundTag nbt) {
 		super.saveAdditional(nbt);
 		nbt.putInt(NBT_OUTPUT_SIDES, encodeOutputSides());
-		nbt.putString(NBT_STORED_ENERGY, energyContainer.getEnergy().toString());
+		nbt.putString(NBT_STORED_ENERGY, String.valueOf(energyContainer.getEnergy()));
 	}
 
 	// 输出面打包为位掩码
