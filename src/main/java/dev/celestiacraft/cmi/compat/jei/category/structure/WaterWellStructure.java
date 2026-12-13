@@ -4,7 +4,6 @@ import blusunrize.immersiveengineering.common.blocks.wooden.TreatedWoodStyles;
 import blusunrize.immersiveengineering.common.register.IEBlocks;
 import dev.celestiacraft.cmi.common.register.block.WallBlocks;
 import dev.celestiacraft.cmi.compat.jei.api.structure.WellStructure;
-import dev.celestiacraft.cmi.utils.ModResources;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class WaterWellStructure extends WellStructure {
@@ -30,6 +29,6 @@ public class WaterWellStructure extends WellStructure {
 
 	@Override
 	protected BlockState getSlab() {
-		return ModResources.TREATED_WOOD_SLAB.defaultBlockState();
+		return IEBlocks.TO_SLAB.get(IEBlocks.StoneDecoration.CONCRETE.getId()).defaultBlockState();
 	}
 }

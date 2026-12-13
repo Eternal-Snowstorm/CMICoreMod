@@ -7,7 +7,6 @@ import dev.celestiacraft.cmi.common.register.block.MultiblockBlocks;
 import dev.celestiacraft.cmi.common.register.block.OtherBlocks;
 import dev.celestiacraft.cmi.common.register.block.WallBlocks;
 import dev.celestiacraft.cmi.tags.CmiBlockTags;
-import dev.celestiacraft.cmi.utils.ModResources;
 import dev.celestiacraft.libs.compat.patchouli.multiblock.DefineBlockBuilder;
 import dev.celestiacraft.libs.compat.patchouli.multiblock.PropertyImmutableMap;
 import dev.celestiacraft.libs.compat.patchouli.multiblock.StructureBuilder;
@@ -63,7 +62,7 @@ public class CmiMultiblock {
 				})
 				.define(' ', DefineBlockBuilder::any)
 				.define('E', (builder) -> {
-					builder.map(ModResources.TREATED_WOOD_SLAB.getBlock(), PropertyImmutableMap.create()
+					builder.map(IEBlocks.TO_SLAB.get(IEBlocks.StoneDecoration.CONCRETE.getId()).get(), PropertyImmutableMap.create()
 							.add(SlabBlock.TYPE, SlabType.TOP)
 							.build());
 				}));

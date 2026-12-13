@@ -18,10 +18,18 @@ public class VoidDustCollectorStructure extends StructureAnimation {
 		renderBlock(graphics, MachineBlocks.VOID_DUST_COLLECTOR.getDefaultState()
 						.setValue(BasicBlock.LIT, true)
 						.setValue(BasicBlock.HORIZONTAL_FACING, Direction.SOUTH),
-				0.0F, 1.0F, 0.0F, scale);
+				0.0F,
+				1.0F,
+				0.0F,
+				scale
+		);
 
 		renderBlock(graphics, ModResources.VOID_SPRING.defaultBlockState(),
-				0.0F, 2.0F, 0.0F, scale);
+				0.0F,
+				2.0F,
+				0.0F,
+				scale
+		);
 
 		finish(graphics);
 	}

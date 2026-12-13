@@ -25,8 +25,6 @@ public enum ModResources {
 	VOID_DUST(loadCmi("void_dust")),
 	PARCHMENT(loadCmi("parchment")),
 
-	TREATED_WOOD_SLAB(loadIE("slab_treated_wood_horizontal")),
-
 	COAL_COKE(loadThermal("coal_coke")),
 
 	STEAM(loadMek("steam")),
