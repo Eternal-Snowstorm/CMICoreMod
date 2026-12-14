@@ -1,12 +1,9 @@
 package dev.celestiacraft.cmi.common.block.space_elevator_base_console.render;
 
-import org.joml.Matrix4f;
-
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-
-import dev.celestiacraft.cmi.client.render.SpaceElevatorConsoleScreenState;
 import dev.celestiacraft.cmi.Cmi;
+import dev.celestiacraft.cmi.client.render.SpaceElevatorConsoleScreenState;
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.SpaceElevatorBaseConsoleBlockEntity;
 import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorConsoleDisplayState;
 import dev.celestiacraft.cmi.event.SpaceElevatorWrenchClientHandler;
@@ -15,6 +12,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.ForgeRenderTypes;
+import org.joml.Matrix4f;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
@@ -95,8 +93,7 @@ public class SpaceElevatorScreenLayer extends GeoRenderLayer<SpaceElevatorBaseCo
 	private static TextureRegion getElevatorStateRegion(SpaceElevatorConsoleDisplayState state) {
 		return switch (state) {
 			case COUNTDOWN -> COUNTDOWN;
-			case ASCENDING -> RUNNING;
-			case APPROACHING_STATION -> RUNNING;
+			case ASCENDING, APPROACHING_STATION -> RUNNING;
 			case DOCKED -> SPACE;
 			case READY -> GROUND;
 			case ERROR -> NO_ELEVATOR;
