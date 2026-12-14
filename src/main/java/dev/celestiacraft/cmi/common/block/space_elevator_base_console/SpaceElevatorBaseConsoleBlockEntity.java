@@ -71,6 +71,7 @@ public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements 
 	private static final int ELEVATOR_CHECK_INTERVAL_TICKS = 10;
 	private static final double MATERIAL_SYNC_RADIUS = 32.0D;
 	private static final double SUMMON_FEEDBACK_RADIUS = 16.0D;
+	private static final int ERROR_DISPLAY_TICKS = 100;
 
 	private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
 
@@ -88,6 +89,7 @@ public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements 
 	@Nullable
 	private SpaceElevatorConstructionHandler.SummonRequest pendingSummon;
 	private int summonWaitTicks;
+	private int errorTicks;
 
 	@Getter
 	private final ItemStackHandler inputItems = new ItemStackHandler(ITEM_SLOT_COUNT) {
@@ -311,13 +313,21 @@ public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements 
 		if (pendingSummon == null) {
 			return;
 		}
-		boolean launched = SpaceElevatorConstructionHandler.tryCompleteSummon(pendingSummon);
+		SpaceElevatorConstructionHandler.SummonResult result = SpaceElevatorConstructionHandler.tryCompleteSummon(pendingSummon);
+		if (result == SpaceElevatorConstructionHandler.SummonResult.BUSY) {
+			SpaceElevatorConstructionHandler.finishSummon(pendingSummon);
+			pendingSummon = null;
+			notifySummonBusy(serverLevel);
+			return;
+		}
 		summonWaitTicks--;
+		boolean launched = result == SpaceElevatorConstructionHandler.SummonResult.LAUNCHED;
 		if (launched || summonWaitTicks <= 0) {
 			SpaceElevatorConstructionHandler.finishSummon(pendingSummon);
 			pendingSummon = null;
 			if (!launched) {
 				notifySummonFailure(serverLevel);
+				markDisplayError(serverLevel);
 			}
 		}
 	}
@@ -328,6 +338,22 @@ public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements 
 		for (ServerPlayer player : serverLevel.getEntitiesOfClass(ServerPlayer.class, bounds)) {
 			player.displayClientMessage(Component.translatable("text.cmi.space_elevator.summon_failed"), true);
 		}
+	}
+
+	// 对端电梯忙碌时提示范围内的玩家
+	private void notifySummonBusy(ServerLevel serverLevel) {
+		AABB bounds = AABB.ofSize(Vec3.atCenterOf(worldPosition), SUMMON_FEEDBACK_RADIUS * 2.0D, SUMMON_FEEDBACK_RADIUS * 2.0D, SUMMON_FEEDBACK_RADIUS * 2.0D);
+		for (ServerPlayer player : serverLevel.getEntitiesOfClass(ServerPlayer.class, bounds)) {
+			player.displayClientMessage(Component.translatable("text.cmi.space_elevator.summon_busy"), true);
+		}
+	}
+
+	// 召唤失败时在屏幕显示错误图标
+	private void markDisplayError(ServerLevel serverLevel) {
+		errorTicks = ERROR_DISPLAY_TICKS;
+		elevatorDisplayState = SpaceElevatorConsoleDisplayState.ERROR;
+		setChanged();
+		serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
 	}
 
 	// 检查基座与全部绑定端口周围的红石信号
@@ -351,10 +377,14 @@ public class SpaceElevatorBaseConsoleBlockEntity extends BlockEntity implements 
 		SpaceElevatorEntity elevator = null;
 		if (Math.floorMod(serverLevel.getGameTime() + pos.asLong(), ELEVATOR_CHECK_INTERVAL_TICKS) == 0) {
 			elevator = SpaceElevatorConstructionHandler.getNearbyElevator(serverLevel, pos);
-			boolean nowPresent = elevator != null || SpaceElevatorConstructionHandler.hasOrbitalCounterpart(serverLevel, pos);
+			boolean nowPresent = elevator != null || SpaceElevatorConstructionHandler.isOrbitalCounterpartRecorded(serverLevel, pos);
 			SpaceElevatorConsoleDisplayState displayState = elevator != null
 					? elevator.getConsoleDisplayState()
 					: SpaceElevatorLinkHandler.getElevatorDisplayState(serverLevel, pos);
+			if (entity.errorTicks > 0) {
+				entity.errorTicks -= ELEVATOR_CHECK_INTERVAL_TICKS;
+				displayState = SpaceElevatorConsoleDisplayState.ERROR;
+			}
 			if (nowPresent != entity.elevatorPresent || displayState != entity.elevatorDisplayState) {
 				entity.elevatorPresent = nowPresent;
 				entity.elevatorDisplayState = displayState;

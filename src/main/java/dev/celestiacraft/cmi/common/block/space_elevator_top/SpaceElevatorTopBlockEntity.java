@@ -249,8 +249,17 @@ public class SpaceElevatorTopBlockEntity extends BlockEntity implements GeoBlock
 		if (pendingSummon == null) {
 			return;
 		}
-		boolean launched = SpaceElevatorConstructionHandler.tryCompleteSummon(pendingSummon);
+		SpaceElevatorConstructionHandler.SummonResult result = SpaceElevatorConstructionHandler.tryCompleteSummon(pendingSummon);
+		if (result == SpaceElevatorConstructionHandler.SummonResult.BUSY) {
+			SpaceElevatorConstructionHandler.finishSummon(pendingSummon);
+			pendingSummon = null;
+			if (level instanceof ServerLevel serverLevel) {
+				notifySummonBusy(serverLevel);
+			}
+			return;
+		}
 		summonWaitTicks--;
+		boolean launched = result == SpaceElevatorConstructionHandler.SummonResult.LAUNCHED;
 		if (launched || summonWaitTicks <= 0) {
 			SpaceElevatorConstructionHandler.finishSummon(pendingSummon);
 			pendingSummon = null;
@@ -265,6 +274,14 @@ public class SpaceElevatorTopBlockEntity extends BlockEntity implements GeoBlock
 		AABB bounds = AABB.ofSize(Vec3.atCenterOf(worldPosition), SUMMON_FEEDBACK_RADIUS * 2.0D, SUMMON_FEEDBACK_RADIUS * 2.0D, SUMMON_FEEDBACK_RADIUS * 2.0D);
 		for (ServerPlayer player : serverLevel.getEntitiesOfClass(ServerPlayer.class, bounds)) {
 			player.displayClientMessage(Component.translatable("text.cmi.space_elevator.summon_failed"), true);
+		}
+	}
+
+	// 对端电梯忙碌时提示范围内的玩家
+	private void notifySummonBusy(ServerLevel serverLevel) {
+		AABB bounds = AABB.ofSize(Vec3.atCenterOf(worldPosition), SUMMON_FEEDBACK_RADIUS * 2.0D, SUMMON_FEEDBACK_RADIUS * 2.0D, SUMMON_FEEDBACK_RADIUS * 2.0D);
+		for (ServerPlayer player : serverLevel.getEntitiesOfClass(ServerPlayer.class, bounds)) {
+			player.displayClientMessage(Component.translatable("text.cmi.space_elevator.summon_busy"), true);
 		}
 	}
 

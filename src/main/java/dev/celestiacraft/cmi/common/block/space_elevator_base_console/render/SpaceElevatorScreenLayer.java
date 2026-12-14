@@ -36,6 +36,10 @@ public class SpaceElevatorScreenLayer extends GeoRenderLayer<SpaceElevatorBaseCo
 	private static final TextureRegion TRANSFER_ACTIVE = new TextureRegion(484.0F, 492.0F, 512.0F, 512.0F);
 	private static final TextureRegion TRANSFER_FINISHED = new TextureRegion(484.0F, 472.0F, 512.0F, 492.0F);
 
+	// 找不到对端电梯时整体替换成错误贴图
+	private static final ResourceLocation ERROR_TEXTURE = Cmi.loadResource("textures/block/space_elevator_screens/error.png");
+	private static final RenderType ERROR_SCREEN_TYPE = ForgeRenderTypes.getUnlitTranslucent(ERROR_TEXTURE, false);
+
 	private static final float LEFT_MONITOR_X_MIN = -22.0F / 16.0F;
 	private static final float LEFT_MONITOR_X_MAX = -8.0F / 16.0F;
 	private static final float CENTER_MONITOR_X_MIN = -7.0F / 16.0F;
@@ -67,6 +71,11 @@ public class SpaceElevatorScreenLayer extends GeoRenderLayer<SpaceElevatorBaseCo
 			return;
 		}
 
+		if (animatable.getElevatorDisplayState() == SpaceElevatorConsoleDisplayState.ERROR) {
+			addAllMonitorsFullTexture(bufferSource.getBuffer(ERROR_SCREEN_TYPE), pose, packedOverlay);
+			return;
+		}
+
 		if (!animatable.isElevatorPresent()) {
 			addToAllMonitors(screenBuffer, pose, NO_ELEVATOR, packedOverlay);
 			return;
@@ -90,7 +99,23 @@ public class SpaceElevatorScreenLayer extends GeoRenderLayer<SpaceElevatorBaseCo
 			case APPROACHING_STATION -> RUNNING;
 			case DOCKED -> SPACE;
 			case READY -> GROUND;
+			case ERROR -> NO_ELEVATOR;
 		};
+	}
+
+	// 用整张贴图覆盖三块显示器, 用于错误提示
+	private static void addAllMonitorsFullTexture(VertexConsumer buffer, Matrix4f pose, int packedOverlay) {
+		addFullTextureQuad(buffer, pose, LEFT_MONITOR_X_MIN, LEFT_MONITOR_X_MAX, packedOverlay);
+		addFullTextureQuad(buffer, pose, CENTER_MONITOR_X_MIN, CENTER_MONITOR_X_MAX, packedOverlay);
+		addFullTextureQuad(buffer, pose, RIGHT_MONITOR_X_MIN, RIGHT_MONITOR_X_MAX, packedOverlay);
+	}
+
+	// 画一个 UV 占满贴图的屏幕四边形
+	private static void addFullTextureQuad(VertexConsumer buffer, Matrix4f pose, float xMin, float xMax, int packedOverlay) {
+		addVertex(buffer, pose, xMin, MONITOR_Y_MAX, MONITOR_Z, 1.0F, 0.0F, LightTexture.FULL_BRIGHT, packedOverlay);
+		addVertex(buffer, pose, xMax, MONITOR_Y_MAX, MONITOR_Z, 0.0F, 0.0F, LightTexture.FULL_BRIGHT, packedOverlay);
+		addVertex(buffer, pose, xMax, MONITOR_Y_MIN, MONITOR_Z, 0.0F, 1.0F, LightTexture.FULL_BRIGHT, packedOverlay);
+		addVertex(buffer, pose, xMin, MONITOR_Y_MIN, MONITOR_Z, 1.0F, 1.0F, LightTexture.FULL_BRIGHT, packedOverlay);
 	}
 
 	private static void addToAllMonitors(VertexConsumer buffer, Matrix4f pose, TextureRegion region, int packedOverlay) {

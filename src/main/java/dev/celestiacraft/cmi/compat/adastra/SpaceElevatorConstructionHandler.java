@@ -42,7 +42,7 @@ public class SpaceElevatorConstructionHandler {
 	private static final double EXISTING_ELEVATOR_RADIUS = 4.0D;
 	private static final double GROUND_BASE_LINK_RADIUS = 16.0D;
 	public static final double PLATFORM_SURFACE_OFFSET = 2.0D + 1.0D / 16.0D;
-	public static final int SUMMON_TIMEOUT_TICKS = 10;
+	public static final int SUMMON_TIMEOUT_TICKS = 60;
 	private static final double ROCKET_DETECTION_HALF_WIDTH = 2.5D;
 	private static final double ROCKET_DETECTION_HEIGHT = 8.0D;
 
@@ -257,6 +257,23 @@ public class SpaceElevatorConstructionHandler {
 		return found;
 	}
 
+	// 仅按落盘记录判断对端是否有电梯, 不触发区块加载
+	public static boolean isOrbitalCounterpartRecorded(ServerLevel groundLevel, BlockPos groundAnchor) {
+		ServerLevel orbitLevel = AdAstraSpaceElevatorTravelCompat.getOrbitLevel(groundLevel);
+		if (orbitLevel == null) {
+			return false;
+		}
+		SpaceElevatorLinkHandler.LinkTarget link = SpaceElevatorLinkHandler.findByGroundAnchor(
+				orbitLevel, groundLevel.dimension(), groundAnchor);
+		if (link == null || link.orbitAnchor() == null) {
+			link = SpaceElevatorLinkHandler.findNearestByGroundBase(orbitLevel, groundLevel.dimension(), groundAnchor, GROUND_BASE_LINK_RADIUS);
+		}
+		if (link == null || link.orbitAnchor() == null) {
+			return false;
+		}
+		return SpaceElevatorLinkHandler.isElevatorPresent(orbitLevel, link.stationPos());
+	}
+
 	// 本地无电梯时解析对端锚点并强加载, 等待实体加入世界
 	@Nullable
 	public static SummonRequest prepareSummon(ServerLevel level, BlockPos anchorPos) {
@@ -308,22 +325,22 @@ public class SpaceElevatorConstructionHandler {
 	}
 
 	// 对端电梯被加载后触发发射, 发射后由电梯自行持有加载票据
-	public static boolean tryCompleteSummon(SummonRequest request) {
+	public static SummonResult tryCompleteSummon(SummonRequest request) {
 		ServerLevel counterpartLevel = request.level();
 		BlockPos counterpartAnchor = request.anchor();
 		SpaceElevatorChunkLoader.loadCenter(counterpartLevel, counterpartAnchor);
 		SpaceElevatorEntity counterpart = getNearbyElevator(counterpartLevel, counterpartAnchor);
 		if (counterpart == null) {
-			return false;
+			return SummonResult.WAITING;
 		}
 		if (counterpart.isCurrentlyTransporting() || !counterpart.getPassengers().isEmpty()) {
-			return false;
+			return SummonResult.BUSY;
 		}
-		boolean launched = counterpart.requestLaunchByRedstone();
-		if (launched) {
-			counterpart.holdAnchorChunks();
+		if (!counterpart.requestLaunchByRedstone()) {
+			return SummonResult.WAITING;
 		}
-		return launched;
+		counterpart.holdAnchorChunks();
+		return SummonResult.LAUNCHED;
 	}
 
 	@Nullable
@@ -384,6 +401,7 @@ public class SpaceElevatorConstructionHandler {
 		elevator.setAnchor(anchorPos);
 		elevator.setYRot(180.0F);
 		elevator.setYBodyRot(180.0F);
+		SpaceElevatorChunkLoader.loadCenterHard(level, anchorPos);
 		level.addFreshEntity(elevator);
 		return true;
 	}
@@ -396,6 +414,13 @@ public class SpaceElevatorConstructionHandler {
 
 	// 一次召唤请求, 记录对端世界, 锚点与临时票据句柄
 	public record SummonRequest(ServerLevel level, BlockPos anchor, String ticketId) {
+	}
+
+	// 召唤尝试的三种结果, 供调用方区分等待与忙碌
+	public enum SummonResult {
+		WAITING,
+		BUSY,
+		LAUNCHED
 	}
 
 	public enum ConstructResult {

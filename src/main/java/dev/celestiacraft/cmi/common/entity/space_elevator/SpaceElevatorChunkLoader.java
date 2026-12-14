@@ -3,6 +3,7 @@ package dev.celestiacraft.cmi.common.entity.space_elevator;
 import dev.celestiacraft.cmi.Cmi;
 import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
@@ -22,6 +23,8 @@ public class SpaceElevatorChunkLoader {
 	private static final int FORCED_RELEASE_DELAY_TICKS = 200;
 	// 1.20.1 的票据不会自动过期, 一律由句柄显式释放
 	private static final TicketType<String> ANCHOR_TICKET = TicketType.create("cmi_space_elevator_anchor", String::compareTo);
+	// 落盘索引的票据句柄由锚点坐标派生, 保证重复申请幂等
+	private static final String REGISTRY_TICKET_PREFIX = "cmi_space_elevator_flight:";
 	private static final Set<SpaceElevatorEntity> TRACKED = Collections.newSetFromMap(new WeakHashMap<>());
 	private static final Set<CargoRocketEntity> TRACKED_ROCKETS = Collections.newSetFromMap(new WeakHashMap<>());
 	private static final List<ForcedChunk> FORCED_CHUNKS = new ArrayList<>();
@@ -73,17 +76,23 @@ public class SpaceElevatorChunkLoader {
 		}
 	}
 
-	// 每 20 tick 校正票据, 同时推进强制加载计时
+	// 每 20 tick 校正票据并保活落盘索引里的电梯
 	@SubscribeEvent
 	public static void onServerTick(TickEvent.ServerTickEvent event) {
 		if (event.phase != TickEvent.Phase.END) {
 			return;
 		}
 		tickForcedChunks();
-		if (TRACKED.isEmpty() && TRACKED_ROCKETS.isEmpty()) {
+		if (event.getServer().getTickCount() % REFRESH_INTERVAL_TICKS != 0) {
 			return;
 		}
-		if (event.getServer().getTickCount() % REFRESH_INTERVAL_TICKS != 0) {
+		refreshTrackedElevators();
+		refreshFlightAnchors(event.getServer());
+	}
+
+	// 校正内存中已登记的电梯与火箭票据
+	private static void refreshTrackedElevators() {
+		if (TRACKED.isEmpty() && TRACKED_ROCKETS.isEmpty()) {
 			return;
 		}
 		for (SpaceElevatorEntity elevator : new ArrayList<>(TRACKED)) {
@@ -102,11 +111,52 @@ public class SpaceElevatorChunkLoader {
 		}
 	}
 
+	// 按落盘索引保活飞行中的电梯锚点, 重启与失联都能自愈
+	private static void refreshFlightAnchors(MinecraftServer server) {
+		for (ServerLevel level : server.getAllLevels()) {
+			for (BlockPos anchor : SpaceElevatorFlightRegistry.getAnchors(level)) {
+				refreshFlightAnchor(level, anchor);
+			}
+		}
+	}
+
+	// 单个锚点已 ticking 则跳过, 否则补票并校验锚点方块
+	private static void refreshFlightAnchor(ServerLevel level, BlockPos anchor) {
+		if (isEntityTicking(level, anchor)) {
+			return;
+		}
+		String handle = registryTicketId(anchor);
+		hold(level, anchor, handle);
+		loadCenter(level, anchor);
+		if (SpaceElevatorAnchors.isValidAnchor(level, anchor)) {
+			return;
+		}
+		release(level, anchor, handle);
+		SpaceElevatorFlightRegistry.untrack(level, anchor);
+	}
+
+	// 由锚点坐标派生出稳定的票据句柄
+	private static String registryTicketId(BlockPos anchor) {
+		return REGISTRY_TICKET_PREFIX + anchor.asLong();
+	}
+
+	// 释放某锚点的保活票据并从索引中销账
+	public static void releaseFlightAnchor(ServerLevel level, BlockPos anchor) {
+		release(level, anchor, registryTicketId(anchor));
+		SpaceElevatorFlightRegistry.untrack(level, anchor);
+	}
+
+	// 判断锚点区块是否已进入实体 tick 范围
+	public static boolean isEntityTicking(ServerLevel level, BlockPos anchorPos) {
+		ChunkPos chunkPos = new ChunkPos(anchorPos);
+		return level.getChunkSource().chunkMap.getDistanceManager().inEntityTickingRange(chunkPos.toLong());
+	}
+
 	// 描述锚点区块的加载与实体 tick 状态
 	public static String describeAnchorState(ServerLevel level, BlockPos anchorPos) {
 		ChunkPos chunkPos = new ChunkPos(anchorPos);
 		boolean loaded = level.getChunkSource().getChunkNow(chunkPos.x, chunkPos.z) != null;
-		boolean entityTicking = level.getChunkSource().chunkMap.getDistanceManager().inEntityTickingRange(chunkPos.toLong());
+		boolean entityTicking = isEntityTicking(level, anchorPos);
 		return "维度=" + level.dimension().location() + " 区块=" + chunkPos.x + "," + chunkPos.z + " 已加载=" + loaded + " 实体tick=" + entityTicking;
 	}
 
@@ -144,6 +194,13 @@ public class SpaceElevatorChunkLoader {
 	// 立即把停泊点区块读入内存
 	public static void loadCenter(ServerLevel level, BlockPos anchorPos) {
 		ChunkPos center = new ChunkPos(anchorPos);
+		level.getChunk(center.x, center.z);
+	}
+
+	// 用短期票据加载锚点区块并保证方块实体就绪
+	public static void loadCenterHard(ServerLevel level, BlockPos anchorPos) {
+		ChunkPos center = new ChunkPos(anchorPos);
+		level.getChunkSource().addRegionTicket(TicketType.PORTAL, center, 1, anchorPos);
 		level.getChunk(center.x, center.z);
 	}
 

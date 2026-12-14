@@ -8,7 +8,8 @@ public enum SpaceElevatorConsoleDisplayState {
 	COUNTDOWN("countdown"),
 	ASCENDING("ascending"),
 	APPROACHING_STATION("approaching_station"),
-	DOCKED("docked");
+	DOCKED("docked"),
+	ERROR("error");
 
 	private final String serializedName;
 

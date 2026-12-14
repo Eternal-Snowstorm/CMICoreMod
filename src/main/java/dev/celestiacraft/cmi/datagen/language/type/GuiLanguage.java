@@ -168,6 +168,11 @@ public class GuiLanguage extends LanguageGenerate {
 				"对端电梯当前无法被召唤到这里. "
 		);
 		addCustomLang(
+				"text.cmi.space_elevator.summon_busy",
+				"The elevator at the other end is busy right now.",
+				"对端电梯正在运行中, 请稍后再试. "
+		);
+		addCustomLang(
 				"text.cmi.space_elevator.too_far",
 				"You are too far away from the anchor to deploy the space elevator.",
 				"你距离锚点太远, 无法部署太空电梯. "
