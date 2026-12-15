@@ -27,13 +27,13 @@ public class CmiGlobal {
 	private static String modPackState = "Beta";
 
 	@Getter
-	public static boolean isHotfix = false;
+	public static boolean isHotfix = true;
 
 	/**
 	 * Modpack数字版本号
 	 */
 	@Getter
-	private static String modpackNumberVersion = "2.5.0";
+	private static String modpackNumberVersion = "2.5.1";
 
 	/**
 	 * 定义版本号

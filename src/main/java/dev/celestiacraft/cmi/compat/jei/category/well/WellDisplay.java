@@ -3,16 +3,12 @@ package dev.celestiacraft.cmi.compat.jei.category.well;
 import dev.celestiacraft.cmi.compat.jei.api.structure.WellStructure;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.material.Fluid;
 
 import java.util.List;
 
 @Getter
 @AllArgsConstructor
 public class WellDisplay {
-	private final Fluid output;
-	private final ItemStack bucket;
 	private final WellStructure structure;
 	private final List<WellAttachment> attachments;
 

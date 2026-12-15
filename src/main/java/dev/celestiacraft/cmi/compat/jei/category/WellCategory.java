@@ -33,15 +33,10 @@ public class WellCategory {
 				.setIcon(WallBlocks.WATER_WELL.asStack())
 				.setBackground(0, 0)
 				.setRecipe((builder, recipe, group) -> {
-					WellDisplay display = WellDisplays.get(recipe);
-					if (display == null) {
-						return;
-					}
-
 					builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, OUTPUT_Y)
 							.setBackground(CreateRecipeCategory.getRenderedSlot(), -1, -1)
-							.addFluidStack(display.getOutput(), INFINITE)
-							.addItemStack(display.getBucket());
+							.addFluidStack(recipe.getFluid(), INFINITE)
+							.addItemStack(recipe.getBucket().getDefaultInstance());
 				})
 				.setTooltips((recipe, view, mouseX, mouseY) -> {
 					WellDisplay display = WellDisplays.get(recipe);
