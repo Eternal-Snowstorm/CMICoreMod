@@ -13,7 +13,7 @@ public class GeneralAstronauticPlatformItemModel extends GeoModel<GeneralAstrona
 
 	@Override
 	public ResourceLocation getTextureResource(GeneralAstronauticPlatformBlockItem animatable) {
-		return Cmi.loadResource("textures/block/space_elevator_base.png");
+		return Cmi.loadResource("textures/block/general_astronautic_platform.png");
 	}
 
 	@Override

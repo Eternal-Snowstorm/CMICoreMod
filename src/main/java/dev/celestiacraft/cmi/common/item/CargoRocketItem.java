@@ -2,12 +2,14 @@ package dev.celestiacraft.cmi.common.item;
 
 import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketEntity;
 import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketTier;
+import dev.celestiacraft.cmi.common.block.general_astronautic_platform.PlatformDockTable;
 import dev.celestiacraft.cmi.compat.adastra.SpaceElevatorConstructionHandler;
 import dev.celestiacraft.libs.api.register.item.BasicItem;
 import lombok.Getter;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -71,6 +73,17 @@ public class CargoRocketItem extends BasicItem implements GeoItem {
 		Entity entity = entityType.get().create(level);
 		if (!(entity instanceof CargoRocketEntity rocket)) {
 			return InteractionResult.PASS;
+		}
+
+		if (level.getServer() == null) {
+			rocket.discard();
+			return InteractionResult.PASS;
+		}
+		GlobalPos platform = GlobalPos.of(level.dimension(), anchor);
+		if (!PlatformDockTable.get(level.getServer()).tryDock(platform, rocket.getDockId())) {
+			rocket.discard();
+			notify(player, "text.cmi.cargo_rocket.base_has_rocket");
+			return InteractionResult.CONSUME;
 		}
 
 		double surfaceY = SpaceElevatorConstructionHandler.platformSurfaceY(anchor);

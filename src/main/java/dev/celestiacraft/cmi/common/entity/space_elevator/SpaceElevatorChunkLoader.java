@@ -1,30 +1,34 @@
 package dev.celestiacraft.cmi.common.entity.space_elevator;
 
+import java.util.*;
+
 import dev.celestiacraft.cmi.Cmi;
 import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.DistanceManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.*;
-
 @Mod.EventBusSubscriber(modid = Cmi.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class SpaceElevatorChunkLoader {
-	// 票据等级为 33 减 distance, 2 得实体 ticking, 0 得仅加载
+	// 临时票据等级为 33 减 distance, 2 得实体 ticking, 0 得仅加载
 	private static final int CENTER_TICKET_DISTANCE = 2;
 	private static final int NEIGHBOR_TICKET_DISTANCE = 0;
+	// 锚点常驻票据: 中心单区块实体 ticking, 飞行时周围八区块仅加载
+	private static final int ANCHOR_CENTER_LEVEL = 31;
+	private static final int ANCHOR_NEIGHBOR_LEVEL = 33;
 	private static final int REFRESH_INTERVAL_TICKS = 20;
 	// 到达后保持强制加载的时长, 让实体进入服务端 tick 列表
 	private static final int FORCED_RELEASE_DELAY_TICKS = 200;
 	// 1.20.1 的票据不会自动过期, 一律由句柄显式释放
 	private static final TicketType<String> ANCHOR_TICKET = TicketType.create("cmi_space_elevator_anchor", String::compareTo);
-	// 落盘索引的票据句柄由锚点坐标派生, 保证重复申请幂等
-	private static final String REGISTRY_TICKET_PREFIX = "cmi_space_elevator_flight:";
+	// 锚点票据句柄由坐标派生, 保证重复申请幂等
+	private static final String ANCHOR_TICKET_PREFIX = "cmi_space_elevator_anchor:";
 	private static final Set<SpaceElevatorEntity> TRACKED = Collections.newSetFromMap(new WeakHashMap<>());
 	private static final Set<CargoRocketEntity> TRACKED_ROCKETS = Collections.newSetFromMap(new WeakHashMap<>());
 	private static final List<ForcedChunk> FORCED_CHUNKS = new ArrayList<>();
@@ -76,7 +80,7 @@ public class SpaceElevatorChunkLoader {
 		}
 	}
 
-	// 每 20 tick 校正票据并保活落盘索引里的电梯
+	// 每 20 tick 校正票据并保活索引里的电梯
 	@SubscribeEvent
 	public static void onServerTick(TickEvent.ServerTickEvent event) {
 		if (event.phase != TickEvent.Phase.END) {
@@ -111,39 +115,81 @@ public class SpaceElevatorChunkLoader {
 		}
 	}
 
-	// 按落盘索引保活飞行中的电梯锚点, 重启与失联都能自愈
+	// 按落盘索引保活全部电梯锚点, 重启与失联都能自愈
 	private static void refreshFlightAnchors(MinecraftServer server) {
 		for (ServerLevel level : server.getAllLevels()) {
 			for (BlockPos anchor : SpaceElevatorFlightRegistry.getAnchors(level)) {
-				refreshFlightAnchor(level, anchor);
+				refreshAnchor(level, anchor);
 			}
 		}
 	}
 
-	// 单个锚点已 ticking 则跳过, 否则补票并校验锚点方块
-	private static void refreshFlightAnchor(ServerLevel level, BlockPos anchor) {
-		if (isEntityTicking(level, anchor)) {
-			return;
-		}
-		String handle = registryTicketId(anchor);
-		hold(level, anchor, handle);
+	// 常驻保活锚点并校验方块, 失效则销账
+	private static void refreshAnchor(ServerLevel level, BlockPos anchor) {
+		holdAnchor(level, anchor, false);
 		loadCenter(level, anchor);
 		if (SpaceElevatorAnchors.isValidAnchor(level, anchor)) {
 			return;
 		}
-		release(level, anchor, handle);
-		SpaceElevatorFlightRegistry.untrack(level, anchor);
+		releaseFlightAnchor(level, anchor);
 	}
 
 	// 由锚点坐标派生出稳定的票据句柄
-	private static String registryTicketId(BlockPos anchor) {
-		return REGISTRY_TICKET_PREFIX + anchor.asLong();
+	private static String anchorTicketId(BlockPos anchor) {
+		return ANCHOR_TICKET_PREFIX + anchor.asLong();
 	}
 
-	// 释放某锚点的保活票据并从索引中销账
-	public static void releaseFlightAnchor(ServerLevel level, BlockPos anchor) {
-		release(level, anchor, registryTicketId(anchor));
-		SpaceElevatorFlightRegistry.untrack(level, anchor);
+	// 取维度的票据管理器
+	private static DistanceManager distanceManager(ServerLevel level) {
+		return level.getChunkSource().chunkMap.getDistanceManager();
+	}
+
+	// 保活锚点: 中心区块实体 ticking, 可选弱加载周围八区块
+	public static void holdAnchor(ServerLevel level, BlockPos anchorPos, boolean withNeighbors) {
+		DistanceManager manager = distanceManager(level);
+		String handle = anchorTicketId(anchorPos);
+		ChunkPos center = new ChunkPos(anchorPos);
+		manager.addTicket(ANCHOR_TICKET, center, ANCHOR_CENTER_LEVEL, handle);
+		if (!withNeighbors) {
+			return;
+		}
+		holdNeighbors(manager, center, handle);
+	}
+
+	// 给周围八个区块加仅加载票据
+	private static void holdNeighbors(DistanceManager manager, ChunkPos center, String handle) {
+		for (int offsetX = -1; offsetX <= 1; offsetX++) {
+			for (int offsetZ = -1; offsetZ <= 1; offsetZ++) {
+				if (offsetX == 0 && offsetZ == 0) {
+					continue;
+				}
+				ChunkPos neighbor = new ChunkPos(center.x + offsetX, center.z + offsetZ);
+				manager.addTicket(ANCHOR_TICKET, neighbor, ANCHOR_NEIGHBOR_LEVEL, handle);
+			}
+		}
+	}
+
+	// 释放锚点全部保活票据
+	public static void releaseAnchor(ServerLevel level, BlockPos anchorPos) {
+		DistanceManager manager = distanceManager(level);
+		String handle = anchorTicketId(anchorPos);
+		ChunkPos center = new ChunkPos(anchorPos);
+		manager.removeTicket(ANCHOR_TICKET, center, ANCHOR_CENTER_LEVEL, handle);
+		for (int offsetX = -1; offsetX <= 1; offsetX++) {
+			for (int offsetZ = -1; offsetZ <= 1; offsetZ++) {
+				if (offsetX == 0 && offsetZ == 0) {
+					continue;
+				}
+				ChunkPos neighbor = new ChunkPos(center.x + offsetX, center.z + offsetZ);
+				manager.removeTicket(ANCHOR_TICKET, neighbor, ANCHOR_NEIGHBOR_LEVEL, handle);
+			}
+		}
+	}
+
+	// 释放锚点票据并从落盘索引中销账
+	public static void releaseFlightAnchor(ServerLevel level, BlockPos anchorPos) {
+		releaseAnchor(level, anchorPos);
+		SpaceElevatorFlightRegistry.untrack(level, anchorPos);
 	}
 
 	// 判断锚点区块是否已进入实体 tick 范围
@@ -160,14 +206,14 @@ public class SpaceElevatorChunkLoader {
 		return "维度=" + level.dimension().location() + " 区块=" + chunkPos.x + "," + chunkPos.z + " 已加载=" + loaded + " 实体tick=" + entityTicking;
 	}
 
-	// 申请一组加载票据并返回句柄
+	// 申请一组临时加载票据并返回句柄
 	public static String hold(ServerLevel level, BlockPos anchorPos) {
 		String handle = UUID.randomUUID().toString();
 		hold(level, anchorPos, handle);
 		return handle;
 	}
 
-	// 用指定句柄申请一组加载票据, 中心强加载周边弱加载
+	// 用指定句柄申请临时票据, 中心强加载周边弱加载
 	public static void hold(ServerLevel level, BlockPos anchorPos, String handle) {
 		ChunkPos center = new ChunkPos(anchorPos);
 		for (int offsetX = -1; offsetX <= 1; offsetX++) {
@@ -179,7 +225,7 @@ public class SpaceElevatorChunkLoader {
 		}
 	}
 
-	// 按句柄释放一组加载票据
+	// 按句柄释放临时票据
 	public static void release(ServerLevel level, BlockPos anchorPos, String handle) {
 		ChunkPos center = new ChunkPos(anchorPos);
 		for (int offsetX = -1; offsetX <= 1; offsetX++) {

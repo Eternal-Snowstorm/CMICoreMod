@@ -45,7 +45,6 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.Comparator;
 
 public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implements GeoBlockEntity, ISpaceElevatorIoHost {
-	private static final String TAG_BOUND_PLATFORM = "BoundPlatform";
 	private static final String TAG_DISPLAY_STATE = "DisplayState";
 	private static final double NOTIFY_RADIUS = 32.0D;
 	private static final int FAILURE_DISPLAY_TICKS = 100;
@@ -70,9 +69,6 @@ public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implement
 	@Nullable
 	private AstronauticPlatformDisplayState displayOverride;
 
-	@Nullable
-	private GlobalPos boundPlatform;
-
 	public GeneralAstronauticPlatformBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
 	}
@@ -90,8 +86,6 @@ public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implement
 	public void onLoad() {
 		super.onLoad();
 		rebuildCaps();
-		PlatformBindingHandler.applyPending(this);
-		PlatformBindingHandler.validate(this);
 		refreshDisplay();
 	}
 
@@ -247,16 +241,17 @@ public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implement
 		return false;
 	}
 
-	// 货用火箭直接发往绑定平台, 客运火箭需玩家与燃料
+	// 货用火箭按自身航线目标发射, 客运火箭需玩家与燃料
 	private void launchRocket() {
 		CargoRocketEntity cargo = findRocket();
 		if (cargo != null) {
-			GlobalPos target = boundPlatform;
+			GlobalPos target = cargo.getRouteTarget();
 			if (target == null) {
-				notifyLaunchFailure(RocketLaunchResult.NO_BINDING);
+				notifyLaunchFailure(RocketLaunchResult.NO_ROUTE);
+				showLaunchResult(RocketLaunchResult.NO_ROUTE);
 				return;
 			}
-			RocketLaunchResult result = cargo.launch(target);
+			RocketLaunchResult result = cargo.launch(target, ensureDock(cargo));
 			notifyLaunchFailure(result);
 			showLaunchResult(result);
 			return;
@@ -275,6 +270,20 @@ public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implement
 			return;
 		}
 		rocket.initiateLaunchSequence();
+	}
+
+	// 取平台自身坐标, 占位缺失时补登记一次停泊
+	@Nullable
+	private GlobalPos ensureDock(CargoRocketEntity cargo) {
+		if (level == null || level.getServer() == null) {
+			return null;
+		}
+		GlobalPos self = GlobalPos.of(level.dimension(), worldPosition);
+		PlatformDockTable dock = PlatformDockTable.get(level.getServer());
+		if (dock.isFree(self)) {
+			dock.tryDock(self, cargo.getDockId());
+		}
+		return self;
 	}
 
 	// 把发射结果映射为屏幕图标, 目标被占用单独区分
@@ -341,13 +350,10 @@ public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implement
 	}
 
 	private AstronauticPlatformDisplayState resolveBaseDisplayState() {
-		if (boundPlatform == null) {
-			return AstronauticPlatformDisplayState.NONE;
-		}
 		if (hasAnyRocket()) {
 			return AstronauticPlatformDisplayState.BOUND_ROCKET;
 		}
-		return AstronauticPlatformDisplayState.BOUND_EMPTY;
+		return AstronauticPlatformDisplayState.NONE;
 	}
 
 	private void setDisplayState(AstronauticPlatformDisplayState state) {
@@ -411,16 +417,12 @@ public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implement
 	@Override
 	protected void saveAdditional(@NotNull CompoundTag tag) {
 		super.saveAdditional(tag);
-		if (boundPlatform != null) {
-			PlatformBindingHandler.write(tag, TAG_BOUND_PLATFORM, boundPlatform);
-		}
 		tag.putString(TAG_DISPLAY_STATE, displayState.name());
 	}
 
 	@Override
 	public void load(@NotNull CompoundTag tag) {
 		super.load(tag);
-		boundPlatform = PlatformBindingHandler.read(tag, TAG_BOUND_PLATFORM);
 		displayState = AstronauticPlatformDisplayState.fromName(tag.contains(TAG_DISPLAY_STATE) ? tag.getString(TAG_DISPLAY_STATE) : null);
 	}
 
@@ -432,28 +434,5 @@ public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implement
 	@Override
 	public @Nullable ClientboundBlockEntityDataPacket getUpdatePacket() {
 		return ClientboundBlockEntityDataPacket.create(this);
-	}
-
-	// 取已绑定的对端平台坐标
-	@Nullable
-	public GlobalPos getBoundPlatform() {
-		return boundPlatform;
-	}
-
-	// 记录对端平台坐标, 不写入对端
-	public void setBoundPlatform(@Nullable GlobalPos pos) {
-		boundPlatform = pos;
-		setChanged();
-		refreshDisplay();
-	}
-
-	// 清除绑定记录
-	public void clearBoundPlatform() {
-		if (boundPlatform == null) {
-			return;
-		}
-		boundPlatform = null;
-		setChanged();
-		refreshDisplay();
 	}
 }

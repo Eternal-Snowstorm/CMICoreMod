@@ -1,6 +1,7 @@
 package dev.celestiacraft.cmi.common.block.general_astronautic_platform;
 
 import java.util.Map;
+import java.util.List;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -26,10 +27,12 @@ import dev.celestiacraft.libs.api.register.block.IEntityBlock;
 import earth.terrarium.adastra.common.entities.vehicles.Rocket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.InteractionHand;
@@ -46,6 +49,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -54,9 +58,9 @@ import net.minecraftforge.client.model.generators.ConfiguredModel;
 
 public class GeneralAstronauticPlatformBlock extends BasicBlock implements IBE<GeneralAstronauticPlatformBlockEntity> {
 	private static final Map<Vec3i, IoPortType> IO_TYPES = Map.of(
-			new Vec3i(-2, 0, 0), IoPortType.INPUT_ITEM,
-			new Vec3i(2, 0, 0), IoPortType.OUTPUT_ITEM,
-			new Vec3i(-2, 1, 0), IoPortType.INPUT_FLUID
+			new Vec3i(-2, 1, 0), IoPortType.INPUT_ITEM,
+			new Vec3i(2, 1, 0), IoPortType.OUTPUT_ITEM,
+			new Vec3i(0, 0, -2), IoPortType.INPUT_FLUID
 	);
 
 	private static final Direction[] ROTATION_DIRECTIONS = {
@@ -201,11 +205,13 @@ public class GeneralAstronauticPlatformBlock extends BasicBlock implements IBE<G
 		super.onRemove(state, level, pos, newState, moved);
 	}
 
-	// 平台被破坏时解除双方绑定
+	// 平台被破坏时释放加载票据并清掉占位
 	private static void releaseBinding(@NotNull Level level, @NotNull BlockPos pos) {
 		if (level.getBlockEntity(pos) instanceof GeneralAstronauticPlatformBlockEntity platform) {
 			platform.releaseLandingLoad();
-			PlatformBindingHandler.release(platform);
+		}
+		if (level.getServer() != null) {
+			PlatformDockTable.get(level.getServer()).clearPlatform(GlobalPos.of(level.dimension(), pos));
 		}
 	}
 
@@ -270,6 +276,18 @@ public class GeneralAstronauticPlatformBlock extends BasicBlock implements IBE<G
 				portBe.setControllerPos(controllerPos);
 			}
 		}
+	}
+
+	// 在指定位置生成平台方块并部署其端口
+	public static void placeSite(@NotNull ServerLevel level, @NotNull BlockPos pos) {
+		level.setBlockAndUpdate(pos, SpaceElevatorBlocks.GENERAL_ASTRONAUTIC_PLATFORM.getDefaultState());
+		deployStructure(level, pos);
+	}
+
+	// 平台不由破坏掉落, 只随空间站结构生成
+	@Override
+	public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+		return List.of();
 	}
 
 	public static void dismantleStructure(@NotNull Level level, @NotNull BlockPos controllerPos) {

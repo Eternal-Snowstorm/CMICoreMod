@@ -6,6 +6,7 @@ public enum RocketLaunchResult {
 	BUSY(""),
 	NOT_SERVER(""),
 	NO_BINDING("cargo_rocket.no_binding"),
+	NO_ROUTE("cargo_rocket.no_route"),
 	NO_DIMENSION("cargo_rocket.no_dimension"),
 	NO_PLATFORM("cargo_rocket.no_platform"),
 	OCCUPIED("cargo_rocket.occupied"),

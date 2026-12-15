@@ -127,13 +127,8 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	private boolean transferringToCounterpart;
 	private int wrenchStrikeCount;
 	private long lastWrenchStrikeTick;
-	@Nullable
-	private ServerLevel anchorChunkLevel;
-	@Nullable
-	private BlockPos anchorChunkPos;
 	private boolean anchorChunksHeld;
-	@Nullable
-	private String anchorTicketId;
+	private boolean anchorNeighborsHeld;
 
 	private final CargoItemContainer cargoItems = new CargoItemContainer(CARGO_ITEM_SLOTS);
 	@Getter
@@ -457,7 +452,8 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		}
 		transferringToCounterpart = true;
 		movePassengersToCounterpart(targetLevel, counterpart);
-		clearTransport();
+		clearTransport(false);
+		SpaceElevatorChunkLoader.releaseFlightAnchor(serverLevel, getAnchor());
 		discard();
 	}
 
@@ -513,6 +509,7 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 			SpaceElevatorAnchors.onElevatorArrived(serverLevel, getAnchor());
 		}
 		clearTransport();
+		holdAnchorChunks();
 	}
 
 	private Vec3 findExitPosition() {
@@ -677,20 +674,23 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	}
 
 	private void clearTransport() {
-		int previousState = getTransportState();
+		clearTransport(true);
+	}
+
+	// 清空运输状态, 可选择是否写入控制台显示
+	private void clearTransport(boolean syncDisplay) {
 		entityData.set(TRANSPORT_STATE, STATE_IDLE);
 		setTransportTicks(0);
 		pendingDestinationDimension = null;
 		pendingDestinationAnchor = null;
-		releaseAnchorChunks();
-		if (hasAnchor() && level() instanceof ServerLevel serverLevel) {
-			SpaceElevatorChunkLoader.releaseFlightAnchor(serverLevel, getAnchor());
+		if (syncDisplay) {
+			syncConsoleDisplayState();
 		}
-		syncConsoleDisplayState();
 	}
 
 	private void resetToAnchor() {
 		clearTransport();
+		holdAnchorChunks();
 		if (hasAnchor()) {
 			snapToAnchor();
 		}
@@ -771,86 +771,58 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		setPos(getDockX(), getDockY(), getDockZ());
 	}
 
-	// 实体进入世界时重建停泊点票据并同步控制台显示
+	// 实体进入世界时重建锚点票据并同步控制台显示
 	@Override
 	public void onAddedToWorld() {
 		super.onAddedToWorld();
-		if (anchorChunksHeld && anchorTicketId != null && anchorChunkLevel != null && anchorChunkPos != null) {
-			SpaceElevatorChunkLoader.release(anchorChunkLevel, anchorChunkPos, anchorTicketId);
-		}
-		anchorChunksHeld = false;
-		anchorTicketId = null;
 		holdAnchorChunks();
 		if (level() instanceof ServerLevel serverLevel) {
 			SpaceElevatorChunkLoader.track(this);
-			if (hasAnchor() && isTransporting()) {
+			if (hasAnchor()) {
 				SpaceElevatorFlightRegistry.track(serverLevel, getAnchor());
 			}
 		}
 		syncConsoleDisplayState();
 	}
 
-	// 实体停止 tick 时交还票据句柄, 由落盘索引兜底恢复
+	// 实体停止 tick 时只清本地标记, 票据由索引继续保活
 	@Override
 	public void onRemovedFromWorld() {
 		super.onRemovedFromWorld();
-		releaseAnchorChunks();
+		anchorChunksHeld = false;
+		anchorNeighborsHeld = false;
 	}
 
-	// 仅飞行中强加载锚点区块, 停泊时交还票据允许卸载
+	// 按运输状态持锚点票据: 常态中心单区块, 飞行时弱加载周围八区块
 	public void holdAnchorChunks() {
 		if (!hasAnchor() || !(level() instanceof ServerLevel serverLevel)) {
 			return;
 		}
-		if (!isTransporting()) {
-			if (anchorChunksHeld || anchorTicketId != null) {
-				SpaceElevatorChunkLoader.releaseFlightAnchor(serverLevel, getAnchor());
-				releaseAnchorChunks();
-			}
+		boolean withNeighbors = isTransporting();
+		if (anchorChunksHeld && anchorNeighborsHeld == withNeighbors) {
 			return;
 		}
 		if (anchorChunksHeld) {
-			return;
+			SpaceElevatorChunkLoader.releaseAnchor(serverLevel, getAnchor());
 		}
 		SpaceElevatorFlightRegistry.track(serverLevel, getAnchor());
-		anchorChunkLevel = serverLevel;
-		anchorChunkPos = getAnchor().immutable();
-		anchorTicketId = SpaceElevatorChunkLoader.hold(serverLevel, anchorChunkPos);
+		SpaceElevatorChunkLoader.holdAnchor(serverLevel, getAnchor(), withNeighbors);
 		anchorChunksHeld = true;
+		anchorNeighborsHeld = withNeighbors;
 	}
 
-	// 仅飞行中重建锚点票据, 供实体 tick 停摆时兜底
+	// 供 20 tick 兜底调用的等价入口
 	public void ensureAnchorChunks() {
-		if (!hasAnchor() || !(level() instanceof ServerLevel serverLevel)) {
-			return;
-		}
-		BlockPos anchorPos = getAnchor();
-		if (!isTransporting()) {
-			SpaceElevatorChunkLoader.releaseFlightAnchor(serverLevel, anchorPos);
-			releaseAnchorChunks();
-			return;
-		}
-		SpaceElevatorFlightRegistry.track(serverLevel, anchorPos);
-		if (SpaceElevatorChunkLoader.isEntityTicking(serverLevel, anchorPos)) {
-			anchorChunksHeld = true;
-			return;
-		}
-		releaseAnchorChunks();
-		anchorChunkLevel = serverLevel;
-		anchorChunkPos = anchorPos.immutable();
-		anchorTicketId = SpaceElevatorChunkLoader.hold(serverLevel, anchorChunkPos);
-		anchorChunksHeld = true;
+		holdAnchorChunks();
 	}
 
-	// 按句柄释放当前持有的加载票据
+	// 释放锚点保活票据并清本地标记
 	private void releaseAnchorChunks() {
-		if (anchorChunksHeld && anchorTicketId != null && anchorChunkLevel != null && anchorChunkPos != null) {
-			SpaceElevatorChunkLoader.release(anchorChunkLevel, anchorChunkPos, anchorTicketId);
+		if (hasAnchor() && level() instanceof ServerLevel serverLevel) {
+			SpaceElevatorChunkLoader.releaseAnchor(serverLevel, getAnchor());
 		}
 		anchorChunksHeld = false;
-		anchorTicketId = null;
-		anchorChunkLevel = null;
-		anchorChunkPos = null;
+		anchorNeighborsHeld = false;
 	}
 
 	@Nullable

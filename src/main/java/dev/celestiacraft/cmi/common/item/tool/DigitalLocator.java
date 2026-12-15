@@ -3,6 +3,8 @@ package dev.celestiacraft.cmi.common.item.tool;
 import dev.celestiacraft.cmi.api.client.CmiLang;
 import dev.celestiacraft.cmi.common.block.general_astronautic_platform.GeneralAstronauticPlatformBlock;
 import dev.celestiacraft.cmi.common.block.general_astronautic_platform.PlatformBindingHandler;
+import dev.celestiacraft.cmi.common.entity.cargo_rocket.CargoRocketEntity;
+import dev.celestiacraft.cmi.compat.adastra.SpaceElevatorConstructionHandler;
 import dev.celestiacraft.libs.api.client.context.TooltipContext;
 import dev.celestiacraft.libs.api.register.item.BasicItem;
 import net.minecraft.ChatFormatting;
@@ -58,7 +60,7 @@ public class DigitalLocator extends BasicItem {
 		if (level.isClientSide()) {
 			return InteractionResult.SUCCESS;
 		}
-		if (!(level instanceof ServerLevel serverLevel)) {
+		if (!(level instanceof ServerLevel)) {
 			return InteractionResult.PASS;
 		}
 		BlockPos platformPos = GeneralAstronauticPlatformBlock.findPlatform(level, pos);
@@ -76,10 +78,14 @@ public class DigitalLocator extends BasicItem {
 			player.displayClientMessage(CmiLang.textDirect("digital_locator.same_platform"), true);
 			return InteractionResult.CONSUME;
 		}
-		if (!PlatformBindingHandler.bind(serverLevel, platformPos, recorded)) {
-			player.displayClientMessage(CmiLang.textDirect("digital_locator.source_missing"), true);
+		CargoRocketEntity rocket = SpaceElevatorConstructionHandler.findRocketOnPlatform(level, platformPos);
+		if (rocket == null) {
+			// 台上没有火箭时只提示, 保留已记录的坐标
+			player.displayClientMessage(CmiLang.textDirect("digital_locator.no_rocket"), true);
 			return InteractionResult.CONSUME;
 		}
+		rocket.setHome(target);
+		rocket.setRouteTarget(recorded);
 		clearRecorded(stack);
 		player.displayClientMessage(CmiLang.textDirect("digital_locator.bound"), true);
 		return InteractionResult.CONSUME;

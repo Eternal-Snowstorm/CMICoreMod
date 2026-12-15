@@ -248,6 +248,11 @@ public class GuiLanguage extends LanguageGenerate {
 				"录入的航天平台已不存在. "
 		);
 		addCustomLang(
+				"text.cmi.digital_locator.no_rocket",
+				"There is no rocket on this platform, the route was not written.",
+				"该平台上没有火箭, 未写入航线. "
+		);
+		addCustomLang(
 				"text.cmi.digital_locator.cleared",
 				"Recorded platform cleared.",
 				"已清除录入的航天平台坐标. "
@@ -256,6 +261,11 @@ public class GuiLanguage extends LanguageGenerate {
 				"text.cmi.cargo_rocket.no_binding",
 				"This platform is not bound to another platform.",
 				"该航天平台尚未绑定其他航天平台. "
+		);
+		addCustomLang(
+				"text.cmi.cargo_rocket.no_route",
+				"This rocket has no route target.",
+				"该火箭尚未登记航线目标. "
 		);
 		addCustomLang(
 				"text.cmi.cargo_rocket.no_dimension",

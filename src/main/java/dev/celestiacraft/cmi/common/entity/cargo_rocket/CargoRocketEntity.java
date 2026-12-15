@@ -15,6 +15,7 @@ import dev.celestiacraft.cmi.client.gui.CargoRocketUIFactory;
 import dev.celestiacraft.cmi.common.block.general_astronautic_platform.GeneralAstronauticPlatformBlock;
 import dev.celestiacraft.cmi.common.block.general_astronautic_platform.GeneralAstronauticPlatformBlockEntity;
 import dev.celestiacraft.cmi.common.block.general_astronautic_platform.PlatformBindingHandler;
+import dev.celestiacraft.cmi.common.block.general_astronautic_platform.PlatformDockTable;
 import dev.celestiacraft.cmi.common.entity.space_elevator.SpaceElevatorChunkLoader;
 import dev.celestiacraft.cmi.common.feature.cargo.CargoItemContainer;
 import dev.celestiacraft.cmi.compat.adastra.SpaceElevatorConstructionHandler;
@@ -24,6 +25,7 @@ import earth.terrarium.adastra.common.config.AdAstraConfig;
 import earth.terrarium.adastra.common.registry.ModDamageSources;
 import earth.terrarium.adastra.common.registry.ModSoundEvents;
 import lombok.Getter;
+import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -74,6 +76,9 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 	private static final String TAG_CARGO = "CargoItems";
 	private static final String TAG_FUEL = "FuelTank";
 	private static final String TAG_DESTINATION = "Destination";
+	private static final String TAG_ROUTE_TARGET = "RouteTarget";
+	private static final String TAG_HOME = "Home";
+	private static final String TAG_DOCK_ID = "DockId";
 	private static final String TAG_PHASE = "FlightPhase";
 	private static final String TAG_SPEED = "FlightSpeed";
 	private static final String TAG_COUNTDOWN = "LaunchCountdown";
@@ -111,6 +116,19 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 	private float lerpXRot;
 	@Nullable
 	private GlobalPos destination;
+	// 下一目的地, 落地后与 home 互换
+	@Getter
+	@Setter
+	@Nullable
+	private GlobalPos routeTarget;
+	// 当前停靠平台
+	@Getter
+	@Setter
+	@Nullable
+	private GlobalPos home;
+	@Getter
+	private UUID dockId = UUID.randomUUID();
+	private boolean handingOver;
 	@Nullable
 	private String sourceTicketId;
 	@Nullable
@@ -137,8 +155,8 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 		return fuelTank.getFluidAmount() >= fuelTank.getCapacity();
 	}
 
-	// 红石触发: 校验目标平台, 等级与燃料后进入点火倒计时
-	public RocketLaunchResult launch(@NotNull GlobalPos target) {
+	// 红石触发: 校验目标平台, 占位与燃料后进入点火倒计时
+	public RocketLaunchResult launch(@NotNull GlobalPos target, @Nullable GlobalPos source) {
 		if (!(level() instanceof ServerLevel serverLevel)) {
 			return RocketLaunchResult.NOT_SERVER;
 		}
@@ -155,10 +173,17 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 		if (targetState != RocketLaunchResult.SUCCESS) {
 			return targetState;
 		}
+		PlatformDockTable dock = PlatformDockTable.get(serverLevel.getServer());
+		if (!dock.tryLaunch(source, target, dockId)) {
+			releaseDestinationChunk(target);
+			return RocketLaunchResult.OCCUPIED;
+		}
 		if (!consumeLaunchFuel()) {
+			dock.releaseAll(dockId);
 			releaseDestinationChunk(target);
 			return RocketLaunchResult.NO_FUEL;
 		}
+		home = source;
 		destination = target;
 		countdownTicks = LAUNCH_COUNTDOWN_TICKS;
 		flightSpeed = 0.0D;
@@ -346,6 +371,9 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 			return;
 		}
 		releaseSourceTicket();
+		// 交接给目标维度实体, 源台占位在此释放
+		handingOver = true;
+		PlatformDockTable.get(sourceLevel.getServer()).releaseSource(home, dockId);
 		discard();
 	}
 
@@ -435,12 +463,15 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 		}
 	}
 
-	// 移除时注销并释放所有票据
+	// 移除时注销并释放所有票据与占位
 	@Override
 	public void remove(@NotNull RemovalReason reason) {
 		SpaceElevatorChunkLoader.untrackRocket(this);
 		releaseSourceTicket();
 		releaseDestinationTicket();
+		if (!handingOver && level() instanceof ServerLevel serverLevel) {
+			PlatformDockTable.get(serverLevel.getServer()).releaseAll(dockId);
+		}
 		super.remove(reason);
 	}
 
@@ -523,6 +554,7 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 		BlockPos targetPos = destination.pos();
 		if (!(serverLevel.getBlockState(targetPos).getBlock() instanceof GeneralAstronauticPlatformBlock)) {
 			notifyNearbyPlayers(RocketLaunchResult.NO_PLATFORM);
+			PlatformDockTable.get(serverLevel.getServer()).release(destination, dockId);
 			return true;
 		}
 		CargoRocketEntity occupant = SpaceElevatorConstructionHandler.findRocketOnPlatform(serverLevel, targetPos);
@@ -530,6 +562,13 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 			abortFlight(RocketLaunchResult.OCCUPIED);
 			return false;
 		}
+		if (!PlatformDockTable.get(serverLevel.getServer()).confirmLanding(destination, dockId)) {
+			abortFlight(RocketLaunchResult.OCCUPIED);
+			return false;
+		}
+		// 落地后交换登记: 所在平台转正, 目标转为来处
+		routeTarget = home;
+		home = destination;
 		return true;
 	}
 
@@ -672,6 +711,11 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 		cargoItems.fromTag(tag.getList(TAG_CARGO, Tag.TAG_COMPOUND));
 		fuelTank.readFromNBT(tag.getCompound(TAG_FUEL));
 		destination = tag.contains(TAG_DESTINATION, Tag.TAG_COMPOUND) ? PlatformBindingHandler.read(tag, TAG_DESTINATION) : null;
+		routeTarget = tag.contains(TAG_ROUTE_TARGET, Tag.TAG_COMPOUND) ? PlatformBindingHandler.read(tag, TAG_ROUTE_TARGET) : null;
+		home = tag.contains(TAG_HOME, Tag.TAG_COMPOUND) ? PlatformBindingHandler.read(tag, TAG_HOME) : null;
+		if (tag.hasUUID(TAG_DOCK_ID)) {
+			dockId = tag.getUUID(TAG_DOCK_ID);
+		}
 		flightPhase = parsePhase(tag.getString(TAG_PHASE));
 		flightSpeed = tag.getDouble(TAG_SPEED);
 		countdownTicks = tag.getInt(TAG_COUNTDOWN);
@@ -685,6 +729,13 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 		if (destination != null) {
 			PlatformBindingHandler.write(tag, TAG_DESTINATION, destination);
 		}
+		if (routeTarget != null) {
+			PlatformBindingHandler.write(tag, TAG_ROUTE_TARGET, routeTarget);
+		}
+		if (home != null) {
+			PlatformBindingHandler.write(tag, TAG_HOME, home);
+		}
+		tag.putUUID(TAG_DOCK_ID, dockId);
 		tag.putString(TAG_PHASE, flightPhase.name());
 		tag.putDouble(TAG_SPEED, flightSpeed);
 		tag.putInt(TAG_COUNTDOWN, countdownTicks);
