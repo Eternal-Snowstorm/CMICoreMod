@@ -5,8 +5,8 @@ import slimeknights.tconstruct.fluids.TinkerFluids;
 
 public class BlazeWellRecipe implements IWellRecipe {
 	@Override
-	public boolean equals(Object obj) {
-		return obj != null && obj.getClass() == getClass();
+	public boolean equals(Object object) {
+		return object != null && object.getClass() == getClass();
 	}
 
 	@Override

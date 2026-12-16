@@ -5,8 +5,8 @@ import net.minecraft.world.level.material.Fluid;
 
 public class SeaWaterWellRecipe implements IWellRecipe {
 	@Override
-	public boolean equals(Object obj) {
-		return obj != null && obj.getClass() == getClass();
+	public boolean equals(Object object) {
+		return object != null && object.getClass() == getClass();
 	}
 
 	@Override
