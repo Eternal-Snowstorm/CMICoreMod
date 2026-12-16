@@ -4,6 +4,7 @@ import com.lowdragmc.lowdraglib.gui.modular.IUIHolder;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.simibubi.create.AllTags;
 
+import dev.celestiacraft.cmi.Cmi;
 import dev.celestiacraft.cmi.client.entity.SpaceElevatorClientEvents;
 import dev.celestiacraft.cmi.client.gui.SpaceElevatorCargoUI;
 import dev.celestiacraft.cmi.client.gui.SpaceElevatorUIFactory;
@@ -232,6 +233,8 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		}
 		beginState(isOrbitSide() ? STATE_DEPART_DOWN : STATE_DEPART_UP);
 		ensureAnchorChunks();
+		Cmi.LOGGER.info("[太空电梯] 出发: 维度={} 锚点={} 目标维度={} 目标锚点={}",
+				serverLevel.dimension().location(), getAnchor(), target.level().dimension().location(), target.targetAnchor());
 		return true;
 	}
 
@@ -319,10 +322,14 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 
 	private void tickTransport(boolean clientSide) {
 		switch (getTransportState()) {
+			case STATE_COUNTDOWN_UP ->
+					tickCountdown(clientSide, STATE_DEPART_UP);
 			case STATE_DEPART_UP ->
 					tickDeparture(clientSide, getDockY(), getGroundTransferY(), getGroundDepartureTicks());
 			case STATE_ARRIVE_ORBIT ->
 					tickArrival(clientSide, getDockY() - ORBIT_APPROACH_DISTANCE, getDockY(), ORBIT_APPROACH_TICKS);
+			case STATE_COUNTDOWN_DOWN ->
+					tickCountdown(clientSide, STATE_DEPART_DOWN);
 			case STATE_DEPART_DOWN ->
 					tickDeparture(clientSide, getDockY(), getDockY() - ORBIT_DESCENT_DISTANCE, ORBIT_DESCENT_TICKS);
 			case STATE_ARRIVE_GROUND ->
@@ -330,6 +337,18 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 			default -> {
 			}
 		}
+	}
+
+	// 点火倒计时阶段推进, 到点切换到对应的出发状态
+	private void tickCountdown(boolean clientSide, int departureState) {
+		if (clientSide) {
+			return;
+		}
+		setTransportTicks(getTransportTicks() + 1);
+		if (getTransportTicks() < COUNTDOWN_TICKS) {
+			return;
+		}
+		beginState(departureState);
 	}
 
 	private void tickDeparture(boolean clientSide, double startY, double targetY, int duration) {
@@ -431,21 +450,29 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		}
 		if (pendingDestinationDimension == null || pendingDestinationAnchor == null) {
 			notifyPassengers("text.cmi.space_elevator.no_link");
+			Cmi.LOGGER.warn("[太空电梯] 跨维度失败: 缺少目的地 维度={} 锚点={}",
+					serverLevel.dimension().location(), getAnchor());
 			resetToAnchor();
 			return;
 		}
 		ServerLevel targetLevel = serverLevel.getServer().getLevel(pendingDestinationDimension);
 		if (targetLevel == null) {
 			notifyPassengers("text.cmi.space_elevator.no_link");
+			Cmi.LOGGER.warn("[太空电梯] 跨维度失败: 目标维度不存在 {}",
+					pendingDestinationDimension.location());
 			resetToAnchor();
 			return;
 		}
 		SpaceElevatorEntity counterpart = findOrCreateElevator(targetLevel, pendingDestinationAnchor, arrivalState);
 		if (counterpart == null) {
 			notifyPassengers("text.cmi.space_elevator.spawn_failed");
+			Cmi.LOGGER.warn("[太空电梯] 跨维度失败: 目标端占用或创建失败 维度={} 锚点={}",
+					targetLevel.dimension().location(), pendingDestinationAnchor);
 			resetToAnchor();
 			return;
 		}
+		Cmi.LOGGER.info("[太空电梯] 跨维度: {} -> {} 锚点={}",
+				serverLevel.dimension().location(), targetLevel.dimension().location(), pendingDestinationAnchor);
 		transferCargoTo(counterpart);
 		if (!toOrbit) {
 			counterpart.setAwaitingUnload(counterpart.hasCargo());
@@ -508,6 +535,7 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		if (isOrbitSide() && level() instanceof ServerLevel serverLevel) {
 			SpaceElevatorAnchors.onElevatorArrived(serverLevel, getAnchor());
 		}
+		Cmi.LOGGER.info("[太空电梯] 到达: 维度={} 锚点={}", level().dimension().location(), getAnchor());
 		clearTransport();
 		holdAnchorChunks();
 	}
@@ -683,6 +711,7 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 		setTransportTicks(0);
 		pendingDestinationDimension = null;
 		pendingDestinationAnchor = null;
+		releaseFlightHold();
 		if (syncDisplay) {
 			syncConsoleDisplayState();
 		}
@@ -799,6 +828,10 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 			return;
 		}
 		boolean withNeighbors = isTransporting();
+		if (withNeighbors) {
+			SpaceElevatorFlightRegistry.trackFlight(serverLevel, getAnchor());
+			SpaceElevatorChunkLoader.holdFlightChunk(serverLevel, getAnchor());
+		}
 		if (anchorChunksHeld && anchorNeighborsHeld == withNeighbors) {
 			return;
 		}
@@ -814,6 +847,15 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	// 供 20 tick 兜底调用的等价入口
 	public void ensureAnchorChunks() {
 		holdAnchorChunks();
+	}
+
+	// 释放飞行期强制加载与飞行中锚点登记
+	private void releaseFlightHold() {
+		if (!hasAnchor() || !(level() instanceof ServerLevel serverLevel)) {
+			return;
+		}
+		SpaceElevatorChunkLoader.releaseFlightChunk(serverLevel, getAnchor());
+		SpaceElevatorFlightRegistry.untrackFlight(serverLevel, getAnchor());
 	}
 
 	// 释放锚点保活票据并清本地标记
@@ -858,6 +900,7 @@ public class SpaceElevatorEntity extends Entity implements GeoEntity, IUIHolder 
 	public void remove(@NotNull RemovalReason reason) {
 		SpaceElevatorChunkLoader.untrack(this);
 		releaseAnchorChunks();
+		releaseFlightHold();
 		if (level().isClientSide() || !hasAnchor() || !reason.shouldDestroy() || transferringToCounterpart) {
 			super.remove(reason);
 			return;

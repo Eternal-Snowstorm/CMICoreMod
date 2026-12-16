@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = Cmi.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
@@ -31,7 +32,8 @@ public class SpaceElevatorChunkLoader {
 	private static final String ANCHOR_TICKET_PREFIX = "cmi_space_elevator_anchor:";
 	private static final Set<SpaceElevatorEntity> TRACKED = Collections.newSetFromMap(new WeakHashMap<>());
 	private static final Set<CargoRocketEntity> TRACKED_ROCKETS = Collections.newSetFromMap(new WeakHashMap<>());
-	private static final List<ForcedChunk> FORCED_CHUNKS = new ArrayList<>();
+	// 强制加载登记: 按维度与区块索引, 区分飞行保活与到达延迟
+	private static final Map<ServerLevel, Map<Long, ForcedEntry>> FORCED_CHUNKS = new HashMap<>();
 
 	// 登记需要持续持有停泊点票据的电梯
 	public static void track(SpaceElevatorEntity elevator) {
@@ -55,29 +57,111 @@ public class SpaceElevatorChunkLoader {
 
 	// 到达时强制加载锚点区块, 延迟释放保证实体进入 tick
 	public static void forceLoadForArrival(ServerLevel level, BlockPos anchorPos) {
-		ChunkPos chunkPos = new ChunkPos(anchorPos);
-		for (ForcedChunk forced : FORCED_CHUNKS) {
-			if (forced.level != level || !forced.pos.equals(chunkPos)) {
-				continue;
-			}
-			forced.remainingTicks = FORCED_RELEASE_DELAY_TICKS;
-			return;
-		}
-		level.setChunkForced(chunkPos.x, chunkPos.z, true);
-		FORCED_CHUNKS.add(new ForcedChunk(level, chunkPos));
+		ForcedEntry entry = getForcedEntry(level, anchorPos);
+		entry.arrivalTicks = FORCED_RELEASE_DELAY_TICKS;
+		applyForcedChunk(level, anchorPos, entry);
 	}
 
-	// 每 tick 递减强制加载计时, 到期释放
-	private static void tickForcedChunks() {
-		for (int index = FORCED_CHUNKS.size() - 1; index >= 0; index--) {
-			ForcedChunk forced = FORCED_CHUNKS.get(index);
-			forced.remainingTicks--;
-			if (forced.remainingTicks > 0) {
-				continue;
-			}
-			forced.level.setChunkForced(forced.pos.x, forced.pos.z, false);
-			FORCED_CHUNKS.remove(index);
+	// 飞行期强制加载所在区块, 解除空维度实体 tick 冻结
+	public static void holdFlightChunk(ServerLevel level, BlockPos pos) {
+		ForcedEntry entry = getForcedEntry(level, pos);
+		if (entry.flight) {
+			return;
 		}
+		entry.flight = true;
+		applyForcedChunk(level, pos, entry);
+	}
+
+	// 释放飞行期强制加载引用, 无其它引用时取消强制
+	public static void releaseFlightChunk(ServerLevel level, BlockPos pos) {
+		Map<Long, ForcedEntry> entries = FORCED_CHUNKS.get(level);
+		if (entries == null) {
+			return;
+		}
+		long key = new ChunkPos(pos).toLong();
+		ForcedEntry entry = entries.get(key);
+		if (entry == null || !entry.flight) {
+			return;
+		}
+		entry.flight = false;
+		dropForcedEntryIfIdle(level, entries, key);
+	}
+
+	// 每 tick 递减到达延迟计时, 到期且无飞行引用则释放
+	private static void tickForcedChunks() {
+		Iterator<Map.Entry<ServerLevel, Map<Long, ForcedEntry>>> levelIterator = FORCED_CHUNKS.entrySet().iterator();
+		while (levelIterator.hasNext()) {
+			Map.Entry<ServerLevel, Map<Long, ForcedEntry>> levelEntry = levelIterator.next();
+			ServerLevel level = levelEntry.getKey();
+			Map<Long, ForcedEntry> entries = levelEntry.getValue();
+			Iterator<Map.Entry<Long, ForcedEntry>> iterator = entries.entrySet().iterator();
+			while (iterator.hasNext()) {
+				Map.Entry<Long, ForcedEntry> chunkEntry = iterator.next();
+				ForcedEntry entry = chunkEntry.getValue();
+				if (entry.arrivalTicks > 0) {
+					entry.arrivalTicks--;
+				}
+				if (entry.flight || entry.arrivalTicks > 0) {
+					continue;
+				}
+				iterator.remove();
+				releaseOwnedChunk(level, chunkEntry.getKey(), entry);
+			}
+			if (entries.isEmpty()) {
+				levelIterator.remove();
+			}
+		}
+	}
+
+	// 取或建立区块的强制加载条目
+	private static ForcedEntry getForcedEntry(ServerLevel level, BlockPos pos) {
+		Map<Long, ForcedEntry> entries = FORCED_CHUNKS.computeIfAbsent(level, key -> {
+			return new HashMap<>();
+		});
+		long key = new ChunkPos(pos).toLong();
+		return entries.computeIfAbsent(Long.valueOf(key), missing -> {
+			return new ForcedEntry();
+		});
+	}
+
+	// 向原版写入强制加载, 只认领自己加入的区块
+	private static void applyForcedChunk(ServerLevel level, BlockPos pos, ForcedEntry entry) {
+		ChunkPos chunkPos = new ChunkPos(pos);
+		if (level.getForcedChunks().contains(chunkPos.toLong())) {
+			return;
+		}
+		entry.owned = level.setChunkForced(chunkPos.x, chunkPos.z, true);
+	}
+
+	// 条目无引用时移除并释放本工具加入的强制区块
+	private static void dropForcedEntryIfIdle(ServerLevel level, Map<Long, ForcedEntry> entries, long key) {
+		ForcedEntry entry = entries.get(key);
+		if (entry == null) {
+			return;
+		}
+		if (entry.flight || entry.arrivalTicks > 0) {
+			return;
+		}
+		entries.remove(key);
+		releaseOwnedChunk(level, key, entry);
+	}
+
+	// 释放本工具加入的强制区块, 玩家手动强制的区块不撤销
+	private static void releaseOwnedChunk(ServerLevel level, long key, ForcedEntry entry) {
+		if (!entry.owned) {
+			return;
+		}
+		ChunkPos chunkPos = new ChunkPos(key);
+		level.setChunkForced(chunkPos.x, chunkPos.z, false);
+	}
+
+	// 维度卸载时丢弃该维度的强制加载登记
+	@SubscribeEvent
+	public static void onLevelUnload(LevelEvent.Unload event) {
+		if (!(event.getLevel() instanceof ServerLevel serverLevel)) {
+			return;
+		}
+		FORCED_CHUNKS.remove(serverLevel);
 	}
 
 	// 每 20 tick 校正票据并保活索引里的电梯
@@ -121,12 +205,26 @@ public class SpaceElevatorChunkLoader {
 			for (BlockPos anchor : SpaceElevatorFlightRegistry.getAnchors(level)) {
 				refreshAnchor(level, anchor);
 			}
+			for (BlockPos anchor : SpaceElevatorFlightRegistry.getFlights(level)) {
+				refreshFlightAnchor(level, anchor);
+			}
 		}
 	}
 
 	// 常驻保活锚点并校验方块, 失效则销账
 	private static void refreshAnchor(ServerLevel level, BlockPos anchor) {
 		holdAnchor(level, anchor, false);
+		loadCenter(level, anchor);
+		if (SpaceElevatorAnchors.isValidAnchor(level, anchor)) {
+			return;
+		}
+		releaseFlightAnchor(level, anchor);
+	}
+
+	// 飞行锚点额外强制加载区块, 保证维度实体 tick 不被冻结
+	private static void refreshFlightAnchor(ServerLevel level, BlockPos anchor) {
+		holdAnchor(level, anchor, false);
+		holdFlightChunk(level, anchor);
 		loadCenter(level, anchor);
 		if (SpaceElevatorAnchors.isValidAnchor(level, anchor)) {
 			return;
@@ -186,10 +284,12 @@ public class SpaceElevatorChunkLoader {
 		}
 	}
 
-	// 释放锚点票据并从落盘索引中销账
+	// 释放锚点票据与强制加载并从落盘索引中销账
 	public static void releaseFlightAnchor(ServerLevel level, BlockPos anchorPos) {
 		releaseAnchor(level, anchorPos);
+		releaseFlightChunk(level, anchorPos);
 		SpaceElevatorFlightRegistry.untrack(level, anchorPos);
+		SpaceElevatorFlightRegistry.untrackFlight(level, anchorPos);
 	}
 
 	// 判断锚点区块是否已进入实体 tick 范围
@@ -250,16 +350,10 @@ public class SpaceElevatorChunkLoader {
 		level.getChunk(center.x, center.z);
 	}
 
-	// 记录一个待释放的强制加载区块与剩余计时
-	private static class ForcedChunk {
-		private final ServerLevel level;
-		private final ChunkPos pos;
-		private int remainingTicks = FORCED_RELEASE_DELAY_TICKS;
-
-		// 记录目标维度与区块, 计时从构造时开始
-		private ForcedChunk(ServerLevel level, ChunkPos pos) {
-			this.level = level;
-			this.pos = pos;
-		}
+	// 一个强制加载条目: 飞行保活引用与到达延迟计时
+	private static class ForcedEntry {
+		private boolean flight;
+		private int arrivalTicks;
+		private boolean owned;
 	}
 }

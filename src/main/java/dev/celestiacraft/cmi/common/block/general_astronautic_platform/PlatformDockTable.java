@@ -140,6 +140,16 @@ public class PlatformDockTable extends SavedData {
 		return !leases.containsKey(platform);
 	}
 
+	// 取平台当前占位状态, 无占位时返回 null
+	@Nullable
+	public PlatformDockState getState(@NotNull GlobalPos platform) {
+		Lease lease = leases.get(platform);
+		if (lease == null) {
+			return null;
+		}
+		return lease.getState();
+	}
+
 	// 周期清理超时占位, 防实体丢失导致平台被永久锁死
 	public void tick(@NotNull MinecraftServer server) {
 		if (leases.isEmpty()) {

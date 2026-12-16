@@ -43,6 +43,8 @@ public class SpaceElevatorConstructionHandler {
 	private static final double GROUND_BASE_LINK_RADIUS = 16.0D;
 	public static final double PLATFORM_SURFACE_OFFSET = 2.0D + 1.0D / 16.0D;
 	public static final int SUMMON_TIMEOUT_TICKS = 60;
+	// 发出召唤后等待区块与维度就绪的 tick 数
+	private static final int SUMMON_WARMUP_TICKS = 4;
 	private static final double ROCKET_DETECTION_HALF_WIDTH = 2.5D;
 	private static final double ROCKET_DETECTION_HEIGHT = 8.0D;
 
@@ -316,7 +318,7 @@ public class SpaceElevatorConstructionHandler {
 		String ticketId = UUID.randomUUID().toString();
 		SpaceElevatorChunkLoader.hold(counterpartLevel, counterpartAnchor, ticketId);
 		SpaceElevatorChunkLoader.loadCenter(counterpartLevel, counterpartAnchor);
-		return new SummonRequest(counterpartLevel, counterpartAnchor, ticketId);
+		return new SummonRequest(counterpartLevel, counterpartAnchor, ticketId, counterpartLevel.getGameTime() + SUMMON_WARMUP_TICKS);
 	}
 
 	// 释放召唤请求持有的临时加载票据
@@ -335,6 +337,12 @@ public class SpaceElevatorConstructionHandler {
 		}
 		if (counterpart.isCurrentlyTransporting() || !counterpart.getPassengers().isEmpty()) {
 			return SummonResult.BUSY;
+		}
+		if (counterpartLevel.getGameTime() < request.readyGameTime()) {
+			return SummonResult.WAITING;
+		}
+		if (!SpaceElevatorChunkLoader.isEntityTicking(counterpartLevel, counterpartAnchor)) {
+			return SummonResult.WAITING;
 		}
 		if (!counterpart.requestLaunchByRedstone()) {
 			return SummonResult.WAITING;
@@ -413,7 +421,7 @@ public class SpaceElevatorConstructionHandler {
 	}
 
 	// 一次召唤请求, 记录对端世界, 锚点与临时票据句柄
-	public record SummonRequest(ServerLevel level, BlockPos anchor, String ticketId) {
+	public record SummonRequest(ServerLevel level, BlockPos anchor, String ticketId, long readyGameTime) {
 	}
 
 	// 召唤尝试的三种结果, 供调用方区分等待与忙碌

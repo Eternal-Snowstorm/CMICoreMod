@@ -150,29 +150,35 @@ public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implement
 		return findRocket() != null || findAdAstraRocket() != null;
 	}
 
-	// 取平台上火箭的货舱物品能力, 货运火箭优先
+	// 取平台上火箭的货舱物品能力, 仅停稳时开放
 	@Nullable
 	public IItemHandler getRocketItems() {
 		CargoRocketEntity cargo = findRocket();
 		if (cargo != null) {
+			if (cargo.isFlying()) {
+				return null;
+			}
 			return cargo.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
 		}
 		Rocket adAstra = findAdAstraRocket();
-		if (adAstra == null) {
+		if (adAstra == null || adAstra.isLaunching() || adAstra.hasLaunched()) {
 			return null;
 		}
 		return new AdAstraRocketItemHandler(adAstra);
 	}
 
-	// 取平台上火箭的燃料罐流体能力, 货运火箭优先
+	// 取平台上火箭的燃料罐流体能力, 仅停稳时开放
 	@Nullable
 	public IFluidHandler getRocketFluid() {
 		CargoRocketEntity cargo = findRocket();
 		if (cargo != null) {
+			if (cargo.isFlying()) {
+				return null;
+			}
 			return cargo.getCapability(ForgeCapabilities.FLUID_HANDLER).orElse(null);
 		}
 		Rocket adAstra = findAdAstraRocket();
-		if (adAstra == null) {
+		if (adAstra == null || adAstra.isLaunching() || adAstra.hasLaunched()) {
 			return null;
 		}
 		return new AdAstraRocketFluidHandler(adAstra);
@@ -288,8 +294,7 @@ public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implement
 
 	// 把发射结果映射为屏幕图标, 目标被占用单独区分
 	private void showLaunchResult(RocketLaunchResult result) {
-		if (result == RocketLaunchResult.SUCCESS || result == RocketLaunchResult.NO_BINDING
-				|| result == RocketLaunchResult.BUSY || result == RocketLaunchResult.NOT_SERVER) {
+		if (result == RocketLaunchResult.SUCCESS || result == RocketLaunchResult.NOT_SERVER) {
 			return;
 		}
 		if (result == RocketLaunchResult.OCCUPIED) {
@@ -350,10 +355,47 @@ public class GeneralAstronauticPlatformBlockEntity extends BlockEntity implement
 	}
 
 	private AstronauticPlatformDisplayState resolveBaseDisplayState() {
-		if (hasAnyRocket()) {
+		if (hasDockedRocket()) {
 			return AstronauticPlatformDisplayState.BOUND_ROCKET;
 		}
-		return AstronauticPlatformDisplayState.NONE;
+		if (hasActiveFlight()) {
+			return AstronauticPlatformDisplayState.RUNNING;
+		}
+		return AstronauticPlatformDisplayState.BOUND_EMPTY;
+	}
+
+	// 平台上是否有停稳的火箭
+	private boolean hasDockedRocket() {
+		CargoRocketEntity cargo = findRocket();
+		if (cargo != null) {
+			return !cargo.isFlying();
+		}
+		Rocket adAstra = findAdAstraRocket();
+		if (adAstra != null) {
+			return !adAstra.isLaunching() && !adAstra.hasLaunched();
+		}
+		return false;
+	}
+
+	// 是否有火箭在发射或降落, 含跨维度在途
+	private boolean hasActiveFlight() {
+		CargoRocketEntity cargo = findRocket();
+		if (cargo != null && cargo.isFlying()) {
+			return true;
+		}
+		Rocket adAstra = findAdAstraRocket();
+		if (adAstra != null && (adAstra.isLaunching() || adAstra.hasLaunched())) {
+			return true;
+		}
+		if (level == null || level.getServer() == null) {
+			return false;
+		}
+		GlobalPos self = GlobalPos.of(level.dimension(), worldPosition);
+		PlatformDockState state = PlatformDockTable.get(level.getServer()).getState(self);
+		if (state == PlatformDockState.INBOUND || state == PlatformDockState.LIFTING) {
+			return true;
+		}
+		return false;
 	}
 
 	private void setDisplayState(AstronauticPlatformDisplayState state) {

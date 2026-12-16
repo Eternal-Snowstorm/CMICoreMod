@@ -78,10 +78,11 @@ public class GeneralAstronauticPlatformScreenLayer extends GeoRenderLayer<Genera
 	}
 
 	private static void addQuad(VertexConsumer buffer, Matrix4f pose, float xMin, float xMax, float z, float normalZ, int packedOverlay) {
-		addVertex(buffer, pose, xMin, SCREEN_Y_MAX, z, 0.0F, 0.0F, normalZ, packedOverlay);
-		addVertex(buffer, pose, xMax, SCREEN_Y_MAX, z, 1.0F, 0.0F, normalZ, packedOverlay);
-		addVertex(buffer, pose, xMax, SCREEN_Y_MIN, z, 1.0F, 1.0F, normalZ, packedOverlay);
-		addVertex(buffer, pose, xMin, SCREEN_Y_MIN, z, 0.0F, 1.0F, normalZ, packedOverlay);
+		// 贴图 u 方向与屏幕朝向相反, 水平镜像一次以正向显示
+		addVertex(buffer, pose, xMin, SCREEN_Y_MAX, z, 1.0F, 0.0F, normalZ, packedOverlay);
+		addVertex(buffer, pose, xMax, SCREEN_Y_MAX, z, 0.0F, 0.0F, normalZ, packedOverlay);
+		addVertex(buffer, pose, xMax, SCREEN_Y_MIN, z, 0.0F, 1.0F, normalZ, packedOverlay);
+		addVertex(buffer, pose, xMin, SCREEN_Y_MIN, z, 1.0F, 1.0F, normalZ, packedOverlay);
 	}
 
 	private static void addVertex(VertexConsumer buffer, Matrix4f pose, float x, float y, float z, float u, float v, float normalZ, int packedOverlay) {

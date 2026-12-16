@@ -8,6 +8,7 @@ import org.jetbrains.annotations.Nullable;
 import com.lowdragmc.lowdraglib.gui.modular.IUIHolder;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 
+import dev.celestiacraft.cmi.Cmi;
 import dev.celestiacraft.cmi.api.client.CmiLang;
 import dev.celestiacraft.cmi.client.entity.CargoRocketClientHandler;
 import dev.celestiacraft.cmi.client.gui.CargoRocketCargoUI;
@@ -191,6 +192,8 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 		holdSourceTicket(serverLevel);
 		setPhase(RocketFlightPhase.COUNTDOWN);
 		serverLevel.playSound(null, blockPosition(), ModSoundEvents.ROCKET_LAUNCH.get(), SoundSource.AMBIENT, 10.0F, 1.0F);
+		Cmi.LOGGER.info("[货运火箭] 发射: 维度={} 起点={} 目标维度={} 目标平台={}",
+				serverLevel.dimension().location(), blockPosition(), target.dimension().location(), target.pos());
 		return RocketLaunchResult.SUCCESS;
 	}
 
@@ -370,6 +373,8 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 			abortFlight(RocketLaunchResult.SPAWN_FAILED);
 			return;
 		}
+		Cmi.LOGGER.info("[货运火箭] 跨维度: {} -> {} 目标平台={}",
+				sourceLevel.dimension().location(), targetLevel.dimension().location(), targetPos);
 		releaseSourceTicket();
 		// 交接给目标维度实体, 源台占位在此释放
 		handingOver = true;
@@ -398,6 +403,7 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 		sourceTicketLevel = level;
 		sourceTicketPos = blockPosition().immutable();
 		sourceTicketId = SpaceElevatorChunkLoader.hold(level, sourceTicketPos);
+		SpaceElevatorChunkLoader.holdFlightChunk(level, sourceTicketPos);
 	}
 
 	// 释放发射台区块票据
@@ -406,6 +412,7 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 			return;
 		}
 		SpaceElevatorChunkLoader.release(sourceTicketLevel, sourceTicketPos, sourceTicketId);
+		SpaceElevatorChunkLoader.releaseFlightChunk(sourceTicketLevel, sourceTicketPos);
 		sourceTicketId = null;
 		sourceTicketPos = null;
 		sourceTicketLevel = null;
@@ -419,6 +426,7 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 		destinationTicketLevel = level;
 		destinationTicketPos = pos.immutable();
 		destinationTicketId = SpaceElevatorChunkLoader.hold(level, destinationTicketPos);
+		SpaceElevatorChunkLoader.holdFlightChunk(level, destinationTicketPos);
 	}
 
 	// 释放降落平台区块票据
@@ -427,6 +435,7 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 			return;
 		}
 		SpaceElevatorChunkLoader.release(destinationTicketLevel, destinationTicketPos, destinationTicketId);
+		SpaceElevatorChunkLoader.releaseFlightChunk(destinationTicketLevel, destinationTicketPos);
 		destinationTicketId = null;
 		destinationTicketPos = null;
 		destinationTicketLevel = null;
@@ -452,6 +461,7 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 		sourceTicketLevel = serverLevel;
 		sourceTicketPos = anchor.immutable();
 		sourceTicketId = SpaceElevatorChunkLoader.hold(serverLevel, sourceTicketPos);
+		SpaceElevatorChunkLoader.holdFlightChunk(serverLevel, sourceTicketPos);
 	}
 
 	// 进入世界时登记票据兜底
@@ -537,6 +547,7 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 		if (destination != null) {
 			BlockPos targetPos = destination.pos();
 			setPos(targetPos.getX() + 0.5D, getLandingY(), targetPos.getZ() + 0.5D);
+			Cmi.LOGGER.info("[货运火箭] 落地: 维度={} 平台={}", level().dimension().location(), targetPos);
 			if (level() instanceof ServerLevel serverLevel) {
 				SpaceElevatorChunkLoader.forceLoadForArrival(serverLevel, targetPos);
 			}
@@ -575,6 +586,8 @@ public class CargoRocketEntity extends Entity implements GeoEntity, IUIHolder {
 	// 放弃本次飞行, 货物散落到当前位置
 	private void abortFlight(RocketLaunchResult reason) {
 		notifyNearbyPlayers(reason);
+		Cmi.LOGGER.warn("[货运火箭] 放弃飞行: 原因={} 维度={} 位置={}",
+				reason, level().dimension().location(), blockPosition());
 		releaseSourceTicket();
 		releaseDestinationTicket();
 		releaseDestinationChunk(destination);

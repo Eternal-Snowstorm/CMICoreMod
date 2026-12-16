@@ -121,7 +121,6 @@ public class SpaceElevatorTopBlockEntity extends BlockEntity implements GeoBlock
 	@Nullable
 	private SpaceElevatorConstructionHandler.SummonRequest pendingSummon;
 	private int summonWaitTicks;
-	private int statusLogTicks;
 
 	public SpaceElevatorTopBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -194,20 +193,6 @@ public class SpaceElevatorTopBlockEntity extends BlockEntity implements GeoBlock
 			return;
 		}
 		entity.tickRedstone();
-		entity.statusLogTicks++;
-		if (entity.statusLogTicks % 200 == 0) {
-			entity.logTerminalState();
-		}
-	}
-
-	// 定期记录终端侧的电梯与区块状态
-	private void logTerminalState() {
-		if (!(level instanceof ServerLevel serverLevel)) {
-			return;
-		}
-		SpaceElevatorEntity elevator = findElevator();
-		String elevatorState = elevator == null ? "无" : elevator.describeCurrentState();
-		boolean transporting = elevator != null && elevator.isCurrentlyTransporting();
 	}
 
 	// 终端本体或四角端口出现红石上升沿时发射或召唤电梯

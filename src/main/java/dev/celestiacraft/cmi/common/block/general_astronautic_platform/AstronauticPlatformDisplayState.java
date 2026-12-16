@@ -6,6 +6,7 @@ public enum AstronauticPlatformDisplayState {
 	NONE(null),
 	BOUND_EMPTY("cmi"),
 	BOUND_ROCKET("ground"),
+	RUNNING("running"),
 	LAUNCH_FAILED("error"),
 	TARGET_OCCUPIED("occupied");
 
