@@ -338,6 +338,11 @@ public class GuiLanguage extends LanguageGenerate {
 				"燃料"
 		);
 		addCustomLang(
+				"gui.cmi.mystic_pomelo.missing_file",
+				"Missing nebula/cmi/value.txt",
+				"未找到 nebula/cmi/value.txt"
+		);
+		addCustomLang(
 				"jade.tip.cmi.coke_oven.heat",
 				"Heat: %1$s / %2$s",
 				"炉温: %1$s / %2$s 度"

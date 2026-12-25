@@ -12,6 +12,7 @@ import dev.celestiacraft.cmi.common.block.space_elevator_base_console.SpaceEleva
 import dev.celestiacraft.cmi.common.block.space_elevator_base_console.io.SpaceElevatorIoPortBlock;
 import dev.celestiacraft.cmi.common.block.space_elevator_top.SpaceElevatorTopBlock;
 import dev.celestiacraft.cmi.common.block.space_elevator_top.SpaceElevatorTopBlockItem;
+import dev.celestiacraft.cmi.common.register.CmiCreativeTabs;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
@@ -27,6 +28,7 @@ public class SpaceElevatorBlocks {
 				.initialProperties(SharedProperties::stone)
 				.properties(BlockBehaviour.Properties::noOcclusion)
 				.item(SpaceElevatorBaseConsoleBlockItem::new)
+				.tab(CmiCreativeTabs.CMI)
 				.model(SpaceElevatorBaseConsoleBlockItem.genItemModel())
 				.build()
 				.tag(BlockTags.MINEABLE_WITH_PICKAXE)
@@ -38,12 +40,16 @@ public class SpaceElevatorBlocks {
 		SPACE_ELEVATOR_IO_PORT = Cmi.REGISTRATE.block("space_elevator_io_port", SpaceElevatorIoPortBlock::new)
 				.initialProperties(SharedProperties::stone)
 				.blockstate(SpaceElevatorIoPortBlock.genBlockState())
+				.item()
+				.tab(CmiCreativeTabs.CMI)
+				.build()
 				.register();
 
 		SPACE_ELEVATOR_TOP = Cmi.REGISTRATE.block("space_elevator_top", SpaceElevatorTopBlock::new)
 				.initialProperties(SharedProperties::stone)
 				.properties(BlockBehaviour.Properties::noOcclusion)
 				.item(SpaceElevatorTopBlockItem::new)
+				.tab(CmiCreativeTabs.CMI)
 				.model(SpaceElevatorTopBlock.genItemModel())
 				.build()
 				.tag(BlockTags.MINEABLE_WITH_PICKAXE)
@@ -56,6 +62,7 @@ public class SpaceElevatorBlocks {
 				.initialProperties(SharedProperties::stone)
 				.properties(BlockBehaviour.Properties::noOcclusion)
 				.item(GeneralAstronauticPlatformBlockItem::new)
+				.tab(CmiCreativeTabs.CMI)
 				.model(GeneralAstronauticPlatformBlockItem.genItemModel())
 				.build()
 				.tag(BlockTags.MINEABLE_WITH_PICKAXE)
@@ -67,6 +74,9 @@ public class SpaceElevatorBlocks {
 		ASTRONAUTIC_PLATFORM_IO_PORT = Cmi.REGISTRATE.block("astronautic_platform_io_port", AstronauticPlatformIoPortBlock::new)
 				.initialProperties(SharedProperties::stone)
 				.blockstate(SpaceElevatorIoPortBlock.genBlockState())
+				.item()
+				.tab(CmiCreativeTabs.CMI)
+				.build()
 				.register();
 	}
 

@@ -12,6 +12,7 @@ import dev.celestiacraft.cmi.api.client.ItemModelGen;
 import dev.celestiacraft.cmi.common.block.metal_cogwheel.MetalCogWheelBlock;
 import dev.celestiacraft.cmi.common.block.metal_cogwheel.MetalCogWheelBlockItem;
 import dev.celestiacraft.cmi.common.block.metal_cogwheel.MetalCogWheelInfo;
+import dev.celestiacraft.cmi.common.register.CmiCreativeTabs;
 import dev.celestiacraft.cmi.compat.create.CmiStress;
 import dev.celestiacraft.cmi.tags.CmiBlockTags;
 import dev.celestiacraft.cmi.tags.CmiItemTags;
@@ -33,6 +34,7 @@ public class MetalCogWheelRegister {
 		BlockBuilder<T, CreateRegistrate> builder = Cmi.REGISTRATE.block(name, factory);
 
 		builder.item(MetalCogWheelBlockItem::new)
+				.tab(CmiCreativeTabs.CMI)
 				.model(ItemModelGen.withModel(String.format("block/cogwheel/%s/%s", material, "small")))
 				.tag(CmiItemTags.COGWHEEL)
 				.build();
@@ -51,6 +53,7 @@ public class MetalCogWheelRegister {
 		BlockBuilder<T, CreateRegistrate> builder = Cmi.REGISTRATE.block(name, factory);
 
 		builder.item(MetalCogWheelBlockItem::new)
+				.tab(CmiCreativeTabs.CMI)
 				.model(ItemModelGen.withModel(String.format("block/cogwheel/%s/%s", material, "large")))
 				.tag(CmiItemTags.LARGE_COGWHEEL)
 				.build();

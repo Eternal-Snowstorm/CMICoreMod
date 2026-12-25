@@ -53,6 +53,7 @@ public class CmiItem {
 		}
 
 		METAL_DETECTOR = Cmi.REGISTRATE.item("metal_detector", MetalDetector::new)
+				.tab(CmiCreativeTabs.CMI)
 				.tag(Tags.Items.TOOLS)
 				.model(ItemModelGen.handheld("item/tool/metal_detector"))
 				.recipe((context, provider) -> {
@@ -67,23 +68,29 @@ public class CmiItem {
 				})
 				.register();
 		DIGITAL_LOCATOR = Cmi.REGISTRATE.item("digital_locator", DigitalLocator::new)
+				.tab(CmiCreativeTabs.CMI)
 				.model(NonNullBiConsumer.noop())
 				.register();
 		TEST_BRUSH = Cmi.REGISTRATE.item("test_brush", TestBrushItem::new)
 				.register();
 		NUTRITION_SYRINGE = Cmi.REGISTRATE.item("nutrition_syringe", NutritionSyringeItem::new)
+				.tab(CmiCreativeTabs.CMI)
 				.model(NonNullBiConsumer.noop())
 				.register();
 		MYSTIC_POMELO = Cmi.REGISTRATE.item("mystic_pomelo", MysticPomeloItem::new)
+				.tab(CmiCreativeTabs.CMI)
 				.model(ItemModelGen.generated("item/mystic_pomelo"))
 				.register();
 		SIMPLE_BATTERY = Cmi.REGISTRATE.item("simple_battery", SimpleBatteryItem::new)
+				.tab(CmiCreativeTabs.CMI)
 				.model(ItemModelGen.generated("item/simple_battery"))
 				.register();
 		INITIAL_ITEM_KIT = Cmi.REGISTRATE.item("initial_item_kit", InitialItemKitItem::new)
+				.tab(CmiCreativeTabs.CMI)
 				.model(NonNullBiConsumer.noop())
 				.register();
 		HANDHELE_CRAFTING_TABLE = Cmi.REGISTRATE.item("handheld_crafting_table", HandheleCraftingTableItem::new)
+				.tab(CmiCreativeTabs.CMI)
 				.model(ItemModelGen.handheld("item/tool/handheld_crafting_table"))
 				.recipe((context, provider) -> {
 					ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, context.get())
@@ -100,6 +107,7 @@ public class CmiItem {
 							properties
 					);
 				})
+				.tab(CmiCreativeTabs.CMI)
 				.model(ItemModelGen.withModel(ResourceLocation.withDefaultNamespace("item/template_spawn_egg")))
 				.register();
 	}

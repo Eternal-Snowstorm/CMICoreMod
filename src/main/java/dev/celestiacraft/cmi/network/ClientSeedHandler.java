@@ -15,7 +15,7 @@ public class ClientSeedHandler {
 	public static void writeValue(long seed) {
 		CLIENT_SEED = seed;
 
-		Path path = FMLPaths.CONFIGDIR.get().resolve("nebula/value.txt");
+		Path path = FMLPaths.CONFIGDIR.get().resolve("nebula/cmi/value.txt");
 
 		try {
 			Files.createDirectories(path.getParent());

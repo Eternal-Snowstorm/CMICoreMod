@@ -42,6 +42,7 @@ public class OtherBlocks {
 							});
 				})
 				.item()
+				.tab(CmiCreativeTabs.CMI)
 				.model(ItemModelGen.withModel("block/scaffold/nahuatl"))
 				.build()
 				.register();
@@ -62,6 +63,7 @@ public class OtherBlocks {
 							});
 				})
 				.item()
+				.tab(CmiCreativeTabs.CMI)
 				.model(ItemModelGen.withModel("block/scaffold/blazewood"))
 				.build()
 				.register();
@@ -82,12 +84,14 @@ public class OtherBlocks {
 							});
 				})
 				.item()
+				.tab(CmiCreativeTabs.CMI)
 				.model(ItemModelGen.withModel("block/scaffold/iron"))
 				.build()
 				.register();
 
 		TEST_GRAVEL = Cmi.REGISTRATE.block("test_gravel", TestGravelBlock::new)
 				.item()
+				.tab(CmiCreativeTabs.CMI)
 				.build()
 				.register();
 
@@ -95,6 +99,7 @@ public class OtherBlocks {
 				.blockstate(NonNullBiConsumer.noop())
 				.tag(BlockTags.SAPLINGS)
 				.item()
+				.tab(CmiCreativeTabs.CMI)
 				.model(ItemModelGen.generated("block/sapling/gold"))
 				.build()
 				.register();
@@ -104,6 +109,7 @@ public class OtherBlocks {
 				.blockstate(GlacianSaplingBlock.genBlockState())
 				.tag(BlockTags.SAPLINGS)
 				.item()
+				.tab(CmiCreativeTabs.CMI)
 				.model(ItemModelGen.generated("block/sapling/glacian"))
 				.tab(CmiCreativeTabs.CMI)
 				.build()

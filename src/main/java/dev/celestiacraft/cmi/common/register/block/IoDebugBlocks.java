@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * 从 KubeJS 的 MachineIOBlock.js 迁移而来的调试用 IO 方块. 
+ * 从 KubeJS 的 MachineIOBlock.js 迁移而来的调试用 IO 方块.
  * <p>
  * 原脚本逻辑:
  * <pre>
@@ -25,9 +25,9 @@ import java.util.stream.Stream;
  *     .tag("cmi:io_debug_block")
  * </pre>
  * 每个方块都是六面同贴图的 cube_all 模型, 贴图位于
- * assets/cmi/textures/block/io_debug/&lt;name&gt;.png, 
+ * assets/cmi/textures/block/io_debug/&lt;name&gt;.png,
  * 统一归入 cmi:io_debug_block 方块标签, 并收录到
- * {@link CmiCreativeTabs#PONDER_IO_BLOCK} 标签页. 
+ * {@link CmiCreativeTabs#PONDER_IO_BLOCK} 标签页.
  */
 public class IoDebugBlocks {
 	/** 迁移自 MachineIOBlock.js 的方块名列表, 顺序与原脚本一致.  */
@@ -275,16 +275,10 @@ public class IoDebugBlocks {
 	private static BlockEntry<Block> register(String name) {
 		BlockEntry<Block> entry = Cmi.REGISTRATE.block(name, Block::new)
 				.initialProperties(SharedProperties::stone)
-				.properties((properties) -> properties.sound(SoundType.METAL))
+				.properties((properties) -> {
+					return properties.sound(SoundType.METAL);
+				})
 				.tag(BlockTags.MINEABLE_WITH_PICKAXE)
-				/*
-				 * 贴图在 src/main/resources/assets/cmi/textures/block/ponder/<name>.png, 
-				 * blockstate / 方块模型 / 物品模型全部由 datagen 生成
-				 *
-				 * 不能沿用 Registrate 的默认 simpleBlock/cubeAll：默认实现会去找
-				 * cmi:block/<name> 这张不存在的贴图, 导致 runData 抛
-				 * "Texture cmi:block/<name> does not exist in any known resource pack". 
-				 */
 				.blockstate((context, provider) -> {
 					String blockName = context.getName();
 					provider.simpleBlock(
@@ -292,7 +286,9 @@ public class IoDebugBlocks {
 							provider.models().cubeAll(blockName, provider.modLoc("block/ponder/" + blockName))
 					);
 				})
-				.simpleItem()
+				.item()
+				.tab(CmiCreativeTabs.PONDER_IO_BLOCK.getKey())
+				.build()
 				.register();
 		BY_NAME.put(name, entry);
 		return entry;

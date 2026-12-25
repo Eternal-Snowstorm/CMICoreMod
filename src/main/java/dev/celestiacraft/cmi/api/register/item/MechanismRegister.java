@@ -6,8 +6,8 @@ import com.tterrag.registrate.builders.ItemBuilder;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 import dev.celestiacraft.cmi.Cmi;
 import dev.celestiacraft.cmi.api.client.ItemModelGen;
+import dev.celestiacraft.cmi.common.register.CmiCreativeTabs;
 import dev.celestiacraft.cmi.tags.CmiItemTags;
-import dev.celestiacraft.libs.utils.TabUtils;
 import net.minecraft.world.item.Item;
 
 public class MechanismRegister {
@@ -25,7 +25,7 @@ public class MechanismRegister {
 	protected static <T extends MechanismItem> ItemBuilder<T, CreateRegistrate> registerMechanism(String name, NonNullFunction<Item.Properties, T> factory) {
 		registerIncomplete(name).register();
 		return registerComplete(name, factory)
-				.tab(TabUtils.getTabKey(Cmi.loadResource("mechanisms")));
+				.tab(CmiCreativeTabs.MECHANISMS.getKey());
 	}
 
 	/**

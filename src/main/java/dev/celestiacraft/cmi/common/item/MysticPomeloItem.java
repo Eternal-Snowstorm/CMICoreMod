@@ -6,10 +6,9 @@ import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.texture.ResourceBorderTexture;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
-import dev.celestiacraft.cmi.network.ClientSeedHandler;
 import dev.celestiacraft.libs.api.register.item.BasicItem;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -24,6 +23,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class MysticPomeloItem extends BasicItem implements IUIHolder.ItemUI {
+	private static final String VALUE_FILE = "nebula/cmi/value.txt";
+	private static final int WARNING_COLOR = 0xFF_FF5555;
+
 	public MysticPomeloItem(Properties properties) {
 		super(properties.stacksTo(1)
 				.fireResistant());
@@ -38,34 +40,8 @@ public class MysticPomeloItem extends BasicItem implements IUIHolder.ItemUI {
 		return InteractionResultHolder.success(player.getItemInHand(hand));
 	}
 
-	private long getWorldSeed(Level level) {
-		if (level instanceof ServerLevel server) {
-			return server.getSeed();
-		}
-		return 0L;
-	}
-
-	private int getSeedSegment(Level level, int segmentIndex) {
-		String seedStr = String.valueOf(getWorldSeed(level));
-
-		// 确保长度够 segmentIndex*3 + 3
-		int requiredLength = (segmentIndex + 1) * 3;
-
-		StringBuilder builder = new StringBuilder(seedStr);
-		while (builder.length() < requiredLength) {
-			builder.append(seedStr);
-		}
-
-		String expanded = builder.toString();
-
-		int start = segmentIndex * 3;
-		String part = expanded.substring(start, start + 3);
-
-		return Integer.parseInt(part);
-	}
-
 	private String readValueFile() {
-		Path path = FMLPaths.CONFIGDIR.get().resolve("nebula/cmi/value.txt");
+		Path path = FMLPaths.CONFIGDIR.get().resolve(VALUE_FILE);
 
 		try {
 			if (Files.exists(path)) {
@@ -78,60 +54,35 @@ public class MysticPomeloItem extends BasicItem implements IUIHolder.ItemUI {
 		return "";
 	}
 
-	private String getValue(String key) {
-		String content = readValueFile();
-		if (content.isEmpty()) {
-			return "0";
+	private String getWarningText() {
+		if (readValueFile().isEmpty()) {
+			return Component.translatable("gui.cmi.mystic_pomelo.missing_file")
+					.withStyle(ChatFormatting.RED)
+					.getString();
 		}
 
-		String[] lines = content.split("\\R");
-		for (String line : lines) {
-			line = line.trim();
-			if (line.startsWith(key)) {
-				String[] parts = line.split("\\s+");
-				if (parts.length >= 2) {
-					return parts[1];
-				}
-			}
-		}
-		return "0";
+		return "";
 	}
 
-	private WidgetGroup createUI(Level level) {
+	private WidgetGroup createUI() {
 		WidgetGroup group = new WidgetGroup();
 		group.setSize(180, 180);
 		group.setBackground(ResourceBorderTexture.BORDERED_BACKGROUND);
 
-		LabelWidget label = new LabelWidget();
-		label.setSelfPosition(10, 10);
+		LabelWidget content = new LabelWidget(10, 10, this::readValueFile);
+		content.setClientSideWidget();
+		group.addWidget(content);
 
-		String text = String.format("""
-						$VALUE1$ %s
-						$VALUE2$ %s
-						
-						$VALUE3$ %s
-						$VALUE4$ %s
-						
-						$VALUE5$ %s
-						$VALUE6$ %s""",
-				getSeedSegment(level, 0), ClientSeedHandler.getValue(1),
-				getSeedSegment(level, 1), ClientSeedHandler.getValue(2),
-
-				getSeedSegment(level, 2), ClientSeedHandler.getValue(3),
-				getSeedSegment(level, 3), ClientSeedHandler.getValue(4),
-
-				getSeedSegment(level, 4), ClientSeedHandler.getValue(5),
-				getSeedSegment(level, 5), ClientSeedHandler.getValue(6)
-		);
-
-		label.setText(Component.literal(text).getString());
-		group.addWidget(label);
+		LabelWidget warning = new LabelWidget(10, 10, this::getWarningText);
+		warning.setColor(WARNING_COLOR);
+		warning.setClientSideWidget();
+		group.addWidget(warning);
 
 		return group;
 	}
 
 	@Override
 	public ModularUI createUI(Player player, HeldItemUIFactory.HeldItemHolder holder) {
-		return new ModularUI(createUI(player.level()), holder, player);
+		return new ModularUI(createUI(), holder, player);
 	}
 }

@@ -10,6 +10,7 @@ import dev.celestiacraft.cmi.common.block.well.lava.LavaWellBlock;
 import dev.celestiacraft.cmi.common.block.well.lava.LavaWellBlockItem;
 import dev.celestiacraft.cmi.common.block.well.water.WaterWellBlock;
 import dev.celestiacraft.cmi.common.block.well.water.WaterWellBlockItem;
+import dev.celestiacraft.cmi.common.register.CmiCreativeTabs;
 import net.minecraft.tags.BlockTags;
 import net.minecraftforge.common.Tags;
 
@@ -21,6 +22,7 @@ public class WallBlocks {
 	static {
 		WATER_WELL = Cmi.REGISTRATE.block("water_well", WaterWellBlock::new)
 				.item(WaterWellBlockItem::new)
+				.tab(CmiCreativeTabs.MACHINES.getKey())
 				.model(ItemModelGen.withModel("block/well/water"))
 				.build()
 				.tag(BlockTags.MINEABLE_WITH_AXE)
@@ -31,6 +33,7 @@ public class WallBlocks {
 
 		LAVA_WELL = Cmi.REGISTRATE.block("lava_well", LavaWellBlock::new)
 				.item(LavaWellBlockItem::new)
+				.tab(CmiCreativeTabs.MACHINES.getKey())
 				.model(ItemModelGen.withModel("block/well/lava"))
 				.build()
 				.tag(BlockTags.MINEABLE_WITH_AXE)
@@ -41,6 +44,7 @@ public class WallBlocks {
 
 		BLAZING_BLOOD_WELL = Cmi.REGISTRATE.block("blazing_blood_well", BlazingBloodWellBlock::new)
 				.item(BlazingBloodWellBlockItem::new)
+				.tab(CmiCreativeTabs.MACHINES.getKey())
 				.model(ItemModelGen.withModel("block/well/blazing_blood"))
 				.build()
 				.tag(BlockTags.MINEABLE_WITH_AXE)

@@ -6,6 +6,7 @@ import dev.celestiacraft.cmi.Cmi;
 import dev.celestiacraft.cmi.common.block.test_coke_oven.TestCokeOvenBlock;
 import dev.celestiacraft.cmi.common.block.test_coke_oven.TestCokeOvenIOBlock;
 import dev.celestiacraft.cmi.common.block.test_multiblock.TestMultiblockBlock;
+import dev.celestiacraft.cmi.common.register.CmiCreativeTabs;
 import dev.celestiacraft.libs.api.register.multiblock.ControllerBlockItem;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -21,6 +22,7 @@ public class MultiblockBlocks {
 		TEST_MULTIBLOCK = Cmi.REGISTRATE.block("test_multiblock_controller", TestMultiblockBlock::new)
 				.initialProperties(SharedProperties::stone)
 				.item(ControllerBlockItem::new)
+				.tab(CmiCreativeTabs.CMI)
 				.model((context, provider) -> {
 					provider.withExistingParent(
 							context.getName(),
@@ -42,6 +44,7 @@ public class MultiblockBlocks {
 		TEST_COKE_OVEN = Cmi.REGISTRATE.block("test_coke_oven", TestCokeOvenBlock::new)
 				.initialProperties(SharedProperties::stone)
 				.item(ControllerBlockItem::new)
+				.tab(CmiCreativeTabs.CMI)
 				.model((context, provider) -> {
 					provider.withExistingParent(
 							context.getName(),
@@ -65,6 +68,7 @@ public class MultiblockBlocks {
 		TEST_COKE_OVEN_IO = Cmi.REGISTRATE.block("test_coke_oven_io", TestCokeOvenIOBlock::new)
 				.initialProperties(SharedProperties::stone)
 				.item()
+				.tab(CmiCreativeTabs.CMI)
 				.build()
 				.blockstate((context, provider) -> {
 					provider.getVariantBuilder(context.get())
